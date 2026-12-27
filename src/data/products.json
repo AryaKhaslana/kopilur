@@ -1,0 +1,293 @@
+[
+  {
+    "id": "kpl-01",
+    "slug": "gayo-takengon",
+    "name": "Gayo Takengon",
+    "regionShort": "Aceh",
+    "origin": "Aceh Tengah, Sumatra",
+    "altitude": "1.400–1.600 mdpl",
+    "species": "Arabika",
+    "process": "Giling Basah",
+    "roastLevel": "Medium",
+    "tastingNotes": ["Rempah Hangat", "Cokelat Hitam", "Herbal"],
+    "acidity": 2,
+    "body": 4,
+    "bitterness": 3,
+    "accentColor": "#2D5A3D",
+    "basePrice": 48000,
+    "weights": [
+      { "label": "100g", "grams": 100, "price": 48000 },
+      { "label": "200g", "grams": 200, "price": 89000 },
+      { "label": "500g", "grams": 500, "price": 205000 }
+    ],
+    "isFeatured": true,
+    "badge": "Paling Laris",
+    "recommendedBrew": ["Tubruk", "French Press", "Kopi Susu"],
+    "explodeLayers": [
+      {
+        "label": "01 // KEMASAN",
+        "title": "Pouch Kraft + Katup Satu Arah",
+        "detail": "Menjaga aroma sangrai tetap segar tanpa mengembang saat pengiriman jarak jauh."
+      },
+      {
+        "label": "02 // SANGRAI",
+        "title": "Medium Roast Seimbang",
+        "detail": "Mengunci rasa manis alami cokelat hitam dengan keasaman rendah yang ramah di lambung."
+      },
+      {
+        "label": "03 // PROSES",
+        "title": "Giling Basah (Wet-Hulled)",
+        "detail": "Ciri khas Sumatra yang menghasilkan body tebal dan karakter rempah hangat."
+      },
+      {
+        "label": "04 // ASAL PETANI",
+        "title": "Dataran Tinggi Takengon",
+        "detail": "Data simulasi mitra kelompok tani lereng Danau Laut Tawar di ketinggian 1.400–1.600 mdpl."
+      }
+    ],
+    "story": "Dipetik selektif dari kebun rakyat berudara sejuk di sekitar Takengon. Cocok untuk penikmat kopi harian dengan body berisi dan jejak rempah lembut.",
+    "farmerNote": "Data simulasi: disortir bersama kelompok tani rakyat Takengon dengan skema harga transparan."
+  },
+  {
+    "id": "kpl-02",
+    "slug": "toraja-sapan",
+    "name": "Toraja Sapan",
+    "regionShort": "Sulawesi",
+    "origin": "Toraja Utara, Sulawesi Selatan",
+    "altitude": "1.500–1.800 mdpl",
+    "species": "Arabika",
+    "process": "Full Wash",
+    "roastLevel": "Medium",
+    "tastingNotes": ["Kakao", "Gula Merah", "Kayu Manis"],
+    "acidity": 3,
+    "body": 4,
+    "bitterness": 3,
+    "accentColor": "#9B2C2C",
+    "basePrice": 52000,
+    "weights": [
+      { "label": "100g", "grams": 100, "price": 52000 },
+      { "label": "200g", "grams": 200, "price": 96000 },
+      { "label": "500g", "grams": 500, "price": 225000 }
+    ],
+    "isFeatured": true,
+    "badge": "Pilihan Kurator",
+    "recommendedBrew": ["V60", "French Press", "Tubruk"],
+    "explodeLayers": [
+      {
+        "label": "01 // KEMASAN",
+        "title": "Seal Aluminium Food-Grade",
+        "detail": "Melindungi minyak alami biji dari cahaya dan kelembapan."
+      },
+      {
+        "label": "02 // SANGRAI",
+        "title": "Medium Artisan Roast",
+        "detail": "Menonjolkan aftertaste kakao panjang tanpa rasa gosong."
+      },
+      {
+        "label": "03 // PROSES",
+        "title": "Full Wash Air Pegunungan",
+        "detail": "Menghasilkan cangkir yang bersih, halus, dan wangi manis alami."
+      },
+      {
+        "label": "04 // ASAL PETANI",
+        "title": "Lembah Sapan, Toraja",
+        "detail": "Data simulasi panen rakyat di lereng berangin dingin 1.500–1.800 mdpl."
+      }
+    ],
+    "story": "Karakter halus dan manis seperti gula merah dengan sentuhan kayu manis. Menarik untuk diseduh hitam maupun pakai sedikit susu.",
+    "farmerNote": "Data simulasi: penjemuran di para-para bambu selama 14 hari."
+  },
+  {
+    "id": "kpl-03",
+    "slug": "bali-kintamani",
+    "name": "Bali Kintamani",
+    "regionShort": "Bali",
+    "origin": "Bangli, Bali",
+    "altitude": "1.200–1.400 mdpl",
+    "species": "Arabika",
+    "process": "Natural",
+    "roastLevel": "Light",
+    "tastingNotes": ["Jeruk Sitrus", "Madu", "Bunga Putih"],
+    "acidity": 5,
+    "body": 2,
+    "bitterness": 1,
+    "accentColor": "#D97706",
+    "basePrice": 50000,
+    "weights": [
+      { "label": "100g", "grams": 100, "price": 50000 },
+      { "label": "200g", "grams": 200, "price": 92000 },
+      { "label": "500g", "grams": 500, "price": 215000 }
+    ],
+    "isFeatured": true,
+    "badge": "Segar & Fruity",
+    "recommendedBrew": ["V60"],
+    "explodeLayers": [
+      {
+        "label": "01 // KEMASAN",
+        "title": "Kemasan Kedap Cahaya",
+        "detail": "Menahan aroma sitrus yang mudah menguap pada profil light roast."
+      },
+      {
+        "label": "02 // SANGRAI",
+        "title": "Light Bright Roast",
+        "detail": "Menjaga keasaman segar dan aroma bunga khas kopi Bali."
+      },
+      {
+        "label": "03 // PROSES",
+        "title": "Natural Jemur Utuh",
+        "detail": "Buah ceri kopi dikeringkan utuh sehingga rasa manis madu ikut meresap."
+      },
+      {
+        "label": "04 // ASAL PETANI",
+        "title": "Tumpang Sari Jeruk Kintamani",
+        "detail": "Data simulasi sistem subak tradisional Bali di tanah vulkanik Batur."
+      }
+    ],
+    "story": "Segar, ringan, dan wangi seperti teh buah. Pilihan tepat buat yang baru belajar menikmati kopi hitam tanpa gula.",
+    "farmerNote": "Data simulasi: ditanam berdampingan dengan kebun jeruk rakyat."
+  },
+  {
+    "id": "kpl-04",
+    "slug": "flores-bajawa",
+    "name": "Flores Bajawa",
+    "regionShort": "NTT",
+    "origin": "Ngada, Nusa Tenggara Timur",
+    "altitude": "1.300–1.550 mdpl",
+    "species": "Arabika",
+    "process": "Honey",
+    "roastLevel": "Medium",
+    "tastingNotes": ["Gula Aren", "Kacang Panggang", "Karamel"],
+    "acidity": 3,
+    "body": 3,
+    "bitterness": 2,
+    "accentColor": "#1E3A5F",
+    "basePrice": 49000,
+    "weights": [
+      { "label": "100g", "grams": 100, "price": 49000 },
+      { "label": "200g", "grams": 200, "price": 90000 },
+      { "label": "500g", "grams": 500, "price": 210000 }
+    ],
+    "isFeatured": true,
+    "recommendedBrew": ["V60", "French Press", "Tubruk"],
+    "explodeLayers": [
+      {
+        "label": "01 // KEMASAN",
+        "title": "Pouch Zip Ulang",
+        "detail": "Praktis dibuka-tutup setiap pagi tanpa merusak kesegaran biji."
+      },
+      {
+        "label": "02 // SANGRAI",
+        "title": "Medium Caramel Roast",
+        "detail": "Membuka rasa kacang panggang dan manis karamel yang seimbang."
+      },
+      {
+        "label": "03 // PROSES",
+        "title": "Honey Process",
+        "detail": "Sebagian lendir buah dibiarkan saat jemur untuk manis alami ekstra."
+      },
+      {
+        "label": "04 // ASAL PETANI",
+        "title": "Lereng Gunung Inerie",
+        "detail": "Data simulasi tanah abu vulkanik Flores dengan panen manual selektif."
+      }
+    ],
+    "story": "Manis, gurih kacang, dan tidak terlalu asam. Salah satu kopi paling aman untuk pemula maupun hadiah.",
+    "farmerNote": "Data simulasi: pengeringan bertahap selama 12 hari di bawah sinar matahari."
+  },
+  {
+    "id": "kpl-05",
+    "slug": "ijen-raung",
+    "name": "Ijen Raung",
+    "regionShort": "Jawa Timur",
+    "origin": "Bondowoso, Jawa Timur",
+    "altitude": "1.100–1.400 mdpl",
+    "species": "Arabika",
+    "process": "Natural",
+    "roastLevel": "Light",
+    "tastingNotes": ["Nanas Matang", "Gula Merah", "Cokelat Susu"],
+    "acidity": 4,
+    "body": 3,
+    "bitterness": 2,
+    "accentColor": "#6B3FA0",
+    "basePrice": 47000,
+    "weights": [
+      { "label": "100g", "grams": 100, "price": 47000 },
+      { "label": "200g", "grams": 200, "price": 87000 },
+      { "label": "500g", "grams": 500, "price": 200000 }
+    ],
+    "badge": "Rilis Musiman",
+    "recommendedBrew": ["V60", "French Press"],
+    "explodeLayers": [
+      {
+        "label": "01 // KEMASAN",
+        "title": "Label Batch Transparan",
+        "detail": "Menampilkan tanggal sangrai dan nomor batch simulasi di bagian depan."
+      },
+      {
+        "label": "02 // SANGRAI",
+        "title": "Light-Medium Sweet Roast",
+        "detail": "Mempertahankan aroma buah tropis tanpa kehilangan manis cokelat susu."
+      },
+      {
+        "label": "03 // PROSES",
+        "title": "Natural Slow-Dry",
+        "detail": "Dibalik berkala agar fermentasi alami terkendali dan bersih."
+      },
+      {
+        "label": "04 // ASAL PETANI",
+        "title": "Dataran Tinggi Ijen–Raung",
+        "detail": "Data simulasi petani lokal Jawa Timur yang dekat dengan ekosistem pegunungan."
+      }
+    ],
+    "story": "Sentuhan buah tropis yang ceria dari tanah Jawa Timur. Nikmat diseduh dingin sebagai Japanese Iced Coffee.",
+    "farmerNote": "Data simulasi: panen raya terbatas tiap pertengahan tahun."
+  },
+  {
+    "id": "kpl-06",
+    "slug": "temanggung-robusta",
+    "name": "Temanggung Bold",
+    "regionShort": "Jawa Tengah",
+    "origin": "Temanggung, Jawa Tengah",
+    "altitude": "800–1.050 mdpl",
+    "species": "Robusta",
+    "process": "Natural",
+    "roastLevel": "Dark",
+    "tastingNotes": ["Cokelat Pekat", "Tembakau Halus", "Kacang Tanah"],
+    "acidity": 1,
+    "body": 5,
+    "bitterness": 5,
+    "accentColor": "#B45309",
+    "basePrice": 36000,
+    "weights": [
+      { "label": "100g", "grams": 100, "price": 36000 },
+      { "label": "200g", "grams": 200, "price": 66000 },
+      { "label": "500g", "grams": 500, "price": 152000 }
+    ],
+    "badge": "Cocok Kopi Susu",
+    "recommendedBrew": ["Kopi Susu", "Tubruk"],
+    "explodeLayers": [
+      {
+        "label": "01 // KEMASAN",
+        "title": "Pouch Tebal Anti-Lembap",
+        "detail": "Menjaga karakter pekat dan aroma robusta panggang tetap mantap."
+      },
+      {
+        "label": "02 // SANGRAI",
+        "title": "Dark Bold Roast",
+        "detail": "Menghasilkan crema tebal dan rasa kuat yang tidak tenggelam saat dicampur susu."
+      },
+      {
+        "label": "03 // PROSES",
+        "title": "Natural Petik Merah",
+        "detail": "Mengurangi rasa pahit kasar agar tetap manis di ujung tegukan."
+      },
+      {
+        "label": "04 // ASAL PETANI",
+        "title": "Lereng Sumbing–Sindoro",
+        "detail": "Data simulasi petani robusta lokal Temanggung dengan perawatan organik ringan."
+      }
+    ],
+    "story": "Pahit mantap, tebal, dan nendang. Favorit untuk racikan kopi susu gula aren rumahan maupun tubruk pagi.",
+    "farmerNote": "Data simulasi: biji dipetik merah lalu disortir ulang sebelum disangrai."
+  }
+]

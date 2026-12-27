@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f3ec;
+  --color-surface: #ffffff;
+  --color-surface-warm: #efe9de;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-border-soft: #e7e0d6;
+
+  --color-gayo: #2d5a3d;
+  --color-toraja: #9b2c2c;
+  --color-kintamani: #d97706;
+  --color-flores: #1e3a5f;
+  --color-ijen: #6b3fa0;
+  --color-temanggung: #b45309;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Smooth scrolling handled by Lenis; hide default scrollbar snap issues */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
