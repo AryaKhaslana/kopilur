@@ -109,7 +109,7 @@ kopilur/
 │   │   ├── CartContext.tsx            # StoredCartItem[] + recompute
 │   │   └── ScrollContext.tsx          # Ekspor stopScroll / startScroll Lenis
 │   ├── data/
-│   │   ├── menu.json                  # 10 menu starter (single source of truth)
+│   │   ├── menu.json                  # 12 menu sinkron docs/design.md (single source of truth)
 │   │   └── storeConfig.ts             # Jam buka, alamat simulasi, WA demo, promo
 │   ├── hooks/
 │   │   ├── useLenisGsap.ts            # Sync Lenis <-> ScrollTrigger

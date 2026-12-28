@@ -5,7 +5,8 @@ Website kedai kopi lokal UMKM berbasis Frontend untuk lomba **Web Development IT
 > Seluruh harga, jam operasional, alamat, nomor WhatsApp tujuan, kode promo, dan profil tempat pada proyek ini adalah **data simulasi (mock)** orisinal tim sesuai ketentuan kategori Frontend tanpa backend wajib. Tidak berafiliasi dengan kedai kopi mana pun yang bernama serupa.
 
 ## Dokumentasi Proyek (`FROZEN v2.0`)
-- [`docs/PRD.md`](./docs/PRD.md) — Product Requirements Document v2.0 (konsep, user stories, 10 menu starter, edge cases, keamanan statis)
+- [`docs/PRD.md`](./docs/PRD.md) — Product Requirements Document v2.0 (konsep, user stories, 12 menu, edge cases, keamanan statis)
+- [`docs/design.md`](./docs/design.md) — Spesifikasi desain visual v2.0 (5-Act 3D, 7 varian signature, 2 font, token WCAG AA, resep prompt AI)
 - [`docs/FLOWS.md`](./docs/FLOWS.md) — Alur pengguna end-to-end, cabang error/fallback, & storyboard video demo
 - [`docs/SYSTEM-FLOW.md`](./docs/SYSTEM-FLOW.md) — Alur sistem teknis internal (sequence diagram, state machine, lifecycle WebGL/Lenis/localStorage)
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Diagram arsitektur data satu arah, strategi optimisasi, struktur folder v2.0, & peta migrasi dari v0.1

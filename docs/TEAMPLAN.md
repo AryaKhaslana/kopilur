@@ -45,20 +45,20 @@ Karena ada **4 referensi visual + 1 objek 3D `.glb` + Video Remotion**, kalau se
 
 ---
 
-### B. Fatih — Branch: `fatih` *(Frontend Visual Lead, `DESIGN.md`, Aset AI, Hero 3D, & Video Remotion)*
-**Desain & Aset (Push `DESIGN.md` duluan hari ini!):**
-- [ ] Tulis `docs/DESIGN.md` (aturan prompt AI, skala tipografi, layout *desktop-first*, koreografi GSAP/3D, & referensi 4 situs) lalu PR cepat ke `main`.
-- [ ] Perbarui `src/styles/tokens.css` ke palet v2.0 (`#F6F1E9`, `#1B1613`, `#B9382C`, `#2E5A44`, `#B45309`, `#4A2C2A`).
-- [ ] Generate & kompres foto suasana kedai AI → `public/images/space/*.webp` (`<= 150 KB/gambar`, minimal 3 sudut kedai + hero poster).
-- [ ] Generate & remove-bg cutout 10 menu → `public/images/menu/*.webp` (transparan, `<= 120 KB/gambar`).
+### B. Fatih — Branch: `fatih` *(Frontend Visual Lead, `design.md`, Aset AI, Hero 3D, & Video Remotion)*
+**Desain & Aset (`docs/design.md` sudah merged di PR #3!):**
+- [x] Tulis `docs/design.md` (5-Act 3D, 7 varian, 2 font, AA tokens, prompt aset AI).
+- [x] Sinkronisasi `src/styles/tokens.css` & `index.html` (hapus `JetBrains Mono`).
+- [ ] Generate & kompres foto suasana kedai AI → `public/images/space/*.webp` (`<= 150 KB/gambar`; mulai 6 foto inti dulu jika mepet, maksimal 12).
+- [ ] Generate & remove-bg cutout 12 menu → `public/images/menu/*.webp` (transparan, `<= 120 KB/gambar`, sinkron `src/data/menu.json`).
 - [ ] Siapkan **1 model 3D** `public/models/kopilur-cup.glb` (Draco-compressed, `<= 2,5 MB`) + tekstur label KOPILUR.
 - [ ] Catat seluruh nama **tool AI** (image + 3D generator) yang dipakai lalu kirim ke Arya untuk **Deklarasi AI Proposal**.
 
-**Coding Visual Berat (Hanya 2 Section Utama agar Fokus & Cepat):**
+**Coding Visual Berat (5-Act Hero → Signature):**
 - [ ] `src/utils/webgl.ts` (`detectWebGL()`) & `src/components/ui/ErrorBoundary.tsx`.
-- [ ] `src/components/home/HeroSection.tsx` (**KVART**), `HeroCup3D.tsx` (`React.lazy` + `pixelRatio <= 1.5` + pause saat hidden/offscreen + `dispose()`), dan `HeroCupFallback.tsx` (`2D WebP + GSAP`).
-- [ ] `src/components/home/SignatureShowcase.tsx` (**`@webforge6`**: lingkaran warna dinamis, switcher 4 varian signature, hover geometris `transform-only`).
-- [ ] Cek visual desktop-first (`1280px/1440px`) dan bantu poles tampilan mobile (`360px`) untuk 2 section miliknya.
+- [ ] `src/components/home/HeroSection.tsx` (Act 0 preloader `<= 0.8s` + Act 1–2 **KVART**), `HeroCup3D.tsx` (`React.lazy` + `pixelRatio <= 1.5` + Hard Stop `rAF` saat `onLeave` Act 3 + `dispose()`), dan `HeroCupFallback.tsx` (`2D WebP + GSAP`).
+- [ ] `src/components/home/SignatureShowcase.tsx` (**7 varian *shared 3D cup***, switcher, indikator warna sesuai `docs/design.md`).
+- [ ] Cek visual desktop-first (`1280px/1440px`) dan bantu poles tampilan mobile (`360px`) untuk section miliknya.
 
 **Video Demo (`Remotion`):**
 - [ ] Susun & render Video Demo **3–5 menit** (target `04:15`, ikuti storyboard `docs/FLOWS.md` Bag. 3).
@@ -68,9 +68,8 @@ Karena ada **4 referensi visual + 1 objek 3D `.glb` + Video Remotion**, kalau se
 ---
 
 ### C. Reja — Branch: `reja` *(Commerce/Logic, QA, Optimisasi, & Deploy)*
-**Data & Fondasi (Push `menu.json` duluan hari ini!):**
-- [ ] Buat `src/types/menu.ts`, `src/data/menu.json` (10 menu sesuai `PRD.md` Bag. 8.3), dan `src/data/storeConfig.ts` lalu PR cepat ke `main`.
-- [ ] Buat `src/components/ui/SafeImage.tsx` (`onError` fallback warna aksen + inisial menu, `EC-09`).
+**Data & Fondasi (PR #4 merged — sudah disinkronkan ke 12 menu `design.md`!):**
+- [x] `src/types/menu.ts`, `src/data/menu.json` (12 menu sinkron `design.md`), `src/data/storeConfig.ts`, `src/components/ui/SafeImage.tsx`.
 
 **Coding E-Commerce & Interaktif:**
 - [ ] `src/components/menu/MenuCard.tsx` & `src/components/home/MenuTeaserSection.tsx` (preview 4–6 menu terlaris ala FreshMart di Beranda).

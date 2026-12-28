@@ -51,16 +51,16 @@ flowchart TD
 4. `document.title` diperbarui sesuai route (mis. `Menu — KOPILUR`, `Kopi Susu Sedulur — KOPILUR`).
 5. `requestAnimationFrame` memanggil `ScrollTrigger.refresh()` agar posisi animasi akurat.
 
-### Flow 03 — Showcase Signature (`@webforge6` di `/`)
-1. User melihat 4 varian `isSignature: true` (`Kopi Susu Sedulur`, `Es Matcha Pandan`, `Cold Brew Jeruk Lokal`, `Cokelat Rempah Jawa`).
-2. User klik tombol switcher / panah / kartu varian:
-   - Warna lingkaran belakang berubah ke `item.accentColor`.
-   - Nama display raksasa, tasting notes, dan gambar minuman bergeser masuk dengan GSAP (`x`, `scale`, `autoAlpha`).
-3. User klik `Racik & Pesan` → menuju `/menu/:slug`.
-4. Di baris *"Signature Lainnya"*, hover memunculkan bentuk geometris warna daerah di belakang cutout (`transform: scale`, zero layout shift).
+### Flow 03 — Showcase 7 Varian Signature (Act 3, `docs/design.md`)
+1. User melihat 7 varian `isSignature: true` (`Kopi Susu Sedulur`, `Matcha`, `Taro`, `Americano`, `Karamel`, `Black Mont`, `Kopi Tubruk`) menggunakan **1 cup 3D shared** yang mengganti material warna cairan.
+2. User scroll atau klik tombol switcher varian:
+   - Warna cairan 3D dan indikator switcher aktif berubah ke `item.accentColor` (chrome tombol tetap Terracotta `#B9382C` / netral Dark Warm).
+   - Judul latar belakang `Fraunces`, catatan rasa, dan link detail berganti mulus dengan GSAP (`autoAlpha`, `x`, `scale`).
+3. **Hard Stop Act 3:** saat keluar ke bawah (`onLeave`), loop `requestAnimationFrame` 3D berhenti, posisi `pin`/`fixed` dilepas, dan `pointer-events: none` diaktifkan agar tidak bocor ke Act 4 (*Ruang Kami*) atau Footer.
+4. User klik `Racik & Pesan` → menuju `/menu/:slug`.
 
 ### Flow 04 — Pencarian, Filter, & Sort (`/menu`)
-1. Awal buka: tampilkan seluruh 10 item `menu.json` dengan counter `"Menampilkan 10 dari 10 menu"`.
+1. Awal buka: tampilkan seluruh 12 item `menu.json` dengan counter `"Menampilkan 12 dari 12 menu"`.
 2. User mengetik search query:
    - Dinormalisasi `.trim().toLowerCase()`.
    - Jika hanya spasi (`"   "`), anggap query kosong (tampilkan semua).
