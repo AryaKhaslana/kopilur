@@ -1,0 +1,232 @@
+[
+  {
+    "id": "kpl-01",
+    "slug": "kopi-susu-sedulur",
+    "name": "Kopi Susu Sedulur",
+    "category": "Kopi Susu",
+    "shortDesc": "Espresso house blend, susu segar creamy, dan manis seimbang khas kedai.",
+    "storyDesc": "Racikan andalan KOPILUR untuk teman kerja dan ngobrol sore. Espresso medium-dark dipadukan susu segar dan sentuhan gula aren halus agar tetap ringan diminum setiap hari.",
+    "tastingNotes": ["Creamy", "Karamel Lembut", "Nutty"],
+    "basePrice": 18000,
+    "isSignature": true,
+    "isBestSeller": true,
+    "accentColor": "#B9382C",
+    "image": "/images/menu/kopi-susu-sedulur.webp",
+    "searchKeywords": ["kopi susu", "sedulur", "signature", "creamy", "manis", "terlaris"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin", "Panas"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-02",
+    "slug": "kopi-susu-aren-gula-jawa",
+    "name": "Kopi Susu Aren Gula Jawa",
+    "category": "Kopi Susu",
+    "shortDesc": "Espresso bold dengan sirup gula aren jawa pekat dan susu segar.",
+    "storyDesc": "Memakai gula aren jawa rebusan sendiri yang wangi dan tidak enek. Cocok buat kamu yang suka rasa kopi tetap terasa di balik manis legit aren.",
+    "tastingNotes": ["Gula Aren", "Smoky Manis", "Full Body"],
+    "basePrice": 20000,
+    "isSignature": false,
+    "isBestSeller": true,
+    "accentColor": "#B9382C",
+    "image": "/images/menu/kopi-susu-aren-gula-jawa.webp",
+    "searchKeywords": ["kopi susu", "aren", "gula jawa", "manis", "bold"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin", "Panas"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-03",
+    "slug": "es-matcha-pandan",
+    "name": "Es Matcha Pandan",
+    "category": "Non-Kopi",
+    "shortDesc": "Matcha Jepang earthy dipadu sirup pandan lokal dan susu segar dingin.",
+    "storyDesc": "Perpaduan teh hijau matcha yang lembut dengan aroma pandan wangi racikan dapur kedai. Pilihan segar tanpa kopi dengan warna hijau alami.",
+    "tastingNotes": ["Matcha Earthy", "Pandan Wangi", "Creamy"],
+    "basePrice": 22000,
+    "isSignature": true,
+    "isBestSeller": true,
+    "accentColor": "#2E5A44",
+    "image": "/images/menu/es-matcha-pandan.webp",
+    "searchKeywords": ["matcha", "pandan", "green tea", "non kopi", "signature", "segar"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-04",
+    "slug": "cold-brew-jeruk-lokal",
+    "name": "Cold Brew Jeruk Lokal",
+    "category": "Espresso",
+    "shortDesc": "Seduhan dingin 14 jam dipadukan perasan jeruk lokal yang cerah dan segar.",
+    "storyDesc": "Kopi seduh dingin rendah asam bertemu manis-segar jeruk peras lokal. Pas diminum siang hari saat butuh kafein tanpa susu.",
+    "tastingNotes": ["Citrus Segar", "Clean Finish", "Light Body"],
+    "basePrice": 24000,
+    "isSignature": true,
+    "isBestSeller": true,
+    "accentColor": "#B45309",
+    "image": "/images/menu/cold-brew-jeruk-lokal.webp",
+    "searchKeywords": ["cold brew", "jeruk", "citrus", "kopi hitam", "segar", "signature"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-05",
+    "slug": "cokelat-rempah-jawa",
+    "name": "Cokelat Rempah Jawa",
+    "category": "Non-Kopi",
+    "shortDesc": "Kakao pekat dengan sentuhan kayu manis dan jahe hangat khas Jawa.",
+    "storyDesc": "Diracik dari bubuk kakao lokal yang kental lalu diberi infusi kayu manis serta jahe ringan. Nikmat disajikan hangat sore hari maupun dingin dengan es.",
+    "tastingNotes": ["Dark Cocoa", "Kayu Manis", "Hangat"],
+    "basePrice": 21000,
+    "isSignature": true,
+    "isBestSeller": true,
+    "accentColor": "#4A2C2A",
+    "image": "/images/menu/cokelat-rempah-jawa.webp",
+    "searchKeywords": ["cokelat", "chocolate", "rempah", "kayu manis", "non kopi", "signature"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin", "Panas"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-06",
+    "slug": "americano-gayo",
+    "name": "Americano Gayo",
+    "category": "Espresso",
+    "shortDesc": "Double shot espresso Arabika Gayo dengan karakter bersih dan aroma rempah tipis.",
+    "storyDesc": "Kopi hitam harian dari biji Gayo sangrai medium. Rasa pahit bersih tanpa tambahan susu, cocok untuk fokus nugas atau kerja pagi.",
+    "tastingNotes": ["Clean", "Herbal Tipis", "Dark Chocolate"],
+    "basePrice": 16000,
+    "isSignature": false,
+    "isBestSeller": false,
+    "accentColor": "#1B1613",
+    "image": "/images/menu/americano-gayo.webp",
+    "searchKeywords": ["americano", "gayo", "kopi hitam", "espresso", "tanpa susu"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin", "Panas"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-07",
+    "slug": "tubruk-sedulur",
+    "name": "Tubruk Sedulur",
+    "category": "Espresso",
+    "shortDesc": "Seduhan tubruk klasik panas beraroma kuat dan body tebal khas warkop lokal.",
+    "storyDesc": "Penghormatan pada budaya ngopi rumahan. Biji sangrai gelap digiling halus dan diseduh air panas langsung agar aroma dan kekentalannya keluar penuh.",
+    "tastingNotes": ["Bold", "Earthy", "Roasted Nut"],
+    "basePrice": 12000,
+    "isSignature": false,
+    "isBestSeller": false,
+    "accentColor": "#1B1613",
+    "image": "/images/menu/tubruk-sedulur.webp",
+    "searchKeywords": ["tubruk", "kopi hitam", "panas", "klasik", "murah"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Panas"],
+      "hasIceLevel": false,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-08",
+    "slug": "kopi-susu-caramel",
+    "name": "Kopi Susu Caramel",
+    "category": "Kopi Susu",
+    "shortDesc": "Espresso, susu segar, dan saus karamel gurih manis dengan tekstur lembut.",
+    "storyDesc": "Varian kopi susu untuk pecinta rasa manis buttery. Saus karamel berpadu dengan espresso agar tidak terlalu pahit dan tetap nyaman diminum.",
+    "tastingNotes": ["Buttery Caramel", "Sweet", "Velvety"],
+    "basePrice": 22000,
+    "isSignature": false,
+    "isBestSeller": false,
+    "accentColor": "#B45309",
+    "image": "/images/menu/kopi-susu-caramel.webp",
+    "searchKeywords": ["kopi susu", "caramel", "karamel", "manis", "creamy"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin", "Panas"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-09",
+    "slug": "roti-bakar-gula-aren",
+    "name": "Roti Bakar Gula Aren",
+    "category": "Camilan",
+    "shortDesc": "Roti tebal panggang mentega dengan olesan gula aren dan taburan renyah.",
+    "storyDesc": "Dipanggang hangat saat dipesan hingga bagian luar renyah dan bagian dalam tetap empuk. Teman paling pas untuk kopi hitam maupun kopi susu.",
+    "tastingNotes": ["Mentega Panggang", "Gula Aren", "Renyah"],
+    "basePrice": 15000,
+    "isSignature": false,
+    "isBestSeller": true,
+    "accentColor": "#92400E",
+    "image": "/images/menu/roti-bakar-gula-aren.webp",
+    "searchKeywords": ["roti bakar", "camilan", "snack", "gula aren", "makanan"],
+    "customization": {
+      "hasIceLevel": false,
+      "hasSugarLevel": false
+    }
+  },
+  {
+    "id": "kpl-10",
+    "slug": "pisang-goreng-krispi",
+    "name": "Pisang Goreng Krispi",
+    "category": "Camilan",
+    "shortDesc": "Pisang kepok goreng tepung renyah disajikan hangat dengan taburan gula palem.",
+    "storyDesc": "Camilan klasik kedai lokal memakai pisang kepok matang dengan balutan tepung tipis yang garing. Porsi pas untuk dinikmati sendiri atau dibagi bersama teman.",
+    "tastingNotes": ["Manis Pisang", "Garing", "Gula Palem"],
+    "basePrice": 14000,
+    "isSignature": false,
+    "isBestSeller": false,
+    "accentColor": "#92400E",
+    "image": "/images/menu/pisang-goreng-krispi.webp",
+    "searchKeywords": ["pisang goreng", "camilan", "snack", "krispi", "makanan"],
+    "customization": {
+      "hasIceLevel": false,
+      "hasSugarLevel": false
+    }
+  }
+]
