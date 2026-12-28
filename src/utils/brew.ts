@@ -1,4 +1,4 @@
-import type { BrewMethod, Product } from "../types/product";
+import type { BrewMethod, GrindOption, Product } from "../types/product";
 
 export type TastePreference = "segar" | "seimbang" | "pekat";
 
@@ -9,13 +9,13 @@ export interface BrewRecipe {
   waterMl: number;
   tempCelsius: number;
   duration: string;
-  grindGuide: string;
+  grindGuide: GrindOption;
   tip: string;
 }
 
 const BREW_CONFIG: Record<
   BrewMethod,
-  { ratio: number; waterPerCup: number; temp: number; duration: string; grind: string; tip: string }
+  { ratio: number; waterPerCup: number; temp: number; duration: string; grind: GrindOption; tip: string }
 > = {
   V60: {
     ratio: 15,
@@ -96,6 +96,11 @@ export function recommendProducts(
   });
 
   return scored
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => {
+      const aMatch = a.product.recommendedBrew.includes(method) ? 1 : 0;
+      const bMatch = b.product.recommendedBrew.includes(method) ? 1 : 0;
+      if (aMatch !== bMatch) return bMatch - aMatch;
+      return b.score - a.score;
+    })
     .map((entry) => entry.product);
 }
