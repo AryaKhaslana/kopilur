@@ -1,11 +1,12 @@
 # Product Requirements Document (PRD) — **KOPILUR** (*Kopi Sedulur*) v2.0
 
-> **Status:** Revamp Final — Siap Eksekusi  
+> **Status:** `FROZEN v2.0` — Dikunci Ketua (28 Des 2026). Perubahan scope wajib disepakati bersama di grup.  
 > **Kategori Lomba:** Web Development **ITC 9.0** — Frontend (SMA/SMK)  
 > **Subtema:** Digitalisasi UMKM & Ekonomi Lokal  
 > **Target Freeze Website:** **4 Januari 2027**  
-> **Target Deliverable & Submit Final:** **4 – 6 Januari 2027** (batas keras **6 Jan 2027, 23.59 WIB**)  
-> **Tim (3 Orang):** Arya · Reja · Fatih
+> **Target Deliverable & Submit Final:** **4 – 6 Januari 2027** (batas keras **6 Jan 2027, 23.59 WIB**; hal. 6 PDF menulis 10 Jan — tunggu konfirmasi tertulis CP)  
+> **Tim (3 Orang):** Arya · Reja · Fatih  
+> **Dokumen Pendamping:** [`docs/FLOWS.md`](./FLOWS.md) · [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) · [`docs/TEAMPLAN.md`](./TEAMPLAN.md)
 
 ---
 
@@ -281,7 +282,25 @@ export interface StoredCartItem {
 }
 ```
 
-### 8.3 Rencana Migrasi Bersih dari Scaffold v0.1 → v2.0
+### 8.3 Daftar Starter 10 Menu (`src/data/menu.json`)
+Acuan konkret untuk pembuatan aset WebP AI (Fatih) dan data JSON (Reja):
+
+| ID | Nama Menu | Kategori | Base Price (Mock) | Signature? | Aksen Warna |
+| :--- | :--- | :--- | :--- | :-: | :--- |
+| `kpl-01` | `Kopi Susu Sedulur` | `Kopi Susu` | Rp 18.000 | Ya | `#B9382C` |
+| `kpl-02` | `Kopi Susu Aren Gula Jawa` | `Kopi Susu` | Rp 20.000 | — | `#B9382C` |
+| `kpl-03` | `Es Matcha Pandan` | `Non-Kopi` | Rp 22.000 | Ya | `#2E5A44` |
+| `kpl-04` | `Cold Brew Jeruk Lokal` | `Espresso` | Rp 24.000 | Ya | `#B45309` |
+| `kpl-05` | `Cokelat Rempah Jawa` | `Non-Kopi` | Rp 21.000 | Ya | `#4A2C2A` |
+| `kpl-06` | `Americano Gayo` | `Espresso` | Rp 16.000 | — | `#1B1613` |
+| `kpl-07` | `Tubruk Sedulur` | `Espresso` | Rp 12.000 | — | `#1B1613` |
+| `kpl-08` | `Kopi Susu Caramel` | `Kopi Susu` | Rp 22.000 | — | `#B45309` |
+| `kpl-09` | `Roti Bakar Gula Aren` | `Camilan` | Rp 15.000 | — | `#92400E` |
+| `kpl-10` | `Pisang Goreng Krispi` | `Camilan` | Rp 14.000 | — | `#92400E` |
+
+*(Catatan: item `Camilan` wajib set `hasIceLevel: false`, `hasSugarLevel: false`, dan tanpa `temperatures`.)*
+
+### 8.4 Rencana Migrasi Bersih dari Scaffold v0.1 → v2.0
 Karena kode v0.1 di repo masih memakai konsep lama (roastery biji kemasan), saat mulai implementasi v2.0 kita lakukan pembersihan terarah:
 - **Ganti / Refactor:** `src/data/products.json` → `src/data/menu.json`; `src/types/product.ts` → `src/types/menu.ts`; `Catalog.tsx` → `Menu.tsx` (`/menu`); `ProductDetail.tsx` → `MenuDetail.tsx` (`/menu/:slug`); update `CartContext.tsx`, `CartDrawer.tsx`, `whatsapp.ts`, `Home.tsx`, `About.tsx`.
 - **Hapus Komponen Lama yang Tidak Dipakai:** `ExplodeStory.tsx`, `BrewFinder.tsx`, `CoffeePackGraphic.tsx`, `src/utils/brew.ts` agar struktur repo bersih, kecil, dan tidak membingungkan juri saat review kode.
@@ -304,6 +323,8 @@ Bagian ini merangkum seluruh potensi celah yang ditemukan saat review kritis bes
 | **EC-06** | Juri melakukan refresh langsung di `/menu` atau `/menu/kopi-susu-sedulur` | Muncul 404 bawaan server Vercel/Netlify | Tambahkan `vercel.json` rewrite `/(.*) -> /index.html`. |
 | **EC-07** | Order sangat banyak sehingga panjang URL `wa.me` > 1.800 karakter | Pesan terpotong saat membuka WhatsApp | Cek panjang URL; jika > 1.800 karakter tampilkan notifikasi ramah untuk memakai tombol `Salin Pesan`. |
 | **EC-08** | Search diisi spasi `"   "` atau kata tak cocok (`"matcha matcha"`) | Halaman kosong tanpa arah | `.trim()` query (spasi kosong = tampil semua); 0 hasil menampilkan *empty state*, saran kata kunci, dan `Reset Filter`. |
+| **EC-09** | File gambar WebP menu/suasana gagal dimuat (`onError`) | Muncul ikon gambar pecah yang merusak estetika | Tambahkan fallback placeholder berwarna `accentColor`/krem dengan inisial menu yang rapi (zero broken image icon). |
+| **EC-10** | `navigator.clipboard.writeText()` ditolak atau tidak tersedia | Tombol `Salin Pesan` gagal diam-diam | Tangkap error dan tampilkan fallback manual (`textarea` terseleksi otomatis + instruksi `Ctrl+C` / tahan-salin). |
 
 ### 9.2 Keamanan & Privasi (Frontend Statis)
 1. **Anti-XSS & Render Aman:** Dilarang keras memakai `dangerouslySetInnerHTML`, `innerHTML`, atau `eval()`. Semua data teks dirender aman oleh JSX React.
@@ -322,10 +343,19 @@ Bagian ini merangkum seluruh potensi celah yang ditemukan saat review kritis bes
 
 ## 10. Pembagian Tim, Timeline, & Quality Gate ITC 9.0
 
-### 10.1 Pembagian Kepemilikan Modul (3 Orang — Tanpa Bentrok File)
-- **Arya (Lead, Motion & 3D):** Setup `submain` & arsitektur v2.0, `tokens.css`, `useLenisGsap` (`stopScroll`/`startScroll`), `Navbar`, `HeroSection` + `HeroCup3D` (Three.js + fallback 2D), `SignatureShowcase` (`@webforge6` + hover geometris), `vercel.json` (SPA rewrite + security headers), deploy Vercel, dan final QC.
-- **Reja (Menu, Order Flow & Validasi):** `src/data/menu.json`, `src/types/menu.ts`, halaman `Menu` (`/menu` gaya FreshMart: search, filter, sort), halaman `MenuDetail` (`/menu/:slug`: kustomisasi dinamis + sticky CTA), `CartContext` (validasi `localStorage` + re-compute harga), `CartDrawer` + Modal Preview WA (`whatsapp.ts`), dan **validasi minimal 3 calon pengguna**.
-- **Fatih (Aset AI, Brand Story & Deliverables):** Produksi & optimasi aset **full AI generator** (WebP suasana kedai + cutout menu `< 120–150 KB` + bantuan tekstur cup 3D), `CornerStorySection` (3 sudut kedai ala Café Troebel), halaman `About` (`/tentang`), `NotFound`, `Footer`, audit responsive (`360/768/1280/1440`), **Proposal PDF baku + Deklarasi AI**, dan **Video Demo 3–5 menit**.
+### 10.1 Pembagian Kepemilikan Modul (Selaras Pola Techcomfest + Optimisasi)
+Rincian lengkap checklist, urutan dependency, dan aturan PR tersedia di [`docs/TEAMPLAN.md`](./TEAMPLAN.md).
+
+- **Arya (`arya`) — Administrasi, Proposal, Docs, Story/Shell Coding, & Optimisasi (bareng Reja):**
+  - *Non-coding:* Chat CP (beda tanggal 6 vs 10 Jan + surat rekomendasi), urus surat rekomendasi sekolah, bayar **Rp 50.012**, kumpul scan kartu pelajar & twibbon IG, lead **validasi min. 3 calon pengguna**, **Proposal PDF baku (a–k + Deklarasi AI)**, surat orisinalitas, `README.md`, dan submit akhir.
+  - *Coding & Optimisasi:* Kontrak docs (`PRD`, `FLOWS`, `ARCHITECTURE`, `TEAMPLAN`), `ScrollContext`, `Navbar`, `Footer`, **`CornerStorySection` (3 sudut kedai ala Café Troebel)**, halaman `About` (`/tentang`), `NotFound` (`404`), dynamic `<title>`/favicon/OG meta, security headers di `vercel.json`, dan **optimisasi performa bersama Reja** (bundle split, lazy chunk `HeroCup3D`, WebP/GLB check, FPS Intel HD 3000, 0 console error).
+- **Fatih (`fatih`) — Frontend Visual Lead, `DESIGN.md`, Aset AI, 3D Hero, & Video Demo (`Remotion`):**
+  - *Desain & Aset:* `docs/DESIGN.md`, `tokens.css` v2.0, aset **full AI generator** (`public/images/space/` ≤ 150 KB, `public/images/menu/` ≤ 120 KB) + 1 model `.glb` Draco (≤ 2,5 MB) `public/models/kopilur-cup.glb`, serta daftar tool AI untuk Deklarasi AI Proposal.
+  - *Coding Visual Berat (fokus 2 section utama):* `HeroSection` + `HeroCup3D` (Three.js lazy + fallback 2D WebP) + `ErrorBoundary` + `detectWebGL()`, serta `SignatureShowcase` (`@webforge6` lingkaran warna, switcher, hover geometris), plus audit visual `360/768/1280/1440` untuk 2 section miliknya.
+  - *Video Demo 3–5 menit (`Remotion`):* Susun & render video pakai Remotion — **wajib memasukkan klip perkenalan asli 3 anggota + rekaman layar asli 1 alur utama tuntas**, lalu upload akses publik.
+- **Reja (`reja`) — Commerce/Logic, QA, Optimisasi (bareng Arya), & Deploy:**
+  - *Data & Fungsional:* `src/data/menu.json` (10 menu), `src/types/menu.ts`, `storeConfig.ts`, `SafeImage.tsx`, `MenuCard.tsx`, `MenuTeaserSection` di Beranda, halaman `Menu` (`/menu` gaya FreshMart), halaman `MenuDetail` (`/menu/:slug`: kustomisasi dinamis, `Panas` reset `iceLevel`, sticky CTA mobile), `CartContext` (`localStorage` tanpa PII, recompute harga dari `menu.json`, `cartKey`, qty `1–20`), `CartDrawer` + Modal Preview WA (`whatsapp.ts`, fallback >1.800 chars, clipboard fallback, `lenis.stop()/start()`).
+  - *Optimisasi, QA & Deploy:* **Optimisasi performa bersama Arya** (memoisasi filter/sort, lazy image, bundle check, `npm audit`), uji penuh `US-001..008` & `EC-01..10`, kelola `vercel.json` + **Deploy Vercel/Netlify**, dan bantu cari 1–2 responden validasi.
 
 ### 10.2 Timeline Eksekusi (28 Desember 2026 – 6 Januari 2027)
 | Tanggal | Fokus Utama | Output Harian |
@@ -343,6 +373,6 @@ Bagian ini merangkum seluruh potensi celah yang ditemukan saat review kritis bes
 - [ ] 0 error merah di DevTools Console & 0 aset 404 di tab Network.
 - [ ] Uji 3D fallback (matikan WebGL / viewport `360px` / `prefers-reduced-motion`) berjalan mulus tanpa layar putih.
 - [ ] Uji refresh langsung pada `/menu`, `/menu/:slug`, dan `/tentang` di URL live Vercel berhasil (tidak 404).
-- [ ] Uji seluruh 8 Edge Case (`EC-01` s.d. `EC-08`) dan 8 User Story (`US-001` s.d. `US-008`) di browser nyata.
+- [ ] Uji seluruh 10 Edge Case (`EC-01` s.d. `EC-10`) dan 8 User Story (`US-001` s.d. `US-008`) di browser nyata.
 - [ ] Commit history di GitHub menunjukkan kontribusi bertahap dari semua anggota tim.
 - [ ] Deliverable ITC 9.0 lengkap: URL live, Repo GitHub publik + `README.md`, Proposal PDF (format baku + validasi 3 pengguna + deklarasi AI), Surat Orisinalitas, dan Video Demo 3–5 menit (1 alur utama tuntas).
