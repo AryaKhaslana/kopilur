@@ -1,35 +1,114 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f7f3ec;
-  --color-surface: #ffffff;
-  --color-surface-warm: #efe9de;
-  --color-ink: #1c1917;
-  --color-ink-muted: #57534e;
-  --color-border-soft: #e7e0d6;
+  /* === PRIMITIVE: Warm Neutral Ramp (Dark) === */
+  --color-dark-deepest: #12110f;
+  --color-dark-page: #161513;
+  --color-dark-card: #1c1a18;
+  --color-dark-raised: #262421;
+  --color-dark-text: #efe9de;
+  --color-dark-text-secondary: #aaa398;
+  --color-dark-text-muted: #8a847a;
+  --color-dark-text-muted-raised: #999288;
 
-  --color-gayo: #2d5a3d;
-  --color-toraja: #9b2c2c;
-  --color-kintamani: #d97706;
-  --color-flores: #1e3a5f;
-  --color-ijen: #6b3fa0;
-  --color-temanggung: #b45309;
+  /* === PRIMITIVE: Warm Neutral Ramp (Light) === */
+  --color-light-page: #f7f4ee;
+  --color-light-card: #fdfbf7;
+  --color-light-raised: #efe9df;
+  --color-light-text: #1f1b16;
+  --color-light-text-secondary: #5e554a;
+  --color-light-text-muted: #6b6257;
 
+  /* === PRIMITIVE: Brand Accent (Terracotta) & Semantic === */
+  --color-terracotta: #b9382c;
+  --color-terracotta-hover: #9e2c22;
+  --color-terracotta-active: #84241b;
+  --color-terracotta-ink-dark: #e06d60;
+  --color-status-warm: #d48a45;
+
+  --color-positive-dark: #4cc38a;
+  --color-negative-dark: #e5484d;
+  --color-positive-light: #15803d;
+  --color-negative-light: #b91c1c;
+
+  /* === TYPOGRAPHY (maks 2 keluarga) === */
   --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* === RADIUS === */
+  --radius-xs: 0.375rem;         /* 6px */
+  --radius-control: 0.5rem;      /* 8px */
+  --radius-control-lg: 0.625rem; /* 10px */
+  --radius-card: 1rem;           /* 16px */
+  --radius-panel: 1.25rem;       /* 20px */
+
+  /* === MOTION === */
+  --ease-kopilur: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-mid: 200ms;
+  --duration-enter: 400ms;
+
+  /* Temporary aliases for legacy v0.1 pages — remove during v2.0 cleanup */
+  --color-cream: #f7f4ee;
+  --color-surface: #fdfbf7;
+  --color-surface-warm: #efe9df;
+  --color-ink: #1f1b16;
+  --color-ink-muted: #5e554a;
+  --color-border-soft: #dfd5c7;
+  --color-gayo: #2e5a44;
+  --color-toraja: #b9382c;
+}
+
+:root {
+  /* Semantic default (Light Warm — /menu, /menu/:slug, /tentang, Act 4) */
+  --bg-page: var(--color-light-page);
+  --bg-card: var(--color-light-card);
+  --bg-raised: var(--color-light-raised);
+  --text-primary: var(--color-light-text);
+  --text-secondary: var(--color-light-text-secondary);
+  --text-muted: var(--color-light-text-muted);
+  --border-hairline: rgba(31, 27, 22, 0.08);
+  --border-strong: rgba(31, 27, 22, 0.16);
+  --accent-bg: var(--color-terracotta);
+  --accent-bg-hover: var(--color-terracotta-hover);
+  --accent-bg-active: var(--color-terracotta-active);
+  --accent-ink: var(--color-terracotta);
+  --shadow-floating: 0 12px 32px rgba(31, 27, 22, 0.12);
+  --shadow-subtle: 0 1px 2px rgba(31, 27, 22, 0.05);
+}
+
+[data-theme="dark"] {
+  /* Semantic Dark Warm — Act 0-3 & Footer */
+  --bg-page: var(--color-dark-page);
+  --bg-card: var(--color-dark-card);
+  --bg-raised: var(--color-dark-raised);
+  --text-primary: var(--color-dark-text);
+  --text-secondary: var(--color-dark-text-secondary);
+  --text-muted: var(--color-dark-text-muted);
+  --border-hairline: rgba(239, 233, 222, 0.08);
+  --border-strong: rgba(239, 233, 222, 0.16);
+  --accent-ink: var(--color-terracotta-ink-dark);
+  --shadow-floating: none;
+  --shadow-subtle: none;
 }
 
 @layer base {
   html {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
+    background-color: var(--color-dark-deepest);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     overflow-x: clip;
+  }
+
+  /* Fokus keyboard selalu jelas di tema terang maupun gelap */
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 2px;
   }
 }
 
@@ -37,14 +116,11 @@
   font-family: var(--font-display);
 }
 
-.font-mono-label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Smooth scrolling handled by Lenis; hide default scrollbar snap issues */
+/* Smooth scrolling Lenis */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -56,4 +132,16 @@ html.lenis body {
 
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -273,23 +273,26 @@ export interface StoredCartItem {
 }
 ```
 
-### 8.3 Daftar Starter 10 Menu (`src/data/menu.json`)
-Acuan konkret untuk pembuatan aset WebP AI (Fatih) dan data JSON (Reja):
+### 8.3 Daftar Starter 12 Menu (`src/data/menu.json` — Sinkron `docs/design.md`)
+Acuan tunggal untuk aset WebP AI (Fatih) dan data JSON (Reja). **7 varian pertama** tampil pada Act 3 (*Shared 3D Cup*):
 
-| ID | Nama Menu | Kategori | Base Price (Mock) | Signature? | Aksen Warna |
-| :--- | :--- | :--- | :--- | :-: | :--- |
-| `kpl-01` | `Kopi Susu Sedulur` | `Kopi Susu` | Rp 18.000 | Ya | `#B9382C` |
-| `kpl-02` | `Kopi Susu Aren Gula Jawa` | `Kopi Susu` | Rp 20.000 | — | `#B9382C` |
-| `kpl-03` | `Es Matcha Pandan` | `Non-Kopi` | Rp 22.000 | Ya | `#2E5A44` |
-| `kpl-04` | `Cold Brew Jeruk Lokal` | `Espresso` | Rp 24.000 | Ya | `#B45309` |
-| `kpl-05` | `Cokelat Rempah Jawa` | `Non-Kopi` | Rp 21.000 | Ya | `#4A2C2A` |
-| `kpl-06` | `Americano Gayo` | `Espresso` | Rp 16.000 | — | `#1B1613` |
-| `kpl-07` | `Tubruk Sedulur` | `Espresso` | Rp 12.000 | — | `#1B1613` |
-| `kpl-08` | `Kopi Susu Caramel` | `Kopi Susu` | Rp 22.000 | — | `#B45309` |
-| `kpl-09` | `Roti Bakar Gula Aren` | `Camilan` | Rp 15.000 | — | `#92400E` |
-| `kpl-10` | `Pisang Goreng Krispi` | `Camilan` | Rp 14.000 | — | `#92400E` |
+| ID | Nama Menu | Slug | Kategori | Base Price (Mock) | Signature? | Aksen Varian* |
+| :--- | :--- | :--- | :--- | :--- | :-: | :--- |
+| `kpl-01` | `Kopi Susu Sedulur` | `kopi-susu-sedulur` | `Kopi Susu` | Rp 20.000 | Ya | `#B9382C` |
+| `kpl-02` | `Matcha` | `matcha` | `Non-Kopi` | Rp 24.000 | Ya | `#2E5A44` |
+| `kpl-03` | `Taro` | `taro` | `Non-Kopi` | Rp 22.000 | Ya | `#4F3B63` |
+| `kpl-04` | `Americano` | `americano` | `Espresso` | Rp 16.000 | Ya | `#5C4332` |
+| `kpl-05` | `Karamel` | `karamel` | `Kopi Susu` | Rp 24.000 | Ya | `#9A5218` |
+| `kpl-06` | `Black Mont` | `black-mont` | `Espresso` | Rp 25.000 | Ya | `#463228` |
+| `kpl-07` | `Kopi Tubruk` | `kopi-tubruk` | `Espresso` | Rp 12.000 | Ya | `#3C3028` |
+| `kpl-08` | `Espresso Panas` | `espresso-panas` | `Espresso` | Rp 15.000 | — | `#5C4332` |
+| `kpl-09` | `Cokelat Hangat` | `cokelat-hangat` | `Non-Kopi` | Rp 21.000 | — | `#4A2C2A` |
+| `kpl-10` | `Roti Bakar Aren` | `roti-bakar-aren` | `Camilan` | Rp 18.000 | — | `#9A5218` |
+| `kpl-11` | `Pisang Goreng Gula` | `pisang-goreng-gula` | `Camilan` | Rp 15.000 | — | `#9A5218` |
+| `kpl-12` | `Kue Lapis Kopi` | `kue-lapis-kopi` | `Camilan` | Rp 16.000 | — | `#463228` |
 
-*(Catatan: item `Camilan` wajib set `hasIceLevel: false`, `hasSugarLevel: false`, dan tanpa `temperatures`.)*
+*\*Aksen varian hanya hidup di material cairan 3D & indikator switcher; chrome tombol tetap Terracotta `#B9382C` / Light Warm sesuai [`docs/design.md`](./design.md).*  
+*(Catatan: item `Camilan` wajib set `hasIceLevel: false`, `hasSugarLevel: false`, tanpa `temperatures`; `Kopi Tubruk` & `Espresso Panas` hanya `Panas` dengan `hasIceLevel: false`.)*
 
 ### 8.4 Rencana Migrasi Bersih dari Scaffold v0.1 → v2.0
 Karena kode v0.1 di repo masih memakai konsep lama (roastery biji kemasan), saat mulai implementasi v2.0 kita lakukan pembersihan terarah:
@@ -341,11 +344,11 @@ Rincian lengkap checklist, urutan dependency, dan aturan PR tersedia di [`docs/T
   - *Non-coding:* Chat CP (beda tanggal 6 vs 10 Jan + surat rekomendasi), urus surat rekomendasi sekolah, bayar **Rp 50.012**, kumpul scan kartu pelajar & twibbon IG, lead **validasi min. 3 calon pengguna**, **Proposal PDF baku (a–k + Deklarasi AI)**, surat orisinalitas, `README.md`, dan submit akhir.
   - *Coding & Optimisasi:* Kontrak docs (`PRD`, `FLOWS`, `ARCHITECTURE`, `TEAMPLAN`), `ScrollContext`, `Navbar`, `Footer`, **`CornerStorySection` (3 sudut kedai ala Café Troebel)**, halaman `About` (`/tentang`), `NotFound` (`404`), dynamic `<title>`/favicon/OG meta, security headers di `vercel.json`, dan **optimisasi performa bersama Reja** (bundle split, lazy chunk `HeroCup3D`, WebP/GLB check, FPS Intel HD 3000, 0 console error).
 - **Fatih (`fatih`) — Frontend Visual Lead, `DESIGN.md`, Aset AI, 3D Hero, & Video Demo (`Remotion`):**
-  - *Desain & Aset:* `docs/DESIGN.md`, `tokens.css` v2.0, aset **full AI generator** (`public/images/space/` ≤ 150 KB, `public/images/menu/` ≤ 120 KB) + 1 model `.glb` Draco (≤ 2,5 MB) `public/models/kopilur-cup.glb`, serta daftar tool AI untuk Deklarasi AI Proposal.
-  - *Coding Visual Berat (fokus 2 section utama):* `HeroSection` + `HeroCup3D` (Three.js lazy + fallback 2D WebP) + `ErrorBoundary` + `detectWebGL()`, serta `SignatureShowcase` (`@webforge6` lingkaran warna, switcher, hover geometris), plus audit visual `360/768/1280/1440` untuk 2 section miliknya.
+  - *Desain & Aset:* `docs/design.md`, `tokens.css` v2.0, aset **full AI generator** (`public/images/space/` ≤ 150 KB, mulai 6–12 foto *Ruang Kami*; `public/images/menu/` ≤ 120 KB untuk 12 menu) + 1 model `.glb` Draco (≤ 2,5 MB) `public/models/kopilur-cup.glb`, serta daftar tool AI untuk Deklarasi AI Proposal.
+  - *Coding Visual Berat (fokus 5-Act 3D Hero → Signature):* `HeroSection` (Act 0 `<= 0.8s` + Act 1–2) + `HeroCup3D` (Three.js lazy + fallback 2D WebP + Hard Stop `rAF` saat keluar Act 3) + `ErrorBoundary` + `detectWebGL()`, serta `SignatureShowcase` (7 varian *shared 3D cup*, switcher, indikator warna), plus audit visual `360/768/1280/1440` untuk section miliknya.
   - *Video Demo 3–5 menit (`Remotion`):* Susun & render video pakai Remotion — **wajib memasukkan klip perkenalan asli 3 anggota + rekaman layar asli 1 alur utama tuntas**, lalu upload akses publik.
 - **Reja (`reja`) — Commerce/Logic, QA, Optimisasi (bareng Arya), & Deploy:**
-  - *Data & Fungsional:* `src/data/menu.json` (10 menu), `src/types/menu.ts`, `storeConfig.ts`, `SafeImage.tsx`, `MenuCard.tsx`, `MenuTeaserSection` di Beranda, halaman `Menu` (`/menu` gaya FreshMart), halaman `MenuDetail` (`/menu/:slug`: kustomisasi dinamis, `Panas` reset `iceLevel`, sticky CTA mobile), `CartContext` (`localStorage` tanpa PII, recompute harga dari `menu.json`, `cartKey`, qty `1–20`), `CartDrawer` + Modal Preview WA (`whatsapp.ts`, fallback >1.800 chars, clipboard fallback, `lenis.stop()/start()`).
+  - *Data & Fungsional:* `src/data/menu.json` (12 menu sinkron `design.md`), `src/types/menu.ts`, `storeConfig.ts`, `SafeImage.tsx`, `MenuCard.tsx`, `MenuTeaserSection` di Beranda, halaman `Menu` (`/menu` gaya FreshMart), halaman `MenuDetail` (`/menu/:slug`: kustomisasi dinamis, `Panas` reset `iceLevel`, sticky CTA mobile), `CartContext` (`localStorage` tanpa PII, recompute harga dari `menu.json`, `cartKey`, qty `1–20`), `CartDrawer` + Modal Preview WA (`whatsapp.ts`, fallback >1.800 chars, clipboard fallback, `lenis.stop()/start()`).
   - *Optimisasi, QA & Deploy:* **Optimisasi performa bersama Arya** (memoisasi filter/sort, lazy image, bundle check, `npm audit`), uji penuh `US-001..008` & `EC-01..10`, kelola `vercel.json` + **Deploy Vercel/Netlify**, dan bantu cari 1–2 responden validasi.
 
 ### 10.2 Timeline Eksekusi (28 Desember 2026 – 6 Januari 2027)
