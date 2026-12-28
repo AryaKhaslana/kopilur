@@ -1,19 +1,22 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import rawProducts from "../data/products.json";
 import type { Product } from "../types/product";
 import { ExplodeStory } from "../components/home/ExplodeStory";
+import { CornerStorySection } from "../components/home/CornerStorySection";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { CoffeePackGraphic } from "../components/ui/CoffeePackGraphic";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const products = rawProducts as Product[];
 
 export function Home() {
+  useDocumentTitle();
   const featured = products.filter((p) => p.isFeatured);
   const heroProduct = products[0];
 
   return (
-    <main>
+    <main className="bg-[#F7F4EE] text-[#1F1B16]">
       {/* Hero Showcase (Editorial style inspired by Video 2) */}
       <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
         <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -31,18 +34,16 @@ export function Home() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
-                to="/racik"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-cream transition-transform hover:scale-[1.02]"
+                to="/menu"
+                className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[#B9382C] px-5 text-[14px] font-medium text-[#FDFBF7] transition-[background-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#9E2C22] active:scale-[0.98]"
               >
-                <Sparkles className="h-4 w-4" />
-                <span>Cari Kopimu</span>
+                <span>Lihat menu</span>
               </Link>
               <Link
-                to="/katalog"
-                className="inline-flex items-center gap-2 rounded-full border border-ink px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-warm"
+                to="/tentang"
+                className="inline-flex h-11 items-center gap-2 rounded-[8px] border border-[rgba(31,27,22,0.16)] bg-[#EFE9DF] px-5 text-[14px] font-medium text-[#1F1B16] transition-[background-color,border-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E6DFD3] active:scale-[0.98]"
               >
-                <span>Lihat Katalog</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>Tentang kedai</span>
               </Link>
             </div>
           </div>
@@ -111,10 +112,10 @@ export function Home() {
             </h2>
           </div>
           <Link
-            to="/katalog"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:underline"
+            to="/menu"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline"
           >
-            <span>Lihat semua {products.length} varian</span>
+            <span>Lihat semua varian</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -126,28 +127,8 @@ export function Home() {
         </div>
       </section>
 
-      {/* CTA Banner */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink px-6 py-10 text-cream sm:px-10 md:flex-row md:items-center">
-          <div>
-            <p className="font-mono-label text-cream/70">04 // PANDUAN SEDUH</p>
-            <h2 className="font-display mt-2 text-3xl font-bold">
-              Bingung pilih yang asam, manis, atau pahit?
-            </h2>
-            <p className="mt-2 max-w-xl text-sm text-cream/80">
-              Jawab 3 pertanyaan singkat — dapat rekomendasi varian + takaran air, gramasi, dan
-              suhu seduh otomatis.
-            </p>
-          </div>
-          <Link
-            to="/racik"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-cream px-6 py-3 text-sm font-semibold text-ink transition-transform hover:scale-[1.03]"
-          >
-            <span>Mulai Cari Kopimu</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+      {/* Act 4 — Ruang Kami (Café Troebel) */}
+      <CornerStorySection />
     </main>
   );
 }
