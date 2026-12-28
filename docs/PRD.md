@@ -176,25 +176,16 @@ flowchart LR
 
 ## 7. Sistem Desain Visual, Aset AI, & Blueprint Motion
 
-### 7.1 Sistem Desain Terkunci (Kontras WCAG AA ≥ 4.5:1)
-- **Palet Inti (Wajib Konsisten di Semua Halaman):**
-  - `--bg-canvas`: `#F6F1E9` (Krem kertas hangat — latar utama)
-  - `--bg-surface`: `#FFFFFF` (Kartu menu, drawer, modal)
-  - `--bg-surface-alt`: `#EDE4D6` (Section sekunder, chip non-aktif)
-  - `--bg-dark`: `#1B1613` (Espresso gelap — aksen section hero/kontras ala KVART)
-  - `--text-primary`: `#1B1613` (Teks utama di atas krem/putih)
-  - `--text-muted`: `#5B514B` (Deskripsi, subjudul, label sekunder)
-  - `--accent-brand`: `#B9382C` (Merah bata/terracotta — CTA utama, badge, aksen KOPILUR)
-  - `--border-soft`: `#DFD5C7` (Garis tipis pembatas kartu/input)
-- **Aksen Warna Varian (Khusus di `SignatureShowcase` `@webforge6`):**
-  - `Kopi Susu Sedulur`: `#B9382C` (Terracotta)
-  - `Es Matcha Pandan`: `#2E5A44` (Hijau Pandan)
-  - `Cold Brew Jeruk Lokal`: `#B45309` (Amber Tua — teks putih tetap kontras ≥ 4.5:1)
-  - `Cokelat Rempah Jawa`: `#4A2C2A` (Cokelat Gelap)
-- **Tipografi (Google Fonts + `font-display: swap`):**
-  - **Display Serif:** `Fraunces` (headline hero, judul section, nama menu editorial)
-  - **UI Sans:** `Plus Jakarta Sans` (body, daftar harga, tombol, form, navigasi)
-  - **Mono Accent:** `JetBrains Mono` (label mikro `01 // SUASANA`, jam buka, kode promo, harga/tag)
+### 7.1 Sistem Desain Terkunci (Kontras WCAG AA ≥ 4.5:1 — Rincian Lengkap di [`docs/design.md`](./design.md))
+- **Satu Warm Neutral Ramp + 1 Aksen Chrome (Anti-Slop):**
+  - **Dark Warm (Act 0–3 & Footer):** `#12110F` (deepest), `#161513` (page), `#1C1A18` (card), `#262421` (raised), teks `#EFE9DE` / `#AAA398` / `#8A847A` (`#999288` di raised), hairline `rgba(239,233,222,0.08)`.
+  - **Light Warm (Act 4, `/menu`, `/menu/:slug`, `/tentang`, `CartDrawer`):** `#F7F4EE` (page), `#FDFBF7` (card), `#EFE9DF` (raised), teks `#1F1B16` / `#5E554A` / `#6B6257`, hairline `rgba(31,27,22,0.08)`.
+  - **Aksen Tunggal Chrome:** Terracotta `#B9382C` (hover `#9E2C22`, active `#84241B`; teks aksen di Dark Warm memakai `#E06D60`), serta titik status buka hangat `#D48A45`.
+- **7 Varian Signature & Best Seller (Act 3 — Shared 3D Cup, warna hidup pada material cairan & indikator switcher):**
+  - `Kopi Susu Sedulur` (`#B9382C`) · `Matcha` (`#2E5A44`) · `Taro` (`#4F3B63`) · `Americano` (`#5C4332`) · `Karamel` (`#9A5218`) · `Black Mont` (`#463228`) · `Kopi Tubruk` (`#3C3028`).
+- **Tipografi (Maks. 2 Keluarga — Google Fonts + `font-display: swap`):**
+  - **Display Serif:** `Fraunces` (bobot `400–600`, khusus judul besar editorial & wordmark)
+  - **UI Sans:** `Plus Jakarta Sans` (bobot `400–600`, UI, menu, harga `tabular-nums`, label *sentence case* — tanpa `JetBrains Mono`)
 
 ### 7.2 Strategi Aset Visual (Full AI Generator)
 - **Aturan Konsistensi Prompt:** Semua foto suasana kedai memakai pencahayaan *warm daylight / golden hour* bernuansa kafe lokal modern; semua foto menu minuman memakai sudut pandang setinggi mata (*eye-level*) pada latar bersih lalu di-*remove background* menjadi **WebP transparan**.
