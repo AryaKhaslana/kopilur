@@ -7,6 +7,7 @@ Website kedai kopi lokal UMKM berbasis Frontend untuk lomba **Web Development IT
 ## Dokumentasi Proyek (`FROZEN v2.0`)
 - [`docs/PRD.md`](./docs/PRD.md) — Product Requirements Document v2.0 (konsep, user stories, 10 menu starter, edge cases, keamanan statis)
 - [`docs/FLOWS.md`](./docs/FLOWS.md) — Alur pengguna end-to-end, cabang error/fallback, & storyboard video demo
+- [`docs/SYSTEM-FLOW.md`](./docs/SYSTEM-FLOW.md) — Alur sistem teknis internal (sequence diagram, state machine, lifecycle WebGL/Lenis/localStorage)
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Diagram arsitektur data satu arah, strategi optimisasi, struktur folder v2.0, & peta migrasi dari v0.1
 - [`docs/TEAMPLAN.md`](./docs/TEAMPLAN.md) — Pembagian tugas & jadwal eksekusi Arya, Fatih, Reja (28 Des 2026 – 6 Jan 2027)
 
