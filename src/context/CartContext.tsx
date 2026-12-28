@@ -7,76 +7,106 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { CartItem } from "../types/product";
+import type { MenuItem, StoredCartItem } from "../types/menu";
 import {
-  getCartCount,
-  getCartKey,
-  getCartTotal,
-  loadCart,
-  saveCart,
-} from "../utils/cart";
+  addStoredItem,
+  computeCartSummary,
+  hydrateCart,
+  isValidPromoCode,
+  loadStoredCart,
+  removeStoredItem,
+  saveStoredCart,
+  updateStoredItemQty,
+  type CartSelection,
+  type CartSummary,
+  type HydratedCartItem,
+} from "../lib/cart";
 
-interface CartContextValue {
-  items: CartItem[];
+export interface CartContextValue {
+  items: HydratedCartItem[];
+  summary: CartSummary;
   count: number;
   total: number;
+  promoCode: string | null;
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (item: Omit<CartItem, "qty">, qty?: number) => void;
-  updateQty: (key: string, delta: number) => void;
-  removeItem: (key: string) => void;
+  addItem: (
+    menuItem: MenuItem,
+    selection?: CartSelection,
+    qty?: number
+  ) => void;
+  updateQty: (cartKey: string, delta: number) => void;
+  removeItem: (cartKey: string) => void;
   clearCart: () => void;
+  applyPromo: (code: string) => boolean;
+  clearPromo: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => loadCart());
+  const [storedItems, setStoredItems] = useState<StoredCartItem[]>(() =>
+    loadStoredCart()
+  );
+  const [promoInput, setPromoInput] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    saveCart(items);
-  }, [items]);
+    saveStoredCart(storedItems);
+  }, [storedItems]);
+
+  const items = useMemo(() => hydrateCart(storedItems), [storedItems]);
+
+  const summary = useMemo(
+    () => computeCartSummary(items, promoInput),
+    [items, promoInput]
+  );
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addItem = useCallback((incoming: Omit<CartItem, "qty">, qty = 1) => {
-    const incomingKey = getCartKey(incoming);
-    setItems((prev) => {
-      const idx = prev.findIndex((item) => getCartKey(item) === incomingKey);
-      if (idx === -1) {
-        return [...prev, { ...incoming, qty }];
-      }
-      const next = [...prev];
-      next[idx] = { ...next[idx], qty: next[idx].qty + qty };
-      return next;
-    });
-    setIsOpen(true);
+  const addItem = useCallback(
+    (menuItem: MenuItem, selection?: CartSelection, qty = 1) => {
+      setStoredItems((prev) => addStoredItem(prev, menuItem, selection, qty));
+    },
+    []
+  );
+
+  const updateQty = useCallback((cartKey: string, delta: number) => {
+    setStoredItems((prev) => updateStoredItemQty(prev, cartKey, delta));
   }, []);
 
-  const updateQty = useCallback((key: string, delta: number) => {
-    setItems((prev) =>
-      prev
-        .map((item) =>
-          getCartKey(item) === key ? { ...item, qty: item.qty + delta } : item
-        )
-        .filter((item) => item.qty > 0)
-    );
+  const removeItem = useCallback((cartKey: string) => {
+    setStoredItems((prev) => removeStoredItem(prev, cartKey));
   }, []);
 
-  const removeItem = useCallback((key: string) => {
-    setItems((prev) => prev.filter((item) => getCartKey(item) !== key));
+  const clearCart = useCallback(() => {
+    setStoredItems([]);
+    setPromoInput("");
   }, []);
 
-  const clearCart = useCallback(() => setItems([]), []);
+  const applyPromo = useCallback((code: string): boolean => {
+    const normalized = code.trim().toUpperCase();
+    if (!isValidPromoCode(normalized)) {
+      setPromoInput("");
+      return false;
+    }
+    setPromoInput(normalized);
+    return true;
+  }, []);
+
+  const clearPromo = useCallback(() => {
+    setPromoInput("");
+  }, []);
 
   const value = useMemo<CartContextValue>(
     () => ({
       items,
-      count: getCartCount(items),
-      total: getCartTotal(items),
+      summary,
+      count: summary.itemCount,
+      total: summary.total,
+      promoCode: summary.promoCode,
       isOpen,
       openCart,
       closeCart,
@@ -84,8 +114,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQty,
       removeItem,
       clearCart,
+      applyPromo,
+      clearPromo,
     }),
-    [items, isOpen, openCart, closeCart, addItem, updateQty, removeItem, clearCart]
+    [
+      items,
+      summary,
+      isOpen,
+      openCart,
+      closeCart,
+      addItem,
+      updateQty,
+      removeItem,
+      clearCart,
+      applyPromo,
+      clearPromo,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
