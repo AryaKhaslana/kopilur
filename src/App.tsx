@@ -9,6 +9,8 @@ import { Catalog } from "./pages/Catalog";
 import { ProductDetail } from "./pages/ProductDetail";
 import { BrewFinder } from "./pages/BrewFinder";
 import { About } from "./pages/About";
+import Menu from "./pages/Menu";
+import MenuDetail from "./pages/MenuDetail";
 
 function AppShell() {
   const { pathname } = useLocation();
@@ -20,6 +22,8 @@ function AppShell() {
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/menu" element={<Menu />} />
+            <Route path="/menu/:slug" element={<MenuDetail />} />
           <Route path="/katalog" element={<Catalog />} />
           <Route path="/produk/:slug" element={<ProductDetail />} />
           <Route path="/racik" element={<BrewFinder />} />

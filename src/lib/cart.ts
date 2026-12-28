@@ -62,7 +62,12 @@ export function normalizeSelection(
   menuItem: MenuItem,
   selection?: CartSelection
 ): CartSelection {
-  const { sizes, temperatures, hasIceLevel, hasSugarLevel } = menuItem.customization;
+  const customization = menuItem?.customization;
+  if (!customization) {
+    return {};
+  }
+
+  const { sizes, temperatures, hasIceLevel, hasSugarLevel } = customization;
 
   let sizeId: "regular" | "large" | undefined;
   if (sizes && sizes.length > 0) {
@@ -112,8 +117,8 @@ export function computeUnitPrice(
   sizeId?: "regular" | "large"
 ): number {
   const delta =
-    menuItem.customization.sizes?.find((s) => s.id === sizeId)?.priceDelta ?? 0;
-  return Math.max(0, menuItem.basePrice + delta);
+    menuItem?.customization?.sizes?.find((s) => s.id === sizeId)?.priceDelta ?? 0;
+  return Math.max(0, (menuItem?.basePrice ?? 0) + delta);
 }
 
 export function hydrateCart(
@@ -128,7 +133,7 @@ export function hydrateCart(
     const normalized = normalizeSelection(menuItem, entry);
     const qty = clampQty(entry.qty);
     const unitPrice = computeUnitPrice(menuItem, normalized.sizeId);
-    const sizeLabel = menuItem.customization.sizes?.find(
+    const sizeLabel = menuItem.customization?.sizes?.find(
       (s) => s.id === normalized.sizeId
     )?.label;
 
@@ -155,8 +160,17 @@ export function addStoredItem(
   selection?: CartSelection,
   qty = 1
 ): StoredCartItem[] {
-  const normalized = normalizeSelection(menuItem, selection);
-  const cartKey = buildCartKey(menuItem.id, normalized);
+  // Tolak payload non-v2 (misal komponen legacy) agar state keranjang tidak rusak.
+  const canonicalItem =
+    menuItem && typeof menuItem.id === "string"
+      ? MENU_BY_ID.get(menuItem.id)
+      : undefined;
+  if (!canonicalItem) {
+    return [...items];
+  }
+
+  const normalized = normalizeSelection(canonicalItem, selection);
+  const cartKey = buildCartKey(canonicalItem.id, normalized);
   const safeAdd = clampQty(qty);
 
   const existingIndex = items.findIndex((item) => item.cartKey === cartKey);
@@ -165,7 +179,7 @@ export function addStoredItem(
       ...items,
       {
         cartKey,
-        menuId: menuItem.id,
+        menuId: canonicalItem.id,
         ...normalized,
         qty: safeAdd,
       },

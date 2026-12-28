@@ -33,16 +33,24 @@ export function BrewFinder() {
 
   const handleAddTop = () => {
     const defaultWeight = topPick.weights[0];
+    // shortcut: item legacy v1 tidak ada di menu.json sehingga tidak ter-hydrate di keranjang v2, hapus saat rute legacy v1 dihapus
     addItem({
-      productId: topPick.id,
+      id: topPick.id,
       slug: topPick.slug,
       name: topPick.name,
-      origin: topPick.origin,
+      category: "Kopi Susu",
+      shortDesc: topPick.origin + " (" + recipe.grindGuide + ")",
+      storyDesc: topPick.origin,
+      tastingNotes: [],
+      basePrice: defaultWeight.price,
+      isSignature: false,
       accentColor: topPick.accentColor,
-      weightLabel: defaultWeight.label,
-      grams: defaultWeight.grams,
-      grind: recipe.grindGuide,
-      unitPrice: defaultWeight.price,
+      image: "",
+      searchKeywords: [],
+      customization: {
+        hasIceLevel: false,
+        hasSugarLevel: false,
+      },
     });
   };
 
