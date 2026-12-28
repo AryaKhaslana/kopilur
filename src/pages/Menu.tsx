@@ -1,0 +1,287 @@
+import { useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search, X } from "lucide-react";
+import { MENU_ITEMS } from "../lib/cart";
+import type { MenuCategory } from "../types/menu";
+import { MenuCard } from "../components/menu/MenuCard";
+
+type FilterCategory = "Semua" | MenuCategory;
+type SortOption = "populer" | "termurah" | "termahal";
+
+const CATEGORIES: readonly FilterCategory[] = [
+  "Semua",
+  "Kopi Susu",
+  "Espresso",
+  "Non-Kopi",
+  "Camilan",
+];
+
+const SUGGESTED_KEYWORDS: readonly string[] = ["Kopi susu", "Matcha", "Taro"];
+
+function isValidCategory(value: string | null): value is FilterCategory {
+  return value !== null && (CATEGORIES as readonly string[]).includes(value);
+}
+
+function isValidSort(value: string | null): value is SortOption {
+  return value === "populer" || value === "termurah" || value === "termahal";
+}
+
+export default function Menu() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    document.title = "Menu - KOPILUR";
+  }, []);
+
+  const rawCategory = searchParams.get("kategori");
+  const activeCategory: FilterCategory = isValidCategory(rawCategory)
+    ? rawCategory
+    : "Semua";
+  const query = searchParams.get("q") ?? "";
+  const rawSort = searchParams.get("sort");
+  const activeSort: SortOption = isValidSort(rawSort) ? rawSort : "populer";
+
+  const updateParams = (
+    nextCategory: FilterCategory,
+    nextQuery: string,
+    nextSort: SortOption
+  ) => {
+    const params = new URLSearchParams();
+    if (nextCategory !== "Semua") {
+      params.set("kategori", nextCategory);
+    }
+    if (nextQuery.trim().length > 0) {
+      params.set("q", nextQuery);
+    }
+    if (nextSort !== "populer") {
+      params.set("sort", nextSort);
+    }
+    setSearchParams(params, { replace: true });
+  };
+
+  const filteredItems = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    const matched = MENU_ITEMS.filter((item) => {
+      const matchesCategory =
+        activeCategory === "Semua" || item.category === activeCategory;
+      if (!matchesCategory) return false;
+
+      if (!normalizedQuery) return true;
+
+      const haystack = [
+        item.name,
+        item.category,
+        item.shortDesc,
+        ...item.tastingNotes,
+        ...item.searchKeywords,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(normalizedQuery);
+    });
+
+    if (activeSort === "termurah") {
+      return [...matched].sort((a, b) => a.basePrice - b.basePrice);
+    }
+    if (activeSort === "termahal") {
+      return [...matched].sort((a, b) => b.basePrice - a.basePrice);
+    }
+    return matched;
+  }, [activeCategory, query, activeSort]);
+
+  const showFeatured =
+    activeCategory === "Semua" &&
+    query.trim().length === 0 &&
+    activeSort === "populer" &&
+    filteredItems.length > 0;
+  const featuredItem = showFeatured
+    ? filteredItems.find((item) => item.isSignature) ?? filteredItems[0]
+    : null;
+  const gridItems = featuredItem
+    ? filteredItems.filter((item) => item.id !== featuredItem.id)
+    : filteredItems;
+
+  const hasActiveFilter =
+    activeCategory !== "Semua" ||
+    query.trim().length > 0 ||
+    activeSort !== "populer";
+
+  return (
+    <main className="min-h-screen bg-[var(--bg-page)] pt-24 pb-20 text-[var(--text-primary)]">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <header className="max-w-2xl">
+          <h1 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
+            Menu Kopilur
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+            Pilih kopi susu harian, espresso, non-kopi, atau camilan hangat. Klik menu untuk atur ukuran, es, dan gula.
+          </p>
+        </header>
+
+        <section
+          aria-label="Filter, pencarian, dan urutan menu"
+          className="mt-8 flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 lg:flex-row lg:items-center lg:justify-between"
+        >
+          <div
+            role="tablist"
+            aria-label="Kategori menu"
+            className="flex flex-wrap gap-2"
+          >
+            {CATEGORIES.map((category) => {
+              const isSelected = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => updateParams(category, query, activeSort)}
+                  className={`min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border px-4 py-2 text-sm font-medium transition-colors duration-[160ms] ${
+                    isSelected
+                      ? "border-[var(--accent-bg)] bg-[var(--accent-bg)] text-[#fdfbf7]"
+                      : "border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-64">
+              <label htmlFor="menu-search" className="sr-only">
+                Cari menu kopi atau camilan
+              </label>
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                id="menu-search"
+                type="search"
+                value={query}
+                onChange={(event) =>
+                  updateParams(activeCategory, event.target.value, activeSort)
+                }
+                placeholder="Cari kopi, gula aren, matcha..."
+                className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] py-2 pr-10 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-bg)] focus:outline-none"
+              />
+              {query.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => updateParams(activeCategory, "", activeSort)}
+                  aria-label="Hapus kata kunci pencarian"
+                  className="absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] text-[var(--text-muted)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="menu-sort"
+                className="shrink-0 text-sm text-[var(--text-secondary)]"
+              >
+                Urutkan
+              </label>
+              <select
+                id="menu-sort"
+                value={activeSort}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  if (isValidSort(val)) {
+                    updateParams(activeCategory, query, val);
+                  }
+                }}
+                className="min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-bg)] focus:outline-none"
+              >
+                <option value="populer">Populer</option>
+                <option value="termurah">Termurah</option>
+                <option value="termahal">Termahal</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <div
+          aria-live="polite"
+          className="mt-6 flex items-center justify-between gap-4 text-sm text-[var(--text-secondary)]"
+        >
+          <p className="tabular-nums">
+            Menampilkan {filteredItems.length} dari {MENU_ITEMS.length} menu
+          </p>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={() => updateParams("Semua", "", "populer")}
+              className="min-h-[44px] cursor-pointer px-2 text-sm font-medium text-[var(--accent-ink)] underline-offset-4 hover:underline"
+            >
+              Reset filter
+            </button>
+          )}
+        </div>
+
+        {filteredItems.length === 0 ? (
+          <section
+            role="status"
+            className="mt-8 rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-card)] px-6 py-14 text-center"
+          >
+            <h2 className="font-display text-2xl font-normal text-[var(--text-primary)]">
+              Menu tidak ditemukan
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+              Tidak ada menu yang cocok dengan filter{" "}
+              {activeCategory !== "Semua" ? `kategori "${activeCategory}"` : "saat ini"}
+              {query.trim() ? ` dan kata kunci "${query.trim()}"` : ""}. Coba kata kunci lain:
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {SUGGESTED_KEYWORDS.map((keyword) => (
+                <button
+                  key={keyword}
+                  type="button"
+                  onClick={() => updateParams("Semua", keyword, activeSort)}
+                  className="min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-sm text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)]"
+                >
+                  {keyword}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => updateParams("Semua", "", "populer")}
+              className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-5 py-2.5 text-sm font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--accent-bg-hover)] active:bg-[var(--accent-bg-active)]"
+            >
+              Reset filter
+            </button>
+          </section>
+        ) : (
+          <div className="mt-6 space-y-8">
+            {featuredItem && (
+              <section aria-label="Menu unggulan">
+                <MenuCard item={featuredItem} variant="featured" priorityImage />
+              </section>
+            )}
+
+            {gridItems.length > 0 && (
+              <section aria-label="Daftar menu">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {gridItems.map((item, index) => (
+                    <MenuCard
+                      key={item.id}
+                      item={item}
+                      priorityImage={!featuredItem && index < 3}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

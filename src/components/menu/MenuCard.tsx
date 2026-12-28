@@ -3,13 +3,8 @@ import { Link } from "react-router-dom";
 import { Check, Plus } from "lucide-react";
 import type { MenuItem } from "../../types/menu";
 import { useCart } from "../../context/CartContext";
+import { formatRupiah } from "../../utils/format";
 import { SafeImage } from "../ui/SafeImage";
-
-const idrFormatter = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
 
 export interface MenuCardProps {
   item: MenuItem;
@@ -73,7 +68,7 @@ export function MenuCard({
             {item.isSignature ? " · Signature" : ""}
           </p>
           <h3
-            className={`font-display mt-1.5 font-semibold tracking-tight text-[var(--text-primary)] ${
+            className={`font-display mt-1.5 font-normal tracking-tight text-[var(--text-primary)] ${
               isFeatured ? "text-2xl sm:text-3xl" : "text-xl"
             }`}
           >
@@ -95,14 +90,14 @@ export function MenuCard({
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
-          <span className="tabular-nums text-base font-semibold text-[var(--text-primary)]">
-            {idrFormatter.format(item.basePrice)}
+          <span className="tabular-nums text-base font-medium text-[var(--text-primary)]">
+            {formatRupiah(item.basePrice)}
           </span>
           <button
             type="button"
             onClick={handleQuickAdd}
             aria-label={`Tambah ${item.name} ke keranjang`}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-4 py-2 text-sm font-semibold text-white transition-colors duration-[160ms] hover:bg-[var(--accent-bg-hover)] active:bg-[var(--accent-bg-active)]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-4 py-2 text-sm font-medium text-[#fdfbf7] transition-[background-color,transform] duration-[160ms] hover:bg-[var(--accent-bg-hover)] active:scale-[0.98] active:bg-[var(--accent-bg-active)]"
           >
             {justAdded ? (
               <>
