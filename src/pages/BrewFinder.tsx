@@ -29,11 +29,7 @@ export function BrewFinder() {
   const [cups, setCups] = useState(1);
 
   const recipe = useMemo(() => calculateBrewRecipe(method, cups), [method, cups]);
-  const recommendations = useMemo(
-    () => recommendProducts(products, taste, method).slice(0, 3),
-    [taste, method]
-  );
-  const topPick = recommendations[0];
+  const topPick = useMemo(() => recommendProducts(products, taste, method)[0], [taste, method]);
 
   const handleAddTop = () => {
     const defaultWeight = topPick.weights[0];
@@ -45,7 +41,7 @@ export function BrewFinder() {
       accentColor: topPick.accentColor,
       weightLabel: defaultWeight.label,
       grams: defaultWeight.grams,
-      grind: recipe.grindGuide as "Giling Halus" | "Giling Sedang" | "Giling Kasar",
+      grind: recipe.grindGuide,
       unitPrice: defaultWeight.price,
     });
   };
@@ -57,7 +53,7 @@ export function BrewFinder() {
         Temukan varian &amp; takaran seduh.
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-        Pilih selera rasa, alat seduh di rumah, dan jumlah cangkir — hasil rekomendasi dan resep
+        Pilih selera rasa, alat seduh di rumah, dan jumlah cangkir. Hasil rekomendasi dan resep
         otomatis diperbarui.
       </p>
 
@@ -70,6 +66,7 @@ export function BrewFinder() {
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={taste === opt.value}
                   onClick={() => setTaste(opt.value)}
                   className={`rounded-xl border p-4 text-left transition-colors ${
                     taste === opt.value
@@ -97,6 +94,7 @@ export function BrewFinder() {
                 <button
                   key={item}
                   type="button"
+                  aria-pressed={method === item}
                   onClick={() => setMethod(item)}
                   className={`rounded-xl border px-4 py-3 text-sm font-semibold transition-colors ${
                     method === item

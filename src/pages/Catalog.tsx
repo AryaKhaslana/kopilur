@@ -5,7 +5,7 @@ import type { CoffeeSpecies, Product, RoastLevel } from "../types/product";
 import { ProductCard } from "../components/catalog/ProductCard";
 
 const products = rawProducts as Product[];
-const SPECIES_OPTIONS: ("Semua" | CoffeeSpecies)[] = ["Semua", "Arabika", "Robusta", "Liberika"];
+const SPECIES_OPTIONS: ("Semua" | CoffeeSpecies)[] = ["Semua", ...Array.from(new Set(products.map((p) => p.species)))];
 const ROAST_OPTIONS: ("Semua" | RoastLevel)[] = ["Semua", "Light", "Medium", "Dark"];
 
 export function Catalog() {
@@ -42,6 +42,7 @@ export function Catalog() {
           <Search className="absolute left-3 h-4 w-4 text-ink-muted" />
           <input
             type="search"
+            aria-label="Cari varian kopi"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari Gayo, sitrus, cokelat..."
@@ -54,6 +55,7 @@ export function Catalog() {
             <button
               key={opt}
               type="button"
+              aria-pressed={species === opt}
               onClick={() => setSpecies(opt)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 species === opt
@@ -71,6 +73,7 @@ export function Catalog() {
             <button
               key={opt}
               type="button"
+              aria-pressed={roast === opt}
               onClick={() => setRoast(opt)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 roast === opt
