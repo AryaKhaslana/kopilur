@@ -167,14 +167,14 @@ export default function Menu() {
                   updateParams(activeCategory, event.target.value, activeSort)
                 }
                 placeholder="Cari kopi, gula aren, matcha..."
-                className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] py-2 pr-10 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-bg)] focus:outline-none"
+                className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] py-2 pr-11 pl-10 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-bg)] sm:text-sm"
               />
               {query.length > 0 && (
                 <button
                   type="button"
                   onClick={() => updateParams(activeCategory, "", activeSort)}
                   aria-label="Hapus kata kunci pencarian"
-                  className="absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] text-[var(--text-muted)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+                  className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] text-[var(--text-muted)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -197,7 +197,7 @@ export default function Menu() {
                     updateParams(activeCategory, query, val);
                   }
                 }}
-                className="min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-bg)] focus:outline-none"
+                className="min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 py-2 text-base text-[var(--text-primary)] focus:border-[var(--accent-bg)] sm:text-sm"
               >
                 <option value="populer">Populer</option>
                 <option value="termurah">Termurah</option>

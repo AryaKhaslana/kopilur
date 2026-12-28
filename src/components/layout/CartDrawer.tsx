@@ -10,6 +10,7 @@ import {
   type CheckoutFieldErrorKey,
   type OrderMethod,
 } from "../../lib/whatsapp";
+import { SafeImage } from "../ui/SafeImage";
 import { WhatsAppPreviewModal } from "./WhatsAppPreviewModal";
 
 interface PreviewState {
@@ -50,15 +51,21 @@ export function CartDrawer() {
 
     closeButtonRef.current?.focus();
 
+    // Kunci scroll halaman belakang sampai ScrollContext Lenis dari Arya digabung.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Saat modal pratinjau terbuka di atas drawer, biarkan modal menangani Escape lebih dulu.
       if (event.key === "Escape" && !preview) {
         closeCart();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen, preview, closeCart]);
 
   if (!isOpen) return null;
@@ -103,12 +110,12 @@ export function CartDrawer() {
   const formatOptions = (item: (typeof items)[number]) =>
     [item.sizeLabel, item.temperature, item.iceLevel, item.sugarLevel]
       .filter((part): part is string => Boolean(part))
-      .join(" · ");
+      .join(", ");
 
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[70] flex justify-end bg-[#12110f]/55 backdrop-blur-[2px]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
@@ -117,14 +124,14 @@ export function CartDrawer() {
         }}
       >
         <aside
-          className="flex h-full w-full max-w-md flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)]"
+          className="flex h-full w-full max-w-md flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)] sm:rounded-l-[var(--radius-panel)]"
           data-lenis-prevent
         >
           <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4">
             <div>
               <h2
                 id="cart-drawer-title"
-                className="font-display text-lg font-semibold text-[var(--text-primary)]"
+                className="font-display text-lg font-medium text-[var(--text-primary)]"
               >
                 Keranjang
               </h2>
@@ -165,23 +172,27 @@ export function CartDrawer() {
                     return (
                       <li
                         key={item.cartKey}
-                        className="flex gap-3 rounded-[var(--radius-control-lg)] border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3"
+                        className="flex gap-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3"
                       >
-                        <div
-                          aria-hidden="true"
-                          className="h-12 w-12 shrink-0 rounded-[var(--radius-control)]"
-                          style={{ backgroundColor: item.menuItem.accentColor }}
+                        <SafeImage
+                          src={item.menuItem.image}
+                          alt={item.menuItem.name}
+                          fallbackLabel={item.menuItem.name}
+                          accentColor={item.menuItem.accentColor}
+                          width={56}
+                          height={56}
+                          className="h-14 w-14 shrink-0 rounded-[var(--radius-xs)] bg-[var(--bg-raised)] object-contain"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                               {item.menuItem.name}
                             </p>
                             <button
                               type="button"
                               onClick={() => removeItem(item.cartKey)}
                               aria-label={`Hapus ${item.menuItem.name}`}
-                              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] text-[var(--text-muted)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] hover:text-[var(--accent-ink)]"
+                              className="inline-flex h-11 w-11 -mt-2 -mr-2 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] text-[var(--text-muted)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] hover:text-[var(--accent-ink)]"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -199,7 +210,7 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => updateQty(item.cartKey, -1)}
                                 aria-label={`Kurangi jumlah ${item.menuItem.name}`}
-                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)]"
+                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)]"
                               >
                                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -209,14 +220,15 @@ export function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => updateQty(item.cartKey, 1)}
+                                disabled={item.qty >= STORE_CONFIG.limits.maxQty}
                                 aria-label={`Tambah jumlah ${item.menuItem.name}`}
-                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)]"
+                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
                             </div>
 
-                            <span className="tabular-nums text-sm font-semibold text-[var(--text-primary)]">
+                            <span className="tabular-nums text-sm font-medium text-[var(--text-primary)]">
                               {formatRupiah(item.lineTotal)}
                             </span>
                           </div>
@@ -246,7 +258,7 @@ export function CartDrawer() {
                             setPromoInput("");
                             setPromoError(null);
                           }}
-                          className="cursor-pointer font-medium text-[var(--accent-ink)] hover:underline"
+                          className="min-h-[36px] cursor-pointer px-2 font-medium text-[var(--accent-ink)] hover:underline"
                         >
                           Hapus
                         </button>
@@ -262,7 +274,7 @@ export function CartDrawer() {
                             if (promoError) setPromoError(null);
                           }}
                           placeholder="Contoh: SEDULUR10"
-                          className="min-h-[44px] flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                          className="min-h-[44px] flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:text-sm"
                         />
                         <button
                           type="button"
@@ -274,7 +286,10 @@ export function CartDrawer() {
                       </div>
                     )}
                     {promoError && (
-                      <p role="alert" className="text-xs font-medium text-[var(--color-negative-light)]">
+                      <p
+                        role="alert"
+                        className="text-xs font-medium text-[var(--color-negative-light)]"
+                      >
                         {promoError}
                       </p>
                     )}
@@ -294,27 +309,30 @@ export function CartDrawer() {
                         aria-pressed={method === "pickup"}
                         onClick={() => {
                           setMethod("pickup");
-                          setFieldErrors((prev) => ({ ...prev, address: undefined }));
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            address: undefined,
+                          }));
                         }}
-                        className={`min-h-[40px] cursor-pointer rounded-[var(--radius-xs)] text-xs font-semibold transition-colors duration-[160ms] ${
+                        className={`min-h-[44px] cursor-pointer rounded-[var(--radius-xs)] text-xs font-medium transition-colors duration-[160ms] ${
                           method === "pickup"
                             ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-subtle)]"
                             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
-                        Ambil di Tempat
+                        Ambil di tempat
                       </button>
                       <button
                         type="button"
                         aria-pressed={method === "delivery"}
                         onClick={() => setMethod("delivery")}
-                        className={`min-h-[40px] cursor-pointer rounded-[var(--radius-xs)] text-xs font-semibold transition-colors duration-[160ms] ${
+                        className={`min-h-[44px] cursor-pointer rounded-[var(--radius-xs)] text-xs font-medium transition-colors duration-[160ms] ${
                           method === "delivery"
                             ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-subtle)]"
                             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
-                        Antar
+                        Antar lokal
                       </button>
                     </div>
                   </div>
@@ -334,14 +352,20 @@ export function CartDrawer() {
                       onChange={(event) => {
                         setCustomerName(event.target.value);
                         if (fieldErrors.customerName) {
-                          setFieldErrors((prev) => ({ ...prev, customerName: undefined }));
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            customerName: undefined,
+                          }));
                         }
                       }}
                       placeholder="Nama lengkap"
-                      className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                      className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:text-sm"
                     />
                     {fieldErrors.customerName && (
-                      <p role="alert" className="text-xs font-medium text-[var(--color-negative-light)]">
+                      <p
+                        role="alert"
+                        className="text-xs font-medium text-[var(--color-negative-light)]"
+                      >
                         {fieldErrors.customerName}
                       </p>
                     )}
@@ -363,14 +387,20 @@ export function CartDrawer() {
                         onChange={(event) => {
                           setAddress(event.target.value);
                           if (fieldErrors.address) {
-                            setFieldErrors((prev) => ({ ...prev, address: undefined }));
+                            setFieldErrors((prev) => ({
+                              ...prev,
+                              address: undefined,
+                            }));
                           }
                         }}
                         placeholder="Jalan, nomor rumah, patokan"
-                        className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                        className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:text-sm"
                       />
                       {fieldErrors.address && (
-                        <p role="alert" className="text-xs font-medium text-[var(--color-negative-light)]">
+                        <p
+                          role="alert"
+                          className="text-xs font-medium text-[var(--color-negative-light)]"
+                        >
                           {fieldErrors.address}
                         </p>
                       )}
@@ -391,7 +421,7 @@ export function CartDrawer() {
                       maxLength={STORE_CONFIG.limits.maxNoteLen}
                       onChange={(event) => setNote(event.target.value)}
                       placeholder="Misal: tanpa sedotan, pisah es"
-                      className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                      className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:text-sm"
                     />
                   </div>
                 </div>
@@ -402,7 +432,10 @@ export function CartDrawer() {
           {items.length > 0 && (
             <div className="space-y-3 border-t border-[var(--border-hairline)] bg-[var(--bg-card)] px-5 py-4">
               {fieldErrors.cart && (
-                <p role="alert" className="text-xs font-medium text-[var(--color-negative-light)]">
+                <p
+                  role="alert"
+                  className="text-xs font-medium text-[var(--color-negative-light)]"
+                >
                   {fieldErrors.cart}
                 </p>
               )}
@@ -410,15 +443,19 @@ export function CartDrawer() {
               <dl className="space-y-1.5 text-sm">
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <dt>Subtotal</dt>
-                  <dd className="tabular-nums">{formatRupiah(summary.subtotal)}</dd>
+                  <dd className="tabular-nums">
+                    {formatRupiah(summary.subtotal)}
+                  </dd>
                 </div>
                 {summary.promoCode && summary.discountAmount > 0 && (
                   <div className="flex justify-between text-[var(--color-positive-light)]">
                     <dt>Diskon ({summary.promoCode})</dt>
-                    <dd className="tabular-nums">-{formatRupiah(summary.discountAmount)}</dd>
+                    <dd className="tabular-nums">
+                      -{formatRupiah(summary.discountAmount)}
+                    </dd>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-[var(--border-hairline)] pt-2 text-base font-semibold text-[var(--text-primary)]">
+                <div className="flex justify-between border-t border-[var(--border-hairline)] pt-2 text-base font-medium text-[var(--text-primary)]">
                   <dt>Total</dt>
                   <dd className="tabular-nums">{formatRupiah(summary.total)}</dd>
                 </div>
@@ -438,9 +475,9 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={handleCheckout}
-                  className="min-h-[44px] flex-1 cursor-pointer rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-4 text-sm font-semibold text-white transition-colors duration-[160ms] hover:bg-[var(--accent-bg-hover)] active:bg-[var(--accent-bg-active)]"
+                  className="min-h-[44px] flex-1 cursor-pointer rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-4 text-sm font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--accent-bg-hover)] active:bg-[var(--accent-bg-active)]"
                 >
-                  Lanjut ke Pratinjau WhatsApp
+                  Pratinjau pesan WhatsApp
                 </button>
               </div>
             </div>
