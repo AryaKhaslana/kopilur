@@ -6,12 +6,14 @@ export interface HeroSectionProps {
   onExploreSpace: () => void;
   sectionRef?: RefObject<HTMLElement | null>;
   revealed?: boolean;
+  className?: string;
 }
 
 export function HeroSection({
   onExploreSpace,
   sectionRef,
   revealed = true,
+  className = "",
 }: HeroSectionProps) {
   const revealClass = revealed
     ? "translate-y-0 opacity-100"
@@ -21,7 +23,7 @@ export function HeroSection({
     <section
       ref={sectionRef}
       data-theme="dark"
-      className="relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-12 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] lg:px-8"
+      className={`relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-12 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] lg:px-8 ${className}`.trim()}
     >
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center">
         <h1

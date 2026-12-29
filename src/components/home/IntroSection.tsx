@@ -76,20 +76,15 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
     <section
       ref={targetRef}
       data-theme="dark"
-      className="relative flex min-h-[115svh] items-center overflow-x-clip bg-[var(--color-dark-page)] text-[var(--color-dark-text)]"
+      className="relative overflow-x-clip bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[165svh]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
-        <div className="grid gap-12 md:grid-cols-12 md:items-stretch">
-          <div className="relative z-30 max-w-[520px] md:col-span-6">
-            <p
-              data-intro-reveal
-              className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]"
-            >
-              Tentang KOPILUR
-            </p>
+      <div className="flex min-h-[100svh] items-center md:sticky md:top-0">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
+          <div className="grid gap-12 md:grid-cols-12 md:items-stretch">
+          <div className="relative z-30 max-w-[540px] md:col-span-6">
             <h2
               data-intro-reveal
-              className="font-display mt-3 text-[clamp(2.25rem,4vw,3rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+              className="font-display text-[clamp(2.25rem,4vw,3rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
             >
               Seduhan jujur untuk hari yang panjang
             </h2>
@@ -105,14 +100,17 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
 
             <dl
               data-intro-reveal
-              className="mt-8 grid grid-cols-3 gap-6 border-t border-[rgba(239,233,222,0.08)] pt-6"
+              className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3"
             >
               {INTRO_FACTS.map((fact) => (
-                <div key={fact.label} className="flex flex-col-reverse">
-                  <dt className="mt-1 text-[13px] leading-snug text-[var(--color-dark-text-muted)]">
+                <div
+                  key={fact.label}
+                  className="flex flex-col-reverse rounded-[12px] border border-[rgba(239,233,222,0.10)] bg-[var(--color-dark-card)] px-4 py-3.5"
+                >
+                  <dt className="mt-1.5 text-[12px] leading-snug text-[var(--color-dark-text-secondary)]">
                     {fact.label}
                   </dt>
-                  <dd className="font-display tabular-nums text-[clamp(1.75rem,2.4vw,2rem)] leading-tight font-normal text-[var(--color-dark-text)]">
+                  <dd className="font-display tabular-nums whitespace-nowrap text-[clamp(1.25rem,1.6vw,1.5rem)] leading-tight font-normal text-[var(--color-dark-text)]">
                     {fact.value}
                   </dd>
                 </div>
@@ -161,6 +159,7 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
             <p className="text-[12px] tracking-[0.01em] text-[var(--color-dark-text-muted)]">
               Kopi Susu Sedulur · Racikan signature
             </p>
+          </div>
           </div>
         </div>
       </div>

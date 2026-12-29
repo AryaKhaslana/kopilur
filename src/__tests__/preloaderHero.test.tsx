@@ -159,7 +159,7 @@ describe("IntroSection", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Tentang KOPILUR")).toBeInTheDocument();
+    expect(screen.queryByText("Tentang KOPILUR")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Seduhan jujur untuk hari yang panjang" })
     ).toBeInTheDocument();

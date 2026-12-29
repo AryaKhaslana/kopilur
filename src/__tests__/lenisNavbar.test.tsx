@@ -43,7 +43,7 @@ describe("Navbar", () => {
     cleanup();
   });
 
-  it("renders status, Tentang, Menu, Keranjang and omits legacy links", () => {
+  it("renders Tentang, Menu, Keranjang without header open-hours or legacy links", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
         <CartProvider>
@@ -52,7 +52,7 @@ describe("Navbar", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Buka 08.00-22.00")).toBeInTheDocument();
+    expect(screen.queryByText("Buka 08.00-22.00")).toBeNull();
 
     const tentangLinks = screen.getAllByRole("link", { name: "Tentang" });
     expect(tentangLinks.some((el) => el.getAttribute("href") === "/tentang")).toBe(true);

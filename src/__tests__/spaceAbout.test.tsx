@@ -112,7 +112,11 @@ describe("Home assembly", () => {
     expect(
       screen.getByRole("heading", { name: "KOPILUR" })
     ).toBeInTheDocument();
-    expect(screen.getByText("Tentang KOPILUR")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Seduhan jujur untuk hari yang panjang",
+      })
+    ).toBeInTheDocument();
     expect(screen.getByText("Menu signature")).toBeInTheDocument();
     expect(container.querySelector("#ruang-kami")).not.toBeNull();
   });

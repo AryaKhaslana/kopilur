@@ -26,18 +26,24 @@ const HERO_POSE = {
   rotX: 0.16,
   rotY: -0.34,
   rotZ: -0.09,
+  scale: 1,
+  lineupMix: 0,
 };
 const INTRO_POSE = {
   xPercent: 25,
   rotX: 0.58,
   rotY: 0.42,
   rotZ: 0.06,
+  scale: 0.78,
+  lineupMix: 0,
 };
 const SHOWCASE_POSE = {
   xPercent: 0,
-  rotX: 0.14,
-  rotY: 0.18,
-  rotZ: -0.04,
+  rotX: 0.08,
+  rotY: 0,
+  rotZ: 0,
+  scale: 1,
+  lineupMix: 1,
 };
 
 export function Home({ onThemeChange }: HomeProps) {
@@ -59,9 +65,9 @@ export function Home({ onThemeChange }: HomeProps) {
   const cupStateRef = useRef<CupTransformState>({
     ...HERO_POSE,
     yVh: HERO_DROP_START_YVH,
-    scale: 1,
     activeVariantIndex: 0,
     isStopped: false,
+    lineupProgress: 0,
   });
 
   useEffect(() => {
@@ -116,7 +122,7 @@ export function Home({ onThemeChange }: HomeProps) {
             scrollTrigger: {
               trigger: introRef.current,
               start: "top bottom",
-              end: "center center",
+              end: "top 10%",
               scrub: 0.5,
             },
           }
@@ -148,6 +154,8 @@ export function Home({ onThemeChange }: HomeProps) {
           start: "top top",
           end: "bottom bottom",
           onUpdate: (self) => {
+            cupStateRef.current.lineupProgress =
+              self.progress * (SIGNATURE_VARIANTS.length - 1);
             const nextIndex = resolveVariantIndexFromProgress(
               self.progress,
               SIGNATURE_VARIANTS.length
@@ -211,6 +219,7 @@ export function Home({ onThemeChange }: HomeProps) {
     );
     lastVariantRef.current = safeIndex;
     cupStateRef.current.activeVariantIndex = safeIndex;
+    cupStateRef.current.lineupProgress = safeIndex;
     setActiveVariantIndex(safeIndex);
 
     if (typeof window !== "undefined" && window.innerWidth >= 768 && showcaseRef.current) {
@@ -235,11 +244,14 @@ export function Home({ onThemeChange }: HomeProps) {
         onReady={handleCupReady}
       />
       <main>
-        <HeroSection
-          sectionRef={heroRef}
-          onExploreSpace={handleExploreSpace}
-          revealed={preloaderDone}
-        />
+        <div className="bg-[var(--color-dark-deepest)] md:min-h-[135svh]">
+          <HeroSection
+            sectionRef={heroRef}
+            onExploreSpace={handleExploreSpace}
+            revealed={preloaderDone}
+            className="md:sticky md:top-16"
+          />
+        </div>
         <IntroSection sectionRef={introRef} />
         <SignatureShowcase
           sectionRef={showcaseRef}

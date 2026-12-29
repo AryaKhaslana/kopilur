@@ -172,9 +172,10 @@ export default function HeroCup3D({
 
     const showModel = (index: number) => {
       const target = modelCache.get(index);
-      if (!target || currentIndex === index) return;
+      if (!target) return;
+      const inLineup = (stateRef.current.lineupMix ?? 0) > 0.01;
       for (const [idx, group] of modelCache.entries()) {
-        group.visible = idx === index;
+        group.visible = inLineup ? true : idx === index;
       }
       currentIndex = index;
     };
@@ -193,6 +194,40 @@ export default function HeroCup3D({
       cupPivot.rotation.y = s.rotY + currentTiltY;
       cupPivot.rotation.z = s.rotZ ?? 0;
       cupPivot.scale.setScalar(s.scale);
+
+      const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
+      const cursor = s.lineupProgress ?? s.activeVariantIndex;
+
+      if (mix <= 0.01) {
+        const activeIdx =
+          currentIndex >= 0 ? currentIndex : s.activeVariantIndex;
+        for (const [idx, group] of modelCache.entries()) {
+          group.visible = idx === activeIdx;
+          group.position.set(0, 0, 0);
+          group.rotation.set(0, 0, 0);
+          group.scale.setScalar(1);
+        }
+        return;
+      }
+
+      // Tata 6 model 3D berdampingan di atas lengkungan halus seperti showcase referensi.
+      const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
+      for (const [idx, group] of modelCache.entries()) {
+        const offset = idx - cursor;
+        const absOffset = Math.abs(offset);
+        group.visible = absOffset < 3.4;
+
+        const targetX = offset * spacing;
+        const targetY = 0.08 - absOffset * absOffset * 0.13;
+        const targetZ = 0.22 - absOffset * 0.55;
+        const targetRotZ = -offset * 0.11;
+        const targetRotY = -offset * 0.22;
+        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+
+        group.position.set(targetX * mix, targetY * mix, targetZ * mix);
+        group.rotation.set(0, targetRotY * mix, targetRotZ * mix);
+        group.scale.setScalar(1 + (targetScale - 1) * mix);
+      }
     };
 
     const preloadNext = (startIndex: number) => {

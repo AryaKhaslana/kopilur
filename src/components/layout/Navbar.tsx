@@ -62,25 +62,13 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
       className={`sticky top-0 z-50 border-b backdrop-blur-sm transition-colors duration-[200ms] ease-[var(--ease-kopilur)] ${headerClass}`}
     >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Link
-            to="/"
-            onClick={() => setMenuOpen(false)}
-            className="font-display text-[18px] leading-none font-medium tracking-[-0.02em] transition-opacity duration-[160ms] ease-[var(--ease-kopilur)] hover:opacity-80"
-          >
-            KOPILUR
-          </Link>
-
-          <div
-            className={`hidden items-center gap-2 text-[13px] tracking-[0.01em] md:flex ${mutedTextClass}`}
-          >
-            <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-status-warm)]"
-              aria-hidden="true"
-            />
-            <span className="tabular-nums">Buka 08.00-22.00</span>
-          </div>
-        </div>
+        <Link
+          to="/"
+          onClick={() => setMenuOpen(false)}
+          className="font-display text-[18px] leading-none font-medium tracking-[-0.02em] transition-opacity duration-[160ms] ease-[var(--ease-kopilur)] hover:opacity-80"
+        >
+          KOPILUR
+        </Link>
 
         <div className="flex items-center gap-2 md:gap-6">
           <nav
@@ -146,14 +134,6 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
             isDark ? "bg-[var(--color-dark-deepest)]" : "bg-[var(--color-light-page)]"
           }`}
         >
-          <div className={`mb-3 flex items-center gap-2 px-3 text-[13px] tracking-[0.01em] ${mutedTextClass}`}>
-            <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-status-warm)]"
-              aria-hidden="true"
-            />
-            <span className="tabular-nums">Buka 08.00-22.00</span>
-          </div>
-
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
               <NavLink
