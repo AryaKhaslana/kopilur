@@ -1,33 +1,221 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SIGNATURE_VARIANTS } from "../data/signatureModels";
+import { useLenisControl } from "../context/LenisContext";
 import type { NavSurfaceTheme } from "../components/layout/Navbar";
+import { Preloader } from "../components/home/Preloader";
+import { CupStage, type CupTransformState } from "../components/home/CupStage";
+import { HeroSection } from "../components/home/HeroSection";
+import { IntroSection } from "../components/home/IntroSection";
+import {
+  SignatureShowcase,
+  resolveVariantIndexFromProgress,
+} from "../components/home/SignatureShowcase";
+import { SpaceSection } from "../components/home/SpaceSection";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface HomeProps {
   onThemeChange?: (theme: NavSurfaceTheme) => void;
 }
 
 export function Home({ onThemeChange }: HomeProps) {
+  const { scrollTo } = useLenisControl();
+
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [activeVariantIndex, setActiveVariantIndex] = useState(0);
+  const [isCupStopped, setIsCupStopped] = useState(false);
+
+  const heroRef = useRef<HTMLElement | null>(null);
+  const introRef = useRef<HTMLElement | null>(null);
+  const showcaseRef = useRef<HTMLElement | null>(null);
+  const spaceRef = useRef<HTMLElement | null>(null);
+  const lastVariantRef = useRef(0);
+  const onThemeChangeRef = useRef(onThemeChange);
+  onThemeChangeRef.current = onThemeChange;
+
+  const cupStateRef = useRef<CupTransformState>({
+    xPercent: 0,
+    yVh: -18,
+    rotX: 0,
+    rotY: 0,
+    scale: 1,
+    activeVariantIndex: 0,
+    isStopped: false,
+  });
+
   useEffect(() => {
-    onThemeChange?.("dark");
-  }, [onThemeChange]);
+    cupStateRef.current.activeVariantIndex = activeVariantIndex;
+  }, [activeVariantIndex]);
+
+  useEffect(() => {
+    cupStateRef.current.isStopped = isCupStopped;
+  }, [isCupStopped]);
+
+  useEffect(() => {
+    if (!preloaderDone) return;
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) {
+      cupStateRef.current.yVh = 0;
+      return;
+    }
+
+    const tween = gsap.to(cupStateRef.current, {
+      yVh: 0,
+      duration: 0.9,
+      ease: "power3.out",
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [preloaderDone]);
+
+  useEffect(() => {
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    onThemeChangeRef.current?.("dark");
+
+    const ctx = gsap.context(() => {
+      if (introRef.current && !reduceMotion) {
+        gsap.to(cupStateRef.current, {
+          xPercent: 26,
+          rotX: 0.66,
+          rotY: 0.44,
+          ease: "none",
+          scrollTrigger: {
+            trigger: introRef.current,
+            start: "top bottom",
+            end: "bottom center",
+            scrub: 1,
+          },
+        });
+      }
+
+      if (showcaseRef.current) {
+        if (!reduceMotion) {
+          gsap.to(cupStateRef.current, {
+            xPercent: 0,
+            rotX: 0.08,
+            rotY: 0.2,
+            ease: "none",
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: showcaseRef.current,
+              start: "top bottom",
+              end: "top top",
+              scrub: 1,
+            },
+          });
+        }
+
+        ScrollTrigger.create({
+          trigger: showcaseRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            const nextIndex = resolveVariantIndexFromProgress(
+              self.progress,
+              SIGNATURE_VARIANTS.length
+            );
+            if (nextIndex !== lastVariantRef.current) {
+              lastVariantRef.current = nextIndex;
+              cupStateRef.current.activeVariantIndex = nextIndex;
+              setActiveVariantIndex(nextIndex);
+            }
+          },
+          onLeave: () => {
+            cupStateRef.current.isStopped = true;
+            setIsCupStopped(true);
+          },
+          onEnterBack: () => {
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
+          },
+        });
+      }
+
+      if (spaceRef.current) {
+        ScrollTrigger.create({
+          trigger: spaceRef.current,
+          start: "top 64px",
+          end: "bottom top",
+          onEnter: () => {
+            onThemeChangeRef.current?.("light");
+            cupStateRef.current.isStopped = true;
+            setIsCupStopped(true);
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("dark");
+          },
+        });
+      }
+    });
+
+    return () => {
+      ctx.revert();
+      onThemeChangeRef.current?.("dark");
+    };
+  }, []);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+  }, []);
+
+  const handleExploreSpace = useCallback(() => {
+    scrollTo("#ruang-kami");
+  }, [scrollTo]);
+
+  const handleSelectVariant = useCallback((index: number) => {
+    const safeIndex = Math.min(
+      Math.max(index, 0),
+      SIGNATURE_VARIANTS.length - 1
+    );
+    lastVariantRef.current = safeIndex;
+    cupStateRef.current.activeVariantIndex = safeIndex;
+    setActiveVariantIndex(safeIndex);
+
+    if (typeof window !== "undefined" && window.innerWidth >= 768 && showcaseRef.current) {
+      const rect = showcaseRef.current.getBoundingClientRect();
+      const top = rect.top + window.scrollY;
+      const scrollable = Math.max(
+        showcaseRef.current.offsetHeight - window.innerHeight,
+        0
+      );
+      const targetProgress = (safeIndex + 0.5) / SIGNATURE_VARIANTS.length;
+      scrollTo(top + targetProgress * scrollable);
+    }
+  }, [scrollTo]);
 
   return (
-    <main
-      data-theme="dark"
-      className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center bg-[var(--color-dark-deepest)] px-4 py-20 text-center text-[var(--color-dark-text)]"
-    >
-      <h1 className="font-display text-[clamp(3rem,10vw,7rem)] leading-none font-normal tracking-[-0.03em]">
-        KOPILUR
-      </h1>
-      <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-        Kedai kopi lokal di sudut jalan untuk ngobrol santai dan pesan pick-up via WhatsApp
-      </p>
-      <Link
-        to="/menu"
-        className="mt-8 inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
-      >
-        Lihat menu
-      </Link>
-    </main>
+    <>
+      <Preloader onComplete={handlePreloaderComplete} />
+      <CupStage
+        stateRef={cupStateRef}
+        activeVariantIndex={activeVariantIndex}
+        isStopped={isCupStopped}
+      />
+      <main>
+        <HeroSection
+          sectionRef={heroRef}
+          onExploreSpace={handleExploreSpace}
+        />
+        <IntroSection sectionRef={introRef} />
+        <SignatureShowcase
+          sectionRef={showcaseRef}
+          activeIndex={activeVariantIndex}
+          onSelectVariant={handleSelectVariant}
+        />
+        <SpaceSection sectionRef={spaceRef} />
+      </main>
+    </>
   );
 }
