@@ -6,27 +6,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const STATEMENT_WORDS =
-  "Setiap cangkir di KOPILUR diracik saat dipesan agar keseimbangan rasa kopi, susu, dan gula aren tetap terjaga sampai tegukan terakhir tanpa perlu terburu-buru.".split(
+  "Setiap cangkir di KOPILUR diracik saat dipesan agar keseimbangan rasa kopi, susu, dan gula aren tetap terjaga sampai tegukan terakhir.".split(
     " "
   );
-
-const ORDER_STEPS = [
-  {
-    index: "01",
-    title: "Pilih minuman dan camilan",
-    desc: "Jelajahi kopi susu, espresso, non-kopi, serta camilan hangat sesuai selera.",
-  },
-  {
-    index: "02",
-    title: "Atur ukuran, es, dan gula",
-    desc: "Sesuaikan takaran manis, es, dan penyajian langsung dari halaman detail menu.",
-  },
-  {
-    index: "03",
-    title: "Kirim ringkasan lewat WhatsApp",
-    desc: "Format pesanan tersusun otomatis, tinggal ambil di sudut jalan tanpa antre.",
-  },
-] as const;
 
 export interface CraftStorySectionProps {
   sectionRef?: RefObject<HTMLElement | null>;
@@ -48,20 +30,16 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
     if (!section) return;
 
     const words = section.querySelectorAll<HTMLElement>("[data-craft-word]");
-    const steps = section.querySelectorAll<HTMLElement>("[data-order-step]");
-    const progressLine = section.querySelector<HTMLElement>(
-      "[data-order-progress]"
-    );
+    const beats = section.querySelectorAll<HTMLElement>("[data-craft-beat]");
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       words.forEach((word) => {
         word.style.opacity = "1";
       });
-      steps.forEach((step) => {
-        step.style.opacity = "1";
-        step.style.transform = "none";
+      beats.forEach((beat) => {
+        beat.style.opacity = "1";
+        beat.style.transform = "none";
       });
-      if (progressLine) progressLine.style.transform = "scaleX(1)";
       return;
     }
 
@@ -69,56 +47,41 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       if (words.length > 0) {
         gsap.fromTo(
           words,
-          { opacity: 0.22 },
+          { opacity: 0.2 },
           {
             opacity: 1,
             stagger: 0.08,
             ease: "none",
             scrollTrigger: {
-              trigger: section,
-              start: "top 18%",
-              end: "52% center",
+              trigger: section.querySelector("[data-craft-beat='0']"),
+              start: "top 75%",
+              end: "bottom 45%",
               scrub: 0.45,
             },
           }
         );
       }
 
-      if (steps.length > 0) {
+      beats.forEach((beat, idx) => {
+        if (idx === 0) return;
         gsap.fromTo(
-          steps,
-          { y: 18, opacity: 0.22 },
+          beat.querySelectorAll<HTMLElement>("[data-beat-reveal]"),
+          { y: 28, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            stagger: 0.28,
-            ease: "none",
+            stagger: 0.08,
+            duration: 0.6,
+            ease: "power3.out",
             scrollTrigger: {
-              trigger: section,
-              start: "38% center",
-              end: "bottom 92%",
+              trigger: beat,
+              start: "top 68%",
+              end: "top 25%",
               scrub: 0.45,
             },
           }
         );
-      }
-
-      if (progressLine) {
-        gsap.fromTo(
-          progressLine,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "38% center",
-              end: "bottom 92%",
-              scrub: 0.45,
-            },
-          }
-        );
-      }
+      });
     }, section);
 
     return () => ctx.revert();
@@ -129,69 +92,130 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       ref={targetRef}
       data-theme="dark"
       aria-label="Cerita racikan dan alur pemesanan KOPILUR"
-      className="relative overflow-x-clip bg-[var(--color-dark-deepest)] text-[var(--color-dark-text)] md:min-h-[280vh]"
+      className="relative overflow-x-clip bg-[var(--color-dark-deepest)] text-[var(--color-dark-text)]"
     >
-      <div className="flex min-h-[100svh] items-center md:sticky md:top-0">
-        <div className="mx-auto grid w-full max-w-[1440px] gap-12 px-4 py-24 sm:px-6 md:grid-cols-12 md:items-center lg:px-8">
-          <div className="relative z-30 md:col-span-7">
+      {/* Beat 0: Paragraf highlight kata demi kata (teks KIRI, gelas KANAN) */}
+      <div
+        data-craft-beat="0"
+        className="mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+      >
+        <div className="grid w-full items-center gap-10 md:grid-cols-12">
+          <div className="relative z-30 md:col-span-6">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
-              Karakter seduhan & alur pesan
+              Karakter seduhan
             </p>
-            <h2 className="font-display mt-4 text-[clamp(1.65rem,3.3vw,2.85rem)] leading-[1.2] font-normal tracking-[-0.02em]">
+            <h2 className="font-display mt-5 text-[clamp(1.85rem,3.6vw,3.15rem)] leading-[1.2] font-normal tracking-[-0.02em]">
               {STATEMENT_WORDS.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
                   data-craft-word
-                  className="inline-block pr-[0.26em] text-[var(--color-dark-text)] transition-none"
-                  style={{ opacity: 0.22 }}
+                  className="inline-block pr-[0.26em] text-[var(--color-dark-text)]"
+                  style={{ opacity: 0.2 }}
                 >
                   {word}
                 </span>
               ))}
             </h2>
-
-            <div className="mt-10">
-              <div className="relative h-px w-full bg-[rgba(239,233,222,0.12)]">
-                <span
-                  aria-hidden="true"
-                  data-order-progress
-                  className="absolute inset-y-0 left-0 w-full origin-left bg-[var(--color-terracotta-ink-dark)]"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </div>
-
-              <p className="mt-5 text-[13px] font-medium text-[var(--color-dark-text-secondary)]">
-                Alur pemesanan
-              </p>
-
-              <ol className="mt-4 grid gap-6 sm:grid-cols-3">
-                {ORDER_STEPS.map((step) => (
-                  <li key={step.index} data-order-step style={{ opacity: 0.22 }}>
-                    <span className="tabular-nums text-[12px] font-medium text-[var(--color-terracotta-ink-dark)]">
-                      {step.index}
-                    </span>
-                    <p className="mt-1.5 text-[15px] leading-snug font-medium text-[var(--color-dark-text)]">
-                      {step.title}
-                    </p>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-                      {step.desc}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-8">
-                <Link
-                  to="/menu"
-                  className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
-                >
-                  Mulai pilih menu
-                </Link>
-              </div>
-            </div>
           </div>
+          <div className="hidden md:col-span-6 md:block" aria-hidden="true" />
+        </div>
+      </div>
 
-          <div className="hidden md:col-span-5 md:block" aria-hidden="true" />
+      {/* Beat 1: Langkah 01 (teks KIRI, gelas KANAN) */}
+      <div
+        data-craft-beat="1"
+        className="mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+      >
+        <div className="grid w-full items-center gap-10 md:grid-cols-12">
+          <div className="relative z-30 space-y-4 md:col-span-5">
+            <p
+              data-beat-reveal
+              className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]"
+            >
+              01 · Alur pemesanan
+            </p>
+            <h3
+              data-beat-reveal
+              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+            >
+              Pilih minuman dan camilan
+            </h3>
+            <p
+              data-beat-reveal
+              className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+            >
+              Mulai dari kopi susu harian, espresso, pilihan non-kopi seperti matcha dan
+              taro, sampai camilan hangat buat menemani obrolan sore.
+            </p>
+          </div>
+          <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
+        </div>
+      </div>
+
+      {/* Beat 2: Langkah 02 (gelas menyeberang KIRI, teks KANAN) */}
+      <div
+        data-craft-beat="2"
+        className="mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+      >
+        <div className="grid w-full items-center gap-10 md:grid-cols-12">
+          <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
+          <div className="relative z-30 space-y-4 md:col-span-5">
+            <p
+              data-beat-reveal
+              className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]"
+            >
+              02 · Alur pemesanan
+            </p>
+            <h3
+              data-beat-reveal
+              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+            >
+              Atur ukuran, es, dan gula
+            </h3>
+            <p
+              data-beat-reveal
+              className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+            >
+              Sesuaikan ukuran Regular atau Large, penyajian Dingin atau Panas, takaran
+              es, dan tingkat manis sesuai seleramu langsung dari detail menu.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Beat 3: Langkah 03 (gelas di TENGAH-ATAS, teks & CTA di TENGAH-BAWAH) */}
+      <div
+        data-craft-beat="3"
+        className="mx-auto flex min-h-[108svh] max-w-[1440px] flex-col items-center justify-end px-4 pt-24 pb-20 text-center sm:px-6 md:pb-24 lg:px-8"
+      >
+        <div className="relative z-30 mx-auto max-w-[560px] space-y-4">
+          <p
+            data-beat-reveal
+            className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]"
+          >
+            03 · Alur pemesanan
+          </p>
+          <h3
+            data-beat-reveal
+            className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+          >
+            Kirim ringkasan lewat WhatsApp
+          </h3>
+          <p
+            data-beat-reveal
+            className="mx-auto max-w-[46ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+          >
+            Keranjang menyusun format pesanan otomatis lengkap dengan total harga.
+            Tinggal kirim, lalu ambil di sudut jalan tanpa antre.
+          </p>
+          <div data-beat-reveal className="pt-3">
+            <Link
+              to="/menu"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-7 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+            >
+              Mulai pilih menu
+            </Link>
+          </div>
         </div>
       </div>
     </section>
