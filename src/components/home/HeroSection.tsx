@@ -21,6 +21,7 @@ export function HeroSection({
 
   return (
     <section
+      id="beranda-hero"
       ref={sectionRef}
       data-theme="dark"
       className={`relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-20 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] md:pt-24 lg:px-8 ${className}`.trim()}

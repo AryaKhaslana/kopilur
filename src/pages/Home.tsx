@@ -14,6 +14,7 @@ import {
 } from "../components/home/SignatureShowcase";
 import { CraftStorySection } from "../components/home/CraftStorySection";
 import { SpaceSection } from "../components/home/SpaceSection";
+import { ChapterNav } from "../components/home/ChapterNav";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -398,6 +399,7 @@ export function Home({ onThemeChange }: HomeProps) {
   return (
     <>
       <Preloader ready={isCupReady} onComplete={handlePreloaderComplete} />
+      <ChapterNav />
       <CupStage
         stateRef={cupStateRef}
         activeVariantIndex={activeVariantIndex}

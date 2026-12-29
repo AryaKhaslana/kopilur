@@ -41,6 +41,7 @@ export function SignatureShowcase({
 
   return (
     <section
+      id="beranda-signature"
       ref={sectionRef}
       data-theme="dark"
       aria-label="Menu signature KOPILUR"
