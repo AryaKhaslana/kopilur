@@ -60,7 +60,7 @@ export function JournalPreviewSection() {
               Kabar sedulur
             </p>
             <h2 className="font-display mt-2 text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
-              Catatan terbaru dari sudut jalan
+              Catatan dari sudut jalan
             </h2>
           </div>
           <Link

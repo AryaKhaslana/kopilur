@@ -134,7 +134,7 @@ export function About() {
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
               Tentang KOPILUR
             </p>
-            <h1 className="font-display mt-3 max-w-[16ch] text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
+            <h1 className="font-display mt-3 max-w-[18ch] text-[clamp(1.9rem,4.6vw,3.75rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
               Kedai kecil untuk jeda di antara jadwalmu
             </h1>
             <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">

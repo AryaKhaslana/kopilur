@@ -25,7 +25,7 @@ export const SPACE_PHOTOS: readonly SpacePhotoItem[] = [
     width: 800,
     height: 600,
     parallaxY: -52,
-    slotClass: "top-[2%] left-[2%] w-[26vw] max-w-[360px] aspect-[4/3]",
+    slotClass: "top-[2%] left-[2%] w-[23vw] max-w-[320px] aspect-[4/3]",
   },
   {
     id: "space-02",
@@ -37,7 +37,7 @@ export const SPACE_PHOTOS: readonly SpacePhotoItem[] = [
     width: 600,
     height: 800,
     parallaxY: -72,
-    slotClass: "top-[5%] right-[2%] w-[22vw] max-w-[300px] aspect-[3/4]",
+    slotClass: "top-[5%] right-[5%] w-[20vw] max-w-[265px] aspect-[3/4]",
   },
   {
     id: "space-03",
@@ -85,7 +85,7 @@ export const SPACE_PHOTOS: readonly SpacePhotoItem[] = [
     width: 800,
     height: 500,
     parallaxY: -48,
-    slotClass: "top-[40%] right-[2%] w-[28vw] max-w-[380px] aspect-[16/10]",
+    slotClass: "top-[40%] right-[5%] w-[24vw] max-w-[330px] aspect-[16/10]",
   },
   {
     id: "space-07",
@@ -133,7 +133,7 @@ export const SPACE_PHOTOS: readonly SpacePhotoItem[] = [
     width: 600,
     height: 800,
     parallaxY: -64,
-    slotClass: "top-[72%] right-[2%] w-[22vw] max-w-[295px] aspect-[3/4]",
+    slotClass: "top-[72%] right-[5%] w-[20vw] max-w-[265px] aspect-[3/4]",
   },
   {
     id: "space-11",
