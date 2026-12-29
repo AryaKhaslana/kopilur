@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { LenisProvider } from "./context/LenisContext";
@@ -7,11 +7,18 @@ import { Footer } from "./components/layout/Footer";
 import { CartDrawer } from "./components/layout/CartDrawer";
 import { CustomCursor } from "./components/ui/CustomCursor";
 import { Home } from "./pages/Home";
-import { About } from "./pages/About";
-import { SpaceGallery } from "./pages/SpaceGallery";
-import { NotFound } from "./pages/NotFound";
-import Menu from "./pages/Menu";
-import MenuDetail from "./pages/MenuDetail";
+
+const About = lazy(() =>
+  import("./pages/About").then((mod) => ({ default: mod.About }))
+);
+const SpaceGallery = lazy(() =>
+  import("./pages/SpaceGallery").then((mod) => ({ default: mod.SpaceGallery }))
+);
+const NotFound = lazy(() =>
+  import("./pages/NotFound").then((mod) => ({ default: mod.NotFound }))
+);
+const Menu = lazy(() => import("./pages/Menu"));
+const MenuDetail = lazy(() => import("./pages/MenuDetail"));
 
 function AppShell() {
   const { pathname } = useLocation();
@@ -32,14 +39,16 @@ function AppShell() {
     <div className="flex min-h-screen flex-col">
       <Navbar homeTheme={homeTheme} />
       <div className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home onThemeChange={setHomeTheme} />} />
-          <Route path="/menu" element={<Menu />} />
-          <Route path="/menu/:slug" element={<MenuDetail />} />
-          <Route path="/suasana" element={<SpaceGallery />} />
-          <Route path="/tentang" element={<About />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<div className="min-h-screen bg-[var(--color-light-page)]" />}>
+          <Routes>
+            <Route path="/" element={<Home onThemeChange={setHomeTheme} />} />
+            <Route path="/menu" element={<Menu />} />
+            <Route path="/menu/:slug" element={<MenuDetail />} />
+            <Route path="/suasana" element={<SpaceGallery />} />
+            <Route path="/tentang" element={<About />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </div>
       <Footer />
       <CartDrawer />
