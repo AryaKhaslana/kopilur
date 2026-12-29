@@ -2,34 +2,28 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useCart } from "../../context/CartContext";
-import { useScrollControl } from "../../context/ScrollContext";
 
-interface NavbarProps {
-  /** Override mode tema untuk halaman Home saat scroll melewati Act 3 ke Act 4. */
-  surface?: "dark" | "light";
+export type NavSurfaceTheme = "dark" | "light";
+
+export function resolveNavbarTheme(
+  pathname: string,
+  homeActTheme: NavSurfaceTheme
+): NavSurfaceTheme {
+  return pathname === "/" ? homeActTheme : "light";
 }
 
 const NAV_LINKS = [
   { to: "/tentang", label: "Tentang" },
   { to: "/menu", label: "Menu" },
-];
+] as const;
 
-export function Navbar({ surface }: NavbarProps) {
-  const { count, openCart } = useCart();
-  const { stopScroll, startScroll } = useScrollControl();
+export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) {
   const { pathname } = useLocation();
+  const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [isBump, setIsBump] = useState(false);
 
-  const isDark = surface === "dark";
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const surfaceTheme = resolveNavbarTheme(pathname, homeTheme);
+  const isDark = surfaceTheme === "dark";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -37,167 +31,65 @@ export function Navbar({ surface }: NavbarProps) {
 
   useEffect(() => {
     if (!menuOpen) return;
-    stopScroll();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      startScroll();
-    };
-  }, [menuOpen, stopScroll, startScroll]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
-  useEffect(() => {
-    if (count === 0) return;
-    setIsBump(true);
-    const timer = window.setTimeout(() => setIsBump(false), 240);
-    return () => window.clearTimeout(timer);
-  }, [count]);
+  const headerClass = isDark
+    ? "border-[rgba(239,233,222,0.08)] bg-[#12110f]/[0.92] text-[var(--color-dark-text)]"
+    : "border-[rgba(31,27,22,0.08)] bg-[#f7f4ee]/[0.94] text-[var(--color-light-text)]";
 
-  const headerBg = isDark
-    ? scrolled
-      ? "bg-[#12110F]/92 border-[rgba(239,233,222,0.08)]"
-      : "bg-[#12110F]/72 border-transparent"
-    : scrolled
-      ? "bg-[#F7F4EE]/94 border-[rgba(31,27,22,0.08)]"
-      : "bg-[#F7F4EE]/90 border-[rgba(31,27,22,0.08)]";
+  const mutedTextClass = isDark
+    ? "text-[var(--color-dark-text-secondary)]"
+    : "text-[var(--color-light-text-secondary)]";
 
-  const textPrimary = isDark ? "text-[#EFE9DE]" : "text-[#1F1B16]";
-  const textSecondary = isDark ? "text-[#AAA398]" : "text-[#5E554A]";
-  const hairline = isDark
-    ? "border-[rgba(239,233,222,0.16)]"
-    : "border-[rgba(31,27,22,0.16)]";
+  const hoverSurfaceClass = isDark
+    ? "hover:bg-[var(--color-dark-raised)]"
+    : "hover:bg-[var(--color-light-raised)]";
+
+  const borderHairlineClass = isDark
+    ? "border-[rgba(239,233,222,0.08)]"
+    : "border-[rgba(31,27,22,0.08)]";
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b backdrop-blur-sm transition-[background-color,border-color] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] ${headerBg}`}
+      data-theme={isDark ? "dark" : undefined}
+      className={`sticky top-0 z-50 border-b backdrop-blur-sm transition-colors duration-[200ms] ease-[var(--ease-kopilur)] ${headerClass}`}
     >
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6 md:h-16 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Link
-            to="/"
-            className={`font-display text-[18px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap ${textPrimary}`}
-          >
-            KOPILUR
-          </Link>
-
-          <div
-            className={`hidden items-center gap-2 text-[13px] leading-[1.4] tracking-[0.01em] tabular-nums md:flex ${textSecondary}`}
-          >
-            <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D48A45]"
-              aria-hidden="true"
-            />
-            <span className="whitespace-nowrap">Buka 08.00-22.00</span>
-          </div>
-        </div>
-
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Navigasi utama">
-          {NAV_LINKS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `text-[14px] font-medium leading-[1.2] whitespace-nowrap transition-colors duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isActive
-                    ? isDark
-                      ? "text-[#EFE9DE]"
-                      : "text-[#1F1B16]"
-                    : isDark
-                      ? "text-[#AAA398] hover:text-[#EFE9DE]"
-                      : "text-[#5E554A] hover:text-[#1F1B16]"
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-
-          <button
-            type="button"
-            onClick={openCart}
-            className={`inline-flex h-9 items-center gap-2 rounded-[8px] border px-3 text-[14px] font-medium leading-none whitespace-nowrap transition-[background-color,border-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${hairline} ${textPrimary} ${
-              isDark ? "hover:bg-[#262421]" : "hover:bg-[#EFE9DF]"
-            }`}
-            aria-label={`Buka keranjang, ${count} item`}
-          >
-            <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-            <span>Keranjang</span>
-            <span
-              className={`tabular-nums transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isBump ? "scale-[1.2]" : "scale-100"
-              } ${count > 0 ? (isDark ? "text-[#E06D60]" : "text-[#B9382C]") : textSecondary}`}
-            >
-              {count}
-            </span>
-          </button>
-        </nav>
-
-        <div className="flex items-center gap-2 md:hidden">
-          <button
-            type="button"
-            onClick={openCart}
-            className={`inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[14px] font-medium whitespace-nowrap transition-[background-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${hairline} ${textPrimary}`}
-            aria-label={`Buka keranjang, ${count} item`}
-          >
-            <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-            <span className="tabular-nums text-[13px]">{count}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-[8px] border transition-[background-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${hairline} ${textPrimary}`}
-            aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-panel"
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {menuOpen && (
-        <div
-          id="mobile-nav-panel"
-          data-lenis-prevent
-          className={`border-t px-4 py-4 md:hidden ${
-            isDark
-              ? "border-[rgba(239,233,222,0.08)] bg-[#12110F]"
-              : "border-[rgba(31,27,22,0.08)] bg-[#F7F4EE]"
-          }`}
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
+        <Link
+          to="/"
+          onClick={() => setMenuOpen(false)}
+          className="font-display text-[18px] leading-none font-medium tracking-[-0.02em] transition-opacity duration-[160ms] ease-[var(--ease-kopilur)] hover:opacity-80"
         >
-          <nav className="flex flex-col gap-1" aria-label="Navigasi mobile">
-            <NavLink
-              to="/"
-              className={({ isActive }) =>
-                `flex h-11 items-center rounded-[8px] px-3 text-[15px] font-medium ${
-                  isActive
-                    ? isDark
-                      ? "bg-[#262421] text-[#EFE9DE]"
-                      : "bg-[#EFE9DF] text-[#1F1B16]"
-                    : textSecondary
-                }`
-              }
-            >
-              Beranda
-            </NavLink>
+          KOPILUR
+        </Link>
+
+        <div className="flex items-center gap-2 md:gap-6">
+          <nav
+            className="hidden items-center gap-6 md:flex"
+            aria-label="Navigasi utama"
+          >
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex h-11 items-center rounded-[8px] px-3 text-[15px] font-medium ${
+                  `relative py-1 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
                     isActive
                       ? isDark
-                        ? "bg-[#262421] text-[#EFE9DE]"
-                        : "bg-[#EFE9DF] text-[#1F1B16]"
-                      : textSecondary
+                        ? "text-[var(--color-dark-text)] underline decoration-[var(--color-terracotta-ink-dark)] decoration-1 underline-offset-8"
+                        : "text-[var(--color-light-text)] underline decoration-[var(--color-terracotta)] decoration-1 underline-offset-8"
+                      : `${mutedTextClass} ${
+                          isDark
+                            ? "hover:text-[var(--color-dark-text)]"
+                            : "hover:text-[var(--color-light-text)]"
+                        }`
                   }`
                 }
               >
@@ -206,20 +98,63 @@ export function Navbar({ surface }: NavbarProps) {
             ))}
           </nav>
 
-          <div
-            className={`mt-4 flex items-center gap-2 border-t pt-4 text-[13px] tabular-nums ${
-              isDark
-                ? "border-[rgba(239,233,222,0.08)] text-[#AAA398]"
-                : "border-[rgba(31,27,22,0.08)] text-[#5E554A]"
-            }`}
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={`Keranjang (${count} item)`}
+            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border px-3 text-[13px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${borderHairlineClass} ${hoverSurfaceClass}`}
           >
-            <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D48A45]"
-              aria-hidden="true"
-            />
-            <span>Buka 08.00-22.00</span>
-          </div>
+            <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>Keranjang</span>
+            <span className={`tabular-nums text-[12px] ${mutedTextClass}`}>
+              {count}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-expanded={menuOpen}
+            className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[160ms] ease-[var(--ease-kopilur)] md:hidden ${borderHairlineClass} ${hoverSurfaceClass}`}
+          >
+            {menuOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
         </div>
+      </div>
+
+      {menuOpen && (
+        <nav
+          aria-label="Navigasi mobile"
+          className={`border-t px-4 py-4 md:hidden ${borderHairlineClass} ${
+            isDark ? "bg-[var(--color-dark-deepest)]" : "bg-[var(--color-light-page)]"
+          }`}
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_LINKS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `flex min-h-[44px] items-center rounded-[var(--radius-control)] px-3 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
+                    isActive
+                      ? isDark
+                        ? "bg-[var(--color-dark-raised)] text-[var(--color-dark-text)]"
+                        : "bg-[var(--color-light-raised)] text-[var(--color-light-text)]"
+                      : `${mutedTextClass} ${hoverSurfaceClass}`
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
       )}
     </header>
   );

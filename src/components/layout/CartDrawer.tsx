@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { useLenisControl } from "../../context/LenisContext";
 import { STORE_CONFIG } from "../../data/storeConfig";
 import { formatRupiah } from "../../lib/format";
 import {
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
+  formatItemOptions,
   validateCheckoutForm,
   type CheckoutFieldErrorKey,
   type OrderMethod,
 } from "../../lib/whatsapp";
+import { trapDialogFocus } from "../../lib/focusTrap";
 import { SafeImage } from "../ui/SafeImage";
 import { WhatsAppPreviewModal } from "./WhatsAppPreviewModal";
 
@@ -32,6 +35,7 @@ export function CartDrawer() {
     applyPromo,
     clearPromo,
   } = useCart();
+  const { stopScroll, startScroll } = useLenisControl();
 
   const [customerName, setCustomerName] = useState("");
   const [method, setMethod] = useState<OrderMethod>("pickup");
@@ -45,27 +49,44 @@ export function CartDrawer() {
   const [preview, setPreview] = useState<PreviewState | null>(null);
 
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     closeButtonRef.current?.focus();
+    stopScroll();
 
-    // Kunci scroll halaman belakang sampai ScrollContext Lenis dari Arya digabung.
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !preview) {
-        closeCart();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      startScroll();
+      if (opener?.isConnected) {
+        opener.focus();
       }
+    };
+  }, [isOpen, stopScroll, startScroll]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (preview) return;
+      if (event.key === "Escape") {
+        closeCart();
+        return;
+      }
+      trapDialogFocus(event, drawerRef.current);
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, preview, closeCart]);
 
   if (!isOpen) return null;
@@ -107,11 +128,6 @@ export function CartDrawer() {
     setPreview({ message, url, truncated });
   };
 
-  const formatOptions = (item: (typeof items)[number]) =>
-    [item.sizeLabel, item.temperature, item.iceLevel, item.sugarLevel]
-      .filter((part): part is string => Boolean(part))
-      .join(", ");
-
   return (
     <>
       <div
@@ -124,6 +140,7 @@ export function CartDrawer() {
         }}
       >
         <aside
+          ref={drawerRef}
           className="flex h-full w-full max-w-md flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)] sm:rounded-l-[var(--radius-panel)]"
           data-lenis-prevent
         >
@@ -168,7 +185,7 @@ export function CartDrawer() {
               <div className="space-y-5">
                 <ul role="list" className="space-y-3">
                   {items.map((item) => {
-                    const optionsLabel = formatOptions(item);
+                    const optionsLabel = formatItemOptions(item);
                     return (
                       <li
                         key={item.cartKey}

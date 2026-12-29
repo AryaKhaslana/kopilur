@@ -47,16 +47,6 @@
   --duration-fast: 160ms;
   --duration-mid: 200ms;
   --duration-enter: 400ms;
-
-  /* Temporary aliases for legacy v0.1 pages — remove during v2.0 cleanup */
-  --color-cream: #f7f4ee;
-  --color-surface: #fdfbf7;
-  --color-surface-warm: #efe9df;
-  --color-ink: #1f1b16;
-  --color-ink-muted: #5e554a;
-  --color-border-soft: #dfd5c7;
-  --color-gayo: #2e5a44;
-  --color-toraja: #b9382c;
 }
 
 :root {
@@ -143,5 +133,25 @@ html.lenis body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Hide native cursor only on fine pointer desktop when CustomCursor is active */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [role="button"],
+  html.has-custom-cursor summary,
+  html.has-custom-cursor select,
+  html.has-custom-cursor label {
+    cursor: none;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor [contenteditable="true"],
+  html.has-custom-cursor [contenteditable=""] {
+    cursor: text;
   }
 }

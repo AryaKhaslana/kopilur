@@ -1,134 +1,265 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import rawProducts from "../data/products.json";
-import type { Product } from "../types/product";
-import { ExplodeStory } from "../components/home/ExplodeStory";
-import { CornerStorySection } from "../components/home/CornerStorySection";
-import { ProductCard } from "../components/catalog/ProductCard";
-import { CoffeePackGraphic } from "../components/ui/CoffeePackGraphic";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { useCallback, useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SIGNATURE_VARIANTS } from "../data/signatureModels";
+import { useLenisControl } from "../context/LenisContext";
+import type { NavSurfaceTheme } from "../components/layout/Navbar";
+import { Preloader } from "../components/home/Preloader";
+import { CupStage, type CupTransformState } from "../components/home/CupStage";
+import { HeroSection } from "../components/home/HeroSection";
+import { IntroSection } from "../components/home/IntroSection";
+import {
+  SignatureShowcase,
+  resolveVariantIndexFromProgress,
+} from "../components/home/SignatureShowcase";
+import { SpaceSection } from "../components/home/SpaceSection";
 
-const products = rawProducts as Product[];
+gsap.registerPlugin(ScrollTrigger);
 
-export function Home() {
-  useDocumentTitle();
-  const featured = products.filter((p) => p.isFeatured);
-  const heroProduct = products[0];
+export interface HomeProps {
+  onThemeChange?: (theme: NavSurfaceTheme) => void;
+}
+
+const HERO_DROP_START_YVH = -26;
+const HERO_POSE = {
+  xPercent: 0,
+  rotX: 0.16,
+  rotY: -0.34,
+  rotZ: -0.09,
+  scale: 1,
+  lineupMix: 0,
+};
+const INTRO_POSE = {
+  xPercent: 25,
+  rotX: 0.58,
+  rotY: 0.42,
+  rotZ: 0.06,
+  scale: 0.78,
+  lineupMix: 0,
+};
+const SHOWCASE_POSE = {
+  xPercent: 0,
+  rotX: 0.08,
+  rotY: 0,
+  rotZ: 0,
+  scale: 1,
+  lineupMix: 1,
+};
+
+export function Home({ onThemeChange }: HomeProps) {
+  const { scrollTo } = useLenisControl();
+
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [isCupReady, setIsCupReady] = useState(false);
+  const [activeVariantIndex, setActiveVariantIndex] = useState(0);
+  const [isCupStopped, setIsCupStopped] = useState(false);
+
+  const heroRef = useRef<HTMLElement | null>(null);
+  const introRef = useRef<HTMLElement | null>(null);
+  const showcaseRef = useRef<HTMLElement | null>(null);
+  const spaceRef = useRef<HTMLElement | null>(null);
+  const lastVariantRef = useRef(0);
+  const onThemeChangeRef = useRef(onThemeChange);
+  onThemeChangeRef.current = onThemeChange;
+
+  const cupStateRef = useRef<CupTransformState>({
+    ...HERO_POSE,
+    yVh: HERO_DROP_START_YVH,
+    activeVariantIndex: 0,
+    isStopped: false,
+    lineupProgress: 0,
+  });
+
+  useEffect(() => {
+    cupStateRef.current.activeVariantIndex = activeVariantIndex;
+  }, [activeVariantIndex]);
+
+  useEffect(() => {
+    cupStateRef.current.isStopped = isCupStopped;
+  }, [isCupStopped]);
+
+  useEffect(() => {
+    if (!preloaderDone || !isCupReady) return;
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) {
+      cupStateRef.current.yVh = 0;
+      return;
+    }
+
+    const tween = gsap.to(cupStateRef.current, {
+      yVh: 0,
+      duration: 0.95,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [preloaderDone, isCupReady]);
+
+  useEffect(() => {
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    onThemeChangeRef.current?.("dark");
+
+    const ctx = gsap.context(() => {
+      if (introRef.current && !reduceMotion) {
+        gsap.fromTo(
+          cupStateRef.current,
+          { ...HERO_POSE },
+          {
+            ...INTRO_POSE,
+            ease: "none",
+            overwrite: "auto",
+            scrollTrigger: {
+              trigger: introRef.current,
+              start: "top bottom",
+              end: "top 10%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      if (showcaseRef.current) {
+        if (!reduceMotion) {
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...INTRO_POSE },
+            {
+              ...SHOWCASE_POSE,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: showcaseRef.current,
+                start: "top bottom",
+                end: "top 25%",
+                scrub: 0.5,
+              },
+            }
+          );
+        }
+
+        ScrollTrigger.create({
+          trigger: showcaseRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            cupStateRef.current.lineupProgress =
+              self.progress * (SIGNATURE_VARIANTS.length - 1);
+            const nextIndex = resolveVariantIndexFromProgress(
+              self.progress,
+              SIGNATURE_VARIANTS.length
+            );
+            if (nextIndex !== lastVariantRef.current) {
+              lastVariantRef.current = nextIndex;
+              cupStateRef.current.activeVariantIndex = nextIndex;
+              setActiveVariantIndex(nextIndex);
+            }
+          },
+          onLeave: () => {
+            cupStateRef.current.isStopped = true;
+            setIsCupStopped(true);
+          },
+          onEnterBack: () => {
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
+          },
+        });
+      }
+
+      if (spaceRef.current) {
+        ScrollTrigger.create({
+          trigger: spaceRef.current,
+          start: "top 64px",
+          end: "bottom top",
+          onEnter: () => {
+            onThemeChangeRef.current?.("light");
+            cupStateRef.current.isStopped = true;
+            setIsCupStopped(true);
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("dark");
+          },
+        });
+      }
+    });
+
+    return () => {
+      ctx.revert();
+      onThemeChangeRef.current?.("dark");
+    };
+  }, []);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+  }, []);
+
+  const handleCupReady = useCallback(() => {
+    setIsCupReady(true);
+  }, []);
+
+  const handleExploreSpace = useCallback(() => {
+    scrollTo("#ruang-kami");
+  }, [scrollTo]);
+
+  const handleSelectVariant = useCallback((index: number) => {
+    const safeIndex = Math.min(
+      Math.max(index, 0),
+      SIGNATURE_VARIANTS.length - 1
+    );
+    lastVariantRef.current = safeIndex;
+    cupStateRef.current.activeVariantIndex = safeIndex;
+    cupStateRef.current.lineupProgress = safeIndex;
+    setActiveVariantIndex(safeIndex);
+
+    if (typeof window !== "undefined" && window.innerWidth >= 768 && showcaseRef.current) {
+      const rect = showcaseRef.current.getBoundingClientRect();
+      const top = rect.top + window.scrollY;
+      const scrollable = Math.max(
+        showcaseRef.current.offsetHeight - window.innerHeight,
+        0
+      );
+      const targetProgress = (safeIndex + 0.5) / SIGNATURE_VARIANTS.length;
+      scrollTo(top + targetProgress * scrollable);
+    }
+  }, [scrollTo]);
 
   return (
-    <main className="bg-[#F7F4EE] text-[#1F1B16]">
-      {/* Hero Showcase (Editorial style inspired by Video 2) */}
-      <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="font-mono-label text-ink-muted">
-              01 // KOPI LOKAL NUSANTARA
-            </p>
-            <h1 className="font-display mt-3 text-5xl leading-[1.02] font-extrabold tracking-tight text-ink sm:text-6xl lg:text-7xl">
-              Tumbas kopi asli, <span className="text-gayo">langsung</span> dari sedulur tani.
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted">
-              KOPILUR merangkum asal kebun, profil sangrai, dan takaran seduh tiap varian kopi
-              Nusantara — biar kamu nggak salah pilih dan UMKM lokal nggak tenggelam di marketplace
-              besar.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to="/menu"
-                className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[#B9382C] px-5 text-[14px] font-medium text-[#FDFBF7] transition-[background-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#9E2C22] active:scale-[0.98]"
-              >
-                <span>Lihat menu</span>
-              </Link>
-              <Link
-                to="/tentang"
-                className="inline-flex h-11 items-center gap-2 rounded-[8px] border border-[rgba(31,27,22,0.16)] bg-[#EFE9DF] px-5 text-[14px] font-medium text-[#1F1B16] transition-[background-color,border-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E6DFD3] active:scale-[0.98]"
-              >
-                <span>Tentang kedai</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="relative flex flex-col items-center justify-center rounded-[2.5rem] border border-border-soft bg-surface p-8">
-              <div
-                className="absolute h-64 w-64 rounded-full opacity-90"
-                style={{ backgroundColor: heroProduct.accentColor }}
-                aria-hidden="true"
-              />
-              <div className="relative flex items-end justify-center -space-x-10 py-4">
-                {featured.slice(1, 3).map((item, idx) => (
-                  <Link
-                    key={item.id}
-                    to={`/produk/${item.slug}`}
-                    className={`transition-transform duration-300 hover:-translate-y-2 ${
-                      idx === 0 ? "-rotate-6" : "rotate-6"
-                    }`}
-                    aria-label={`Lihat ${item.name}`}
-                  >
-                    <CoffeePackGraphic
-                      name={item.name}
-                      regionShort={item.regionShort}
-                      roastLevel={item.roastLevel}
-                      accentColor={item.accentColor}
-                      className="h-48 w-36 drop-shadow-md"
-                    />
-                  </Link>
-                ))}
-                <Link
-                  to={`/produk/${heroProduct.slug}`}
-                  className="absolute bottom-2 z-10 transition-transform duration-300 hover:-translate-y-2"
-                  aria-label={`Lihat ${heroProduct.name}`}
-                >
-                  <CoffeePackGraphic
-                    name={heroProduct.name}
-                    regionShort={heroProduct.regionShort}
-                    roastLevel={heroProduct.roastLevel}
-                    accentColor={heroProduct.accentColor}
-                    className="h-60 w-44 drop-shadow-xl"
-                  />
-                </Link>
-              </div>
-              <p className="font-mono-label relative mt-4 text-ink-muted">
-                6 Single Origin · Data Simulasi ITC 9.0
-              </p>
-            </div>
-          </div>
+    <>
+      <Preloader ready={isCupReady} onComplete={handlePreloaderComplete} />
+      <CupStage
+        stateRef={cupStateRef}
+        activeVariantIndex={activeVariantIndex}
+        isStopped={isCupStopped}
+        onReady={handleCupReady}
+      />
+      <main>
+        <div className="bg-[var(--color-dark-deepest)] md:min-h-[135svh]">
+          <HeroSection
+            sectionRef={heroRef}
+            onExploreSpace={handleExploreSpace}
+            revealed={preloaderDone}
+            className="md:sticky md:top-16"
+          />
         </div>
-      </section>
-
-      {/* ScrollTrigger Explode Story */}
-      <ExplodeStory product={heroProduct} />
-
-      {/* Preview Catalog (Clean grid inspired by Video 1) */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="catalog-preview">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono-label text-ink-muted">03 // PILIHAN TERBARU</p>
-            <h2
-              id="catalog-preview"
-              className="font-display mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl"
-            >
-              Kurasi Kopi Nusantara
-            </h2>
-          </div>
-          <Link
-            to="/menu"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline"
-          >
-            <span>Lihat semua varian</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* Act 4 — Ruang Kami (Café Troebel) */}
-      <CornerStorySection />
-    </main>
+        <IntroSection sectionRef={introRef} />
+        <SignatureShowcase
+          sectionRef={showcaseRef}
+          activeIndex={activeVariantIndex}
+          onSelectVariant={handleSelectVariant}
+        />
+        <SpaceSection sectionRef={spaceRef} />
+      </main>
+    </>
   );
 }

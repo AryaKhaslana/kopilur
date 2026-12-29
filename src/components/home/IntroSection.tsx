@@ -1,0 +1,168 @@
+import { useEffect, useRef, type RefObject } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, MessageCircle, Wifi } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+export interface IntroSectionProps {
+  sectionRef?: RefObject<HTMLElement | null>;
+}
+
+const INTRO_FACTS = [
+  { value: "14", label: "Menu racikan harian" },
+  { value: "Rp 12rb", label: "Mulai per gelas" },
+  { value: "08.00-22.00", label: "Buka setiap hari" },
+] as const;
+
+const INTRO_HIGHLIGHTS = [
+  {
+    icon: MessageCircle,
+    title: "Pesan lewat WhatsApp",
+    desc: "Atur ukuran, es, dan gula lalu ambil tanpa antre",
+  },
+  {
+    icon: Wifi,
+    title: "Ruang tenang untuk nugas",
+    desc: "Teras sore, depan bar, dan meja duduk dengan Wi-Fi",
+  },
+] as const;
+
+export function IntroSection({ sectionRef }: IntroSectionProps) {
+  const internalRef = useRef<HTMLElement | null>(null);
+  const targetRef = sectionRef ?? internalRef;
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const section = targetRef.current;
+    if (!section) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      const items = section.querySelectorAll<HTMLElement>("[data-intro-reveal]");
+      if (items.length === 0) return;
+
+      gsap.fromTo(
+        items,
+        { y: 16, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 78%",
+            once: true,
+          },
+        }
+      );
+    }, section);
+
+    return () => ctx.revert();
+  }, [targetRef]);
+
+  return (
+    <section
+      ref={targetRef}
+      data-theme="dark"
+      className="relative overflow-x-clip bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[165svh]"
+    >
+      <div className="flex min-h-[100svh] items-center md:sticky md:top-0">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
+          <div className="grid gap-12 md:grid-cols-12 md:items-stretch">
+          <div className="relative z-30 max-w-[540px] md:col-span-6">
+            <h2
+              data-intro-reveal
+              className="font-display text-[clamp(2.25rem,4vw,3rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+            >
+              Seduhan jujur untuk hari yang panjang
+            </h2>
+            <p
+              data-intro-reveal
+              className="mt-5 text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+            >
+              KOPILUR adalah tempat singgah bagi pelajar, mahasiswa, dan pekerja lokal
+              yang mencari kopi nyaman di sudut jalan. Setiap cangkir diracik dengan harga
+              bersahabat untuk menemani obrolan sore maupun jam nugas panjang. Pesan lebih
+              dulu lewat WhatsApp supaya tinggal ambil saat mampir.
+            </p>
+
+            <dl
+              data-intro-reveal
+              className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3"
+            >
+              {INTRO_FACTS.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="flex flex-col-reverse rounded-[12px] border border-[rgba(239,233,222,0.10)] bg-[var(--color-dark-card)] px-4 py-3.5"
+                >
+                  <dt className="mt-1.5 text-[12px] leading-snug text-[var(--color-dark-text-secondary)]">
+                    {fact.label}
+                  </dt>
+                  <dd className="font-display tabular-nums whitespace-nowrap text-[clamp(1.25rem,1.6vw,1.5rem)] leading-tight font-normal text-[var(--color-dark-text)]">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <ul
+              data-intro-reveal
+              className="mt-8 divide-y divide-[rgba(239,233,222,0.08)] border-y border-[rgba(239,233,222,0.08)]"
+            >
+              {INTRO_HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
+                <li key={title} className="flex items-start gap-3 py-4">
+                  <Icon
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-terracotta-ink-dark)]"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-[14px] font-medium text-[var(--color-dark-text)]">
+                      {title}
+                    </p>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+                      {desc}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div data-intro-reveal className="mt-6">
+              <Link
+                to="/tentang"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-[var(--color-dark-text)] underline decoration-[rgba(239,233,222,0.28)] underline-offset-4 transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-terracotta-ink-dark)] hover:decoration-[var(--color-terracotta-ink-dark)]"
+              >
+                <span>Kenali kedai kami</span>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+
+          <div className="pointer-events-none hidden md:col-span-6 md:flex md:flex-col md:items-end md:justify-end md:border-l md:border-[rgba(239,233,222,0.06)] md:pl-8">
+            <p className="text-[12px] tracking-[0.01em] text-[var(--color-dark-text-muted)]">
+              Kopi Susu Sedulur · Racikan signature
+            </p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

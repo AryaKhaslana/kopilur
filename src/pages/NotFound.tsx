@@ -1,35 +1,39 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 export function NotFound() {
-  useDocumentTitle("Halaman tidak ditemukan");
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "404 — Halaman tidak ditemukan | KOPILUR";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-[#F7F4EE] px-4 py-20 text-[#1F1B16]">
-      <div className="max-w-[460px] text-center">
-        <p className="font-display text-[clamp(4rem,10vw,7rem)] font-normal leading-none tracking-[-0.03em] text-[#1F1B16] tabular-nums">
-          404
-        </p>
-        <h1 className="mt-4 font-display text-[28px] font-normal leading-[1.15] tracking-[-0.02em] text-[#1F1B16]">
-          Halaman tidak ditemukan
-        </h1>
-        <p className="mt-2 text-[15px] leading-[1.6] text-[#5E554A]">
-          Tautan mungkin sudah berubah atau menu tidak tersedia
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/"
-            className="inline-flex h-11 items-center justify-center rounded-[8px] bg-[#B9382C] px-5 text-[14px] font-medium text-[#FDFBF7] transition-[background-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#9E2C22] active:scale-[0.98] active:bg-[#84241B]"
-          >
-            Kembali ke beranda
-          </Link>
-          <Link
-            to="/menu"
-            className="inline-flex h-11 items-center justify-center rounded-[8px] border border-[rgba(31,27,22,0.08)] bg-[#EFE9DF] px-5 text-[14px] font-medium text-[#1F1B16] transition-[background-color,border-color,transform] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[rgba(31,27,22,0.16)] hover:bg-[#E6DFD3] active:scale-[0.98]"
-          >
-            Lihat menu
-          </Link>
-        </div>
+    <main className="flex min-h-[60vh] flex-col items-center justify-center bg-[var(--color-light-page)] px-4 py-20 text-center text-[var(--color-light-text)]">
+      <p className="font-display tabular-nums text-[clamp(4rem,10vw,7rem)] leading-none font-normal tracking-[-0.03em] text-[var(--color-light-text)]">
+        404
+      </p>
+      <h1 className="font-display mt-4 text-2xl font-medium text-[var(--color-light-text)] sm:text-3xl">
+        Halaman tidak ditemukan
+      </h1>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
+        Tautan mungkin sudah berubah atau menu tidak tersedia
+      </p>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          to="/"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+        >
+          Kembali ke beranda
+        </Link>
+        <Link
+          to="/menu"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.12)] bg-[var(--color-light-raised)] px-5 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[#e7dfd2]"
+        >
+          Lihat menu
+        </Link>
       </div>
     </main>
   );
