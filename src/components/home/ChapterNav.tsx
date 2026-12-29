@@ -18,6 +18,7 @@ const CHAPTERS: readonly ChapterItem[] = [
 export function ChapterNav() {
   const { scrollTo } = useLenisControl();
   const [activeId, setActiveId] = useState<string>("beranda-hero");
+  const [overFooter, setOverFooter] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
@@ -42,7 +43,23 @@ export function ChapterNav() {
     );
 
     elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    const footerEl = document.querySelector("footer");
+    let footerObserver: IntersectionObserver | null = null;
+    if (footerEl) {
+      footerObserver = new IntersectionObserver(
+        (entries) => {
+          setOverFooter(entries.some((entry) => entry.isIntersecting));
+        },
+        { rootMargin: "0px 0px -30% 0px", threshold: 0.05 }
+      );
+      footerObserver.observe(footerEl);
+    }
+
+    return () => {
+      observer.disconnect();
+      footerObserver?.disconnect();
+    };
   }, []);
 
   const currentChapter =
@@ -52,7 +69,9 @@ export function ChapterNav() {
   return (
     <nav
       aria-label="Navigasi babak beranda"
-      className="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex"
+      className={`fixed top-1/2 right-4 z-40 hidden -translate-y-1/2 flex-col items-end gap-2.5 transition-opacity duration-[200ms] xl:flex ${
+        overFooter ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
     >
       {CHAPTERS.map((chapter) => {
         const isActive = chapter.id === activeId;
@@ -62,17 +81,17 @@ export function ChapterNav() {
             type="button"
             onClick={() => scrollTo(`#${chapter.id}`)}
             aria-current={isActive ? "true" : undefined}
-            className="group flex cursor-pointer items-center gap-2.5 py-0.5 text-right"
+            className="group flex cursor-pointer items-center gap-2 py-0.5 text-right"
           >
             <span
-              className={`text-[12px] font-medium transition-[opacity,color] duration-[180ms] ${
+              className={`rounded-[6px] px-2 py-0.5 text-[12px] font-medium transition-[opacity,color,background-color] duration-[180ms] ${
                 isActive
                   ? isLight
-                    ? "opacity-100 text-[var(--color-light-text)]"
-                    : "opacity-100 text-[var(--color-dark-text)]"
+                    ? "bg-[#f7f4ee]/90 text-[var(--color-light-text)] opacity-100"
+                    : "bg-[#12110f]/85 text-[var(--color-dark-text)] opacity-100"
                   : isLight
-                    ? "opacity-0 text-[var(--color-light-text-secondary)] group-hover:opacity-100"
-                    : "opacity-0 text-[var(--color-dark-text-secondary)] group-hover:opacity-100"
+                    ? "bg-[#f7f4ee]/90 text-[var(--color-light-text-secondary)] opacity-0 group-hover:opacity-100"
+                    : "bg-[#12110f]/85 text-[var(--color-dark-text-secondary)] opacity-0 group-hover:opacity-100"
               }`}
             >
               {chapter.label}
@@ -85,8 +104,8 @@ export function ChapterNav() {
                     ? "w-6 bg-[var(--color-terracotta)]"
                     : "w-6 bg-[var(--color-terracotta-ink-dark)]"
                   : isLight
-                    ? "w-2.5 bg-[rgba(31,27,22,0.28)] group-hover:w-4"
-                    : "w-2.5 bg-[rgba(239,233,222,0.28)] group-hover:w-4"
+                    ? "w-2.5 bg-[rgba(31,27,22,0.3)] group-hover:w-4"
+                    : "w-2.5 bg-[rgba(239,233,222,0.3)] group-hover:w-4"
               }`}
             />
           </button>

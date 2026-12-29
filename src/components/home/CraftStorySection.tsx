@@ -194,11 +194,11 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </span>
 
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
-          <div className="relative z-30 md:col-span-6">
+          <div className="relative z-30 md:col-span-5">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
               Karakter seduhan
             </p>
-            <h2 className="font-display mt-5 text-[clamp(1.85rem,3.6vw,3.15rem)] leading-[1.2] font-normal tracking-[-0.02em]">
+            <h2 className="font-display mt-5 text-[clamp(1.65rem,2.75vw,2.5rem)] leading-[1.24] font-normal tracking-[-0.02em]">
               {STATEMENT_WORDS.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
@@ -211,7 +211,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
               ))}
             </h2>
           </div>
-          <div className="hidden md:col-span-6 md:block" aria-hidden="true" />
+          <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
         </div>
       </div>
 
