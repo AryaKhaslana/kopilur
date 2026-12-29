@@ -20,10 +20,37 @@ export interface HomeProps {
   onThemeChange?: (theme: NavSurfaceTheme) => void;
 }
 
+const HERO_DROP_START_YVH = -26;
+const HERO_POSE = {
+  xPercent: 0,
+  rotX: 0.16,
+  rotY: -0.34,
+  rotZ: -0.09,
+  scale: 1,
+  lineupMix: 0,
+};
+const INTRO_POSE = {
+  xPercent: 25,
+  rotX: 0.58,
+  rotY: 0.42,
+  rotZ: 0.06,
+  scale: 0.78,
+  lineupMix: 0,
+};
+const SHOWCASE_POSE = {
+  xPercent: 0,
+  rotX: 0.08,
+  rotY: 0,
+  rotZ: 0,
+  scale: 1,
+  lineupMix: 1,
+};
+
 export function Home({ onThemeChange }: HomeProps) {
   const { scrollTo } = useLenisControl();
 
   const [preloaderDone, setPreloaderDone] = useState(false);
+  const [isCupReady, setIsCupReady] = useState(false);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [isCupStopped, setIsCupStopped] = useState(false);
 
@@ -36,13 +63,11 @@ export function Home({ onThemeChange }: HomeProps) {
   onThemeChangeRef.current = onThemeChange;
 
   const cupStateRef = useRef<CupTransformState>({
-    xPercent: 0,
-    yVh: -18,
-    rotX: 0,
-    rotY: 0,
-    scale: 1,
+    ...HERO_POSE,
+    yVh: HERO_DROP_START_YVH,
     activeVariantIndex: 0,
     isStopped: false,
+    lineupProgress: 0,
   });
 
   useEffect(() => {
@@ -54,7 +79,7 @@ export function Home({ onThemeChange }: HomeProps) {
   }, [isCupStopped]);
 
   useEffect(() => {
-    if (!preloaderDone) return;
+    if (!preloaderDone || !isCupReady) return;
     const reduceMotion =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -67,14 +92,15 @@ export function Home({ onThemeChange }: HomeProps) {
 
     const tween = gsap.to(cupStateRef.current, {
       yVh: 0,
-      duration: 0.9,
+      duration: 0.95,
       ease: "power3.out",
+      overwrite: "auto",
     });
 
     return () => {
       tween.kill();
     };
-  }, [preloaderDone]);
+  }, [preloaderDone, isCupReady]);
 
   useEffect(() => {
     const reduceMotion =
@@ -86,35 +112,41 @@ export function Home({ onThemeChange }: HomeProps) {
 
     const ctx = gsap.context(() => {
       if (introRef.current && !reduceMotion) {
-        gsap.to(cupStateRef.current, {
-          xPercent: 26,
-          rotX: 0.66,
-          rotY: 0.44,
-          ease: "none",
-          scrollTrigger: {
-            trigger: introRef.current,
-            start: "top bottom",
-            end: "bottom center",
-            scrub: 1,
-          },
-        });
+        gsap.fromTo(
+          cupStateRef.current,
+          { ...HERO_POSE },
+          {
+            ...INTRO_POSE,
+            ease: "none",
+            overwrite: "auto",
+            scrollTrigger: {
+              trigger: introRef.current,
+              start: "top bottom",
+              end: "top 10%",
+              scrub: 0.5,
+            },
+          }
+        );
       }
 
       if (showcaseRef.current) {
         if (!reduceMotion) {
-          gsap.to(cupStateRef.current, {
-            xPercent: 0,
-            rotX: 0.08,
-            rotY: 0.2,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: showcaseRef.current,
-              start: "top bottom",
-              end: "top top",
-              scrub: 1,
-            },
-          });
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...INTRO_POSE },
+            {
+              ...SHOWCASE_POSE,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: showcaseRef.current,
+                start: "top bottom",
+                end: "top 25%",
+                scrub: 0.5,
+              },
+            }
+          );
         }
 
         ScrollTrigger.create({
@@ -122,6 +154,8 @@ export function Home({ onThemeChange }: HomeProps) {
           start: "top top",
           end: "bottom bottom",
           onUpdate: (self) => {
+            cupStateRef.current.lineupProgress =
+              self.progress * (SIGNATURE_VARIANTS.length - 1);
             const nextIndex = resolveVariantIndexFromProgress(
               self.progress,
               SIGNATURE_VARIANTS.length
@@ -170,6 +204,10 @@ export function Home({ onThemeChange }: HomeProps) {
     setPreloaderDone(true);
   }, []);
 
+  const handleCupReady = useCallback(() => {
+    setIsCupReady(true);
+  }, []);
+
   const handleExploreSpace = useCallback(() => {
     scrollTo("#ruang-kami");
   }, [scrollTo]);
@@ -181,6 +219,7 @@ export function Home({ onThemeChange }: HomeProps) {
     );
     lastVariantRef.current = safeIndex;
     cupStateRef.current.activeVariantIndex = safeIndex;
+    cupStateRef.current.lineupProgress = safeIndex;
     setActiveVariantIndex(safeIndex);
 
     if (typeof window !== "undefined" && window.innerWidth >= 768 && showcaseRef.current) {
@@ -197,17 +236,22 @@ export function Home({ onThemeChange }: HomeProps) {
 
   return (
     <>
-      <Preloader onComplete={handlePreloaderComplete} />
+      <Preloader ready={isCupReady} onComplete={handlePreloaderComplete} />
       <CupStage
         stateRef={cupStateRef}
         activeVariantIndex={activeVariantIndex}
         isStopped={isCupStopped}
+        onReady={handleCupReady}
       />
       <main>
-        <HeroSection
-          sectionRef={heroRef}
-          onExploreSpace={handleExploreSpace}
-        />
+        <div className="bg-[var(--color-dark-deepest)] md:min-h-[135svh]">
+          <HeroSection
+            sectionRef={heroRef}
+            onExploreSpace={handleExploreSpace}
+            revealed={preloaderDone}
+            className="md:sticky md:top-16"
+          />
+        </div>
         <IntroSection sectionRef={introRef} />
         <SignatureShowcase
           sectionRef={showcaseRef}

@@ -39,7 +39,9 @@ describe("SignatureShowcase", () => {
     expect(
       screen.getByRole("heading", { name: "Black Mont" })
     ).toBeInTheDocument();
-    expect(screen.getByText(formatRupiah(25000))).toBeInTheDocument();
+    expect(screen.getAllByText(formatRupiah(25000)).length).toBeGreaterThanOrEqual(
+      1
+    );
 
     const cta = screen.getByRole("link", { name: "Racik & pesan" });
     expect(cta).toHaveAttribute("href", "/menu/black-mont");

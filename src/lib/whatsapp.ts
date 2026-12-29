@@ -62,14 +62,15 @@ export function validateCheckoutForm(
   };
 }
 
-function formatItemOptions(item: HydratedCartItem): string {
-  const parts = [
+export function formatItemOptions(item: HydratedCartItem): string {
+  return [
     item.sizeLabel,
     item.temperature,
     item.iceLevel,
     item.sugarLevel,
-  ].filter((part): part is string => Boolean(part));
-  return parts.length > 0 ? ` (${parts.join(", ")})` : "";
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(", ");
 }
 
 export function buildWhatsAppOrderMessage(
@@ -83,8 +84,10 @@ export function buildWhatsAppOrderMessage(
   ];
 
   items.forEach((item, index) => {
+    const opts = formatItemOptions(item);
+    const optsSuffix = opts ? ` (${opts})` : "";
     lines.push(
-      `${index + 1}. ${item.menuItem.name}${formatItemOptions(item)} x${item.qty} = ${formatRupiah(item.lineTotal)}`
+      `${index + 1}. ${item.menuItem.name}${optsSuffix} x${item.qty} = ${formatRupiah(item.lineTotal)}`
     );
   });
 

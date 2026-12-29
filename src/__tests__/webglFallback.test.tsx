@@ -6,6 +6,10 @@ import { shouldUse3D } from "../lib/webgl";
 import { CupErrorBoundary } from "../components/home/CupErrorBoundary";
 import { CupStage, type CupTransformState } from "../components/home/CupStage";
 
+vi.mock("../components/home/HeroCup3D", () => ({
+  default: () => <div data-testid="mock-hero-cup-3d" />,
+}));
+
 function makeStateRef() {
   const ref = createRef<CupTransformState>() as { current: CupTransformState };
   ref.current = {
@@ -89,25 +93,58 @@ describe("CupStage fallback and unpin", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders 2D fallback image without canvas when shouldUse3D is false and marks pointer-events-none when stopped", () => {
+  it("renders 2D fallback image without canvas when shouldUse3D is false, calls onReady, and marks pointer-events-none when stopped", () => {
     Object.defineProperty(window, "innerWidth", {
       configurable: true,
       writable: true,
       value: 390,
     });
 
+    const onReady = vi.fn();
     const ref = makeStateRef();
     const { container, rerender } = render(
-      <CupStage stateRef={ref} activeVariantIndex={0} isStopped={false} />
+      <CupStage
+        stateRef={ref}
+        activeVariantIndex={0}
+        isStopped={false}
+        onReady={onReady}
+      />
     );
 
     const img = screen.getByRole("img");
     expect(img).toHaveAttribute("src", "/images/menu/kopi-susu-sedulur.webp");
     expect(container.querySelector("canvas")).toBeNull();
+    expect(onReady).toHaveBeenCalledTimes(1);
 
-    rerender(<CupStage stateRef={ref} activeVariantIndex={0} isStopped={true} />);
+    rerender(
+      <CupStage
+        stateRef={ref}
+        activeVariantIndex={0}
+        isStopped={true}
+        onReady={onReady}
+      />
+    );
     const stage = container.firstElementChild as HTMLElement;
     expect(stage.className).toContain("pointer-events-none");
+  });
+
+  it("does not flash 2D fallback image while 3D mode is active and loading", async () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      writable: true,
+      value: 1280,
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      {} as RenderingContext
+    );
+
+    const ref = makeStateRef();
+    render(
+      <CupStage stateRef={ref} activeVariantIndex={0} isStopped={false} />
+    );
+
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(await screen.findByTestId("mock-hero-cup-3d")).toBeInTheDocument();
   });
 });
 

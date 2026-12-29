@@ -3,6 +3,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useRef,
   useState,
   type MutableRefObject,
 } from "react";
@@ -17,9 +18,12 @@ export interface CupTransformState {
   yVh: number;
   rotX: number;
   rotY: number;
+  rotZ?: number;
   scale: number;
   activeVariantIndex: number;
   isStopped: boolean;
+  lineupMix?: number;
+  lineupProgress?: number;
 }
 
 export interface CupStageProps {
@@ -51,6 +55,7 @@ export function CupStage({
   const [webglSupported] = useState(() => detectWebGL());
   const [contextLost, setContextLost] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const fallbackReadyFiredRef = useRef(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -95,6 +100,17 @@ export function CupStage({
     contextLost,
   });
 
+  useEffect(() => {
+    if (use3D) {
+      fallbackReadyFiredRef.current = false;
+      return;
+    }
+    if (!fallbackReadyFiredRef.current) {
+      fallbackReadyFiredRef.current = true;
+      onReady?.();
+    }
+  }, [use3D, onReady]);
+
   const fallbackImage = (
     <div className="flex h-full w-full items-center justify-center">
       <img
@@ -119,10 +135,11 @@ export function CupStage({
           fallback={fallbackImage}
           onError={handleContextLost}
         >
-          <div className="relative h-full w-full">
-            {!isReady && (
-              <div className="absolute inset-0">{fallbackImage}</div>
-            )}
+          <div
+            className={`relative h-full w-full transition-opacity duration-[400ms] ease-[var(--ease-kopilur)] ${
+              isReady ? "opacity-100" : "opacity-0"
+            }`}
+          >
             <Suspense fallback={null}>
               <LazyHeroCup3D
                 stateRef={stateRef}

@@ -61,7 +61,8 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
   box.getCenter(center);
 
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-  const normScale = 2.0 / maxDim;
+  // Proporsional ~52% tinggi viewport pada kamera FOV 34 dan jarak ~5.37.
+  const normScale = 1.72 / maxDim;
   gltfScene.scale.setScalar(normScale);
   gltfScene.position.set(
     -center.x * normScale,
@@ -140,7 +141,8 @@ export default function HeroCup3D({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.25, 4.6);
+    // Sudut 3/4 top-down ringan (~14.5°) agar bibir gelas & permukaan minuman terlihat.
+    camera.position.set(0, 1.35, 5.2);
     camera.lookAt(0, 0, 0);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -161,25 +163,93 @@ export default function HeroCup3D({
     scene.add(cupPivot);
 
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath("/draco/");
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
 
     const modelCache = new Map<number, THREE.Group>();
     const inFlight = new Set<number>();
+    const failed = new Set<number>();
 
     const showModel = (index: number) => {
       const target = modelCache.get(index);
-      if (!target || currentIndex === index) return;
+      if (!target) return;
+      const inLineup = (stateRef.current.lineupMix ?? 0) > 0.01;
       for (const [idx, group] of modelCache.entries()) {
-        group.visible = idx === index;
+        group.visible = inLineup ? true : idx === index;
       }
       currentIndex = index;
     };
 
-    const loadVariant = (index: number) => {
+    const applyPose = () => {
+      const s = stateRef.current;
+      const dist = camera.position.length();
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+      const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
+      const visibleWidth = visibleHeight * camera.aspect;
+
+      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
+      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
+      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
+      cupPivot.rotation.x = s.rotX + currentTiltX;
+      cupPivot.rotation.y = s.rotY + currentTiltY;
+      cupPivot.rotation.z = s.rotZ ?? 0;
+      cupPivot.scale.setScalar(s.scale);
+
+      const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
+      const cursor = s.lineupProgress ?? s.activeVariantIndex;
+
+      if (mix <= 0.01) {
+        const activeIdx =
+          currentIndex >= 0 ? currentIndex : s.activeVariantIndex;
+        for (const [idx, group] of modelCache.entries()) {
+          group.visible = idx === activeIdx;
+          group.position.set(0, 0, 0);
+          group.rotation.set(0, 0, 0);
+          group.scale.setScalar(1);
+        }
+        return;
+      }
+
+      // Tata 6 model 3D berdampingan di atas lengkungan halus seperti showcase referensi.
+      const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
+      for (const [idx, group] of modelCache.entries()) {
+        const offset = idx - cursor;
+        const absOffset = Math.abs(offset);
+        group.visible = absOffset < 3.4;
+
+        const targetX = offset * spacing;
+        const targetY = 0.08 - absOffset * absOffset * 0.13;
+        const targetZ = 0.22 - absOffset * 0.55;
+        const targetRotZ = -offset * 0.11;
+        const targetRotY = -offset * 0.22;
+        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+
+        group.position.set(targetX * mix, targetY * mix, targetZ * mix);
+        group.rotation.set(0, targetRotY * mix, targetRotZ * mix);
+        group.scale.setScalar(1 + (targetScale - 1) * mix);
+      }
+    };
+
+    const preloadNext = (startIndex: number) => {
+      if (disposed) return;
+      for (let i = startIndex; i < SIGNATURE_VARIANTS.length; i += 1) {
+        if (!modelCache.has(i) && !inFlight.has(i) && !failed.has(i)) {
+          loadVariant(i, () => preloadNext(i + 1));
+          return;
+        }
+      }
+    };
+
+    const loadVariant = (index: number, onSettled?: () => void) => {
       const variant = SIGNATURE_VARIANTS[index];
-      if (!variant || modelCache.has(index) || inFlight.has(index)) return;
+      if (
+        !variant ||
+        modelCache.has(index) ||
+        inFlight.has(index) ||
+        failed.has(index)
+      ) {
+        return;
+      }
 
       inFlight.add(index);
       gltfLoader.load(
@@ -201,13 +271,28 @@ export default function HeroCup3D({
           }
 
           if (!readyFired && index === 0) {
+            applyPose();
+            renderer.render(scene, camera);
             readyFired = true;
             onReadyRef.current?.();
+            // Preload sisa 5 varian berurutan agar switch Act 3 instan 0ms.
+            preloadNext(1);
           }
+
+          onSettled?.();
         },
         undefined,
         () => {
           inFlight.delete(index);
+          failed.add(index);
+          if (index === 0 && !readyFired) {
+            readyFired = true;
+            onContextLostRef.current();
+            onReadyRef.current?.();
+          }
+          if (!disposed) {
+            onSettled?.();
+          }
         }
       );
     };
@@ -278,17 +363,7 @@ export default function HeroCup3D({
       currentTiltX += (targetTiltX - currentTiltX) * 0.08;
       currentTiltY += (targetTiltY - currentTiltY) * 0.08;
 
-      const dist = camera.position.z;
-      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-      const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
-      const visibleWidth = visibleHeight * camera.aspect;
-
-      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
-      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
-      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
-      cupPivot.rotation.x = s.rotX + currentTiltX;
-      cupPivot.rotation.y = s.rotY + currentTiltY;
-      cupPivot.scale.setScalar(s.scale);
+      applyPose();
 
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(renderFrame);
@@ -329,6 +404,7 @@ export default function HeroCup3D({
       }
       modelCache.clear();
       inFlight.clear();
+      failed.clear();
 
       envRT.dispose();
       pmremGenerator.dispose();

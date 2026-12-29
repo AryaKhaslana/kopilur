@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -47,6 +47,45 @@ describe("Preloader", () => {
     expect(container.firstChild).toBeNull();
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
+
+  it("holds at 92% while ready is false and completes after ready turns true", () => {
+    mockMatchMedia(false);
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+
+    const { rerender } = render(
+      <Preloader ready={false} onComplete={onComplete} />
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(1100);
+    });
+    expect(screen.getByText("092%")).toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+
+    rerender(<Preloader ready={true} onComplete={onComplete} />);
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+
+    vi.useRealTimers();
+  });
+
+  it("finishes via safe timeout (~1.8s) even if ready stays false", () => {
+    mockMatchMedia(false);
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+
+    render(<Preloader ready={false} onComplete={onComplete} />);
+
+    act(() => {
+      vi.advanceTimersByTime(2600);
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+
+    vi.useRealTimers();
+  });
 });
 
 describe("HeroSection", () => {
@@ -85,6 +124,26 @@ describe("HeroSection", () => {
     expect(heroSection?.className).toContain("md:min-h-[calc(100svh-4rem)]");
     expect(heroSection?.className).not.toContain("min-h-[100svh]");
   });
+
+  it("supports revealed prop for fade and rise entrance after preloader", () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <HeroSection onExploreSpace={vi.fn()} revealed={false} />
+      </MemoryRouter>
+    );
+
+    const heading = screen.getByRole("heading", { name: "KOPILUR" });
+    expect(heading.className).toContain("opacity-0");
+
+    rerender(
+      <MemoryRouter>
+        <HeroSection onExploreSpace={vi.fn()} revealed={true} />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("heading", { name: "KOPILUR" }).className).toContain(
+      "opacity-100"
+    );
+  });
 });
 
 describe("IntroSection", () => {
@@ -92,14 +151,33 @@ describe("IntroSection", () => {
     cleanup();
   });
 
-  it("renders label, headline, and binds sectionRef", () => {
+  it("renders label, headline, 3 facts, 2 highlights, /tentang link, gallery caption, and binds sectionRef", () => {
     const sectionRef = createRef<HTMLElement | null>();
-    render(<IntroSection sectionRef={sectionRef} />);
+    render(
+      <MemoryRouter>
+        <IntroSection sectionRef={sectionRef} />
+      </MemoryRouter>
+    );
 
-    expect(screen.getByText("Tentang KOPILUR")).toBeInTheDocument();
+    expect(screen.queryByText("Tentang KOPILUR")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Seduhan jujur untuk hari yang panjang" })
     ).toBeInTheDocument();
+
+    expect(screen.getByText("14")).toBeInTheDocument();
+    expect(screen.getByText("Rp 12rb")).toBeInTheDocument();
+    expect(screen.getByText("08.00-22.00")).toBeInTheDocument();
+
+    expect(screen.getByText("Pesan lewat WhatsApp")).toBeInTheDocument();
+    expect(screen.getByText("Ruang tenang untuk nugas")).toBeInTheDocument();
+
+    const aboutLink = screen.getByRole("link", { name: /Kenali kedai kami/i });
+    expect(aboutLink).toHaveAttribute("href", "/tentang");
+
+    expect(
+      screen.getByText("Kopi Susu Sedulur · Racikan signature")
+    ).toBeInTheDocument();
+
     expect(sectionRef.current).not.toBeNull();
   });
 });

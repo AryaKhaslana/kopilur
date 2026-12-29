@@ -5,22 +5,37 @@ import { ArrowDown } from "lucide-react";
 export interface HeroSectionProps {
   onExploreSpace: () => void;
   sectionRef?: RefObject<HTMLElement | null>;
+  revealed?: boolean;
+  className?: string;
 }
 
-export function HeroSection({ onExploreSpace, sectionRef }: HeroSectionProps) {
+export function HeroSection({
+  onExploreSpace,
+  sectionRef,
+  revealed = true,
+  className = "",
+}: HeroSectionProps) {
+  const revealClass = revealed
+    ? "translate-y-0 opacity-100"
+    : "translate-y-4 opacity-0";
+
   return (
     <section
       ref={sectionRef}
       data-theme="dark"
-      className="relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-12 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] lg:px-8"
+      className={`relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-12 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] lg:px-8 ${className}`.trim()}
     >
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center">
-        <h1 className="font-display select-none text-center text-[clamp(4.25rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)]">
+        <h1
+          className={`font-display select-none text-center text-[clamp(4.25rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)] transition-[opacity,transform] duration-[550ms] ease-[var(--ease-kopilur)] ${revealClass}`}
+        >
           KOPILUR
         </h1>
       </div>
 
-      <div className="relative z-30 mx-auto flex w-full max-w-[1440px] flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div
+        className={`relative z-30 mx-auto flex w-full max-w-[1440px] flex-col gap-6 transition-[opacity,transform] delay-[80ms] duration-[550ms] ease-[var(--ease-kopilur)] md:flex-row md:items-end md:justify-between ${revealClass}`}
+      >
         <div>
           <p className="max-w-[32ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)]">
             Kopi lokal hangat dari sudut jalan, siap diambil sebelum aktivitasmu mulai

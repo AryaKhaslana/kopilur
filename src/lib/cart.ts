@@ -50,14 +50,6 @@ export interface CartSummary {
   total: number;
 }
 
-export function getMenuById(menuId: string): MenuItem | undefined {
-  return MENU_BY_ID.get(menuId);
-}
-
-export function getMenuBySlug(slug: string): MenuItem | undefined {
-  return MENU_ITEMS.find((item) => item.slug === slug);
-}
-
 export function normalizeSelection(
   menuItem: MenuItem,
   selection?: CartSelection

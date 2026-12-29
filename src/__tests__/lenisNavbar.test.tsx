@@ -43,7 +43,7 @@ describe("Navbar", () => {
     cleanup();
   });
 
-  it("renders status, Tentang, Menu, Keranjang and omits legacy links", () => {
+  it("renders Tentang, Menu, Keranjang without header open-hours or legacy links", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
         <CartProvider>
@@ -52,7 +52,7 @@ describe("Navbar", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Buka 08.00-22.00")).toBeInTheDocument();
+    expect(screen.queryByText("Buka 08.00-22.00")).toBeNull();
 
     const tentangLinks = screen.getAllByRole("link", { name: "Tentang" });
     expect(tentangLinks.some((el) => el.getAttribute("href") === "/tentang")).toBe(true);
@@ -103,6 +103,35 @@ describe("CartDrawer Lenis integration", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tutup keranjang" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mockStartScroll).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores focus to opener button when closed and traps Tab inside dialog", () => {
+    render(
+      <CartProvider>
+        <CartTrigger />
+        <CartDrawer />
+      </CartProvider>
+    );
+
+    const trigger = screen.getByRole("button", { name: "Buka" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const closeBtn = screen.getByRole("button", { name: "Tutup keranjang" });
+    expect(closeBtn).toHaveFocus();
+
+    // Only closeBtn is focusable when cart is empty, so Tab stays on it
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(closeBtn).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(trigger).toHaveFocus();
   });
 });
 

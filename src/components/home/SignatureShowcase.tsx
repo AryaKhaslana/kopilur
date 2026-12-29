@@ -1,7 +1,9 @@
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { SIGNATURE_VARIANTS } from "../../data/signatureModels";
 import { formatRupiah } from "../../lib/format";
+import { SafeImage } from "../ui/SafeImage";
 
 export function resolveVariantIndexFromProgress(
   progress: number,
@@ -30,85 +32,159 @@ export function SignatureShowcase({
   const variant = SIGNATURE_VARIANTS[safeIndex];
   const shortNote = variant.shortNote.replace(/\.$/, "");
 
+  const handleStep = (delta: number) => {
+    const next =
+      (safeIndex + delta + SIGNATURE_VARIANTS.length) %
+      SIGNATURE_VARIANTS.length;
+    onSelectVariant(next);
+  };
+
   return (
     <section
       ref={sectionRef}
       data-theme="dark"
       aria-label="Menu signature KOPILUR"
-      className="relative bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[480vh]"
+      className="relative bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[520vh]"
     >
-      <div className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip px-4 py-12 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:min-h-0 lg:px-8">
+      <div className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip px-4 pt-14 pb-8 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:min-h-0 lg:px-8">
+        {/* Latar lengkung editorial tenang di belakang barisan 6 cangkir 3D */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4"
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
-          <p className="font-display select-none text-center text-[clamp(3.25rem,11vw,9.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.16)]">
-            {variant.name}
-          </p>
+          <div className="absolute top-[22%] left-1/2 h-[78vh] w-[min(120vw,1080px)] -translate-x-1/2 rounded-t-[999px] border-t border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]" />
+          <div className="absolute inset-x-0 top-[14%] flex justify-center px-4">
+            <p className="font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.12)]">
+              {variant.name}
+            </p>
+          </div>
         </div>
 
-        <div className="relative z-30 mx-auto w-full max-w-[1440px]">
+        <div className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
           <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-dark-text-secondary)]">
             Menu signature
           </p>
+          <p className="tabular-nums text-[13px] text-[var(--color-dark-text-muted)]">
+            {safeIndex + 1} / {SIGNATURE_VARIANTS.length}
+          </p>
         </div>
 
-        <div className="relative z-30 mx-auto flex w-full max-w-[1440px] flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <div
-            role="group"
-            aria-label="Pilih varian signature"
-            className="flex items-center gap-2 overflow-x-auto pb-1 md:flex-col md:items-start md:gap-1.5 md:overflow-visible md:pb-0"
-          >
-            {SIGNATURE_VARIANTS.map((item) => {
-              const isActive = item.index === safeIndex;
-              return (
-                <button
-                  key={item.slug}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => onSelectVariant(item.index)}
-                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[var(--radius-control)] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-[160ms] ease-[var(--ease-kopilur)] md:min-h-[36px] ${
-                    isActive
-                      ? "border-[rgba(239,233,222,0.16)] bg-[var(--color-dark-raised)] text-[var(--color-dark-text)]"
-                      : "border-transparent bg-transparent text-[var(--color-dark-text-secondary)] hover:bg-[rgba(38,36,33,0.6)] hover:text-[var(--color-dark-text)]"
-                  }`}
-                >
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: isActive
-                        ? item.accentIndicator
-                        : "rgba(239, 233, 222, 0.24)",
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span>{item.name}</span>
-                </button>
-              );
-            })}
-          </div>
+        {/* Barisan produk berdampingan versi 2D untuk mobile (<768px) */}
+        <div className="relative z-30 my-6 flex gap-3 overflow-x-auto pb-2 md:hidden">
+          {SIGNATURE_VARIANTS.map((item) => {
+            const isActive = item.index === safeIndex;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                onClick={() => onSelectVariant(item.index)}
+                className={`flex w-[148px] shrink-0 cursor-pointer flex-col items-center rounded-[12px] border p-3 text-center transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
+                  isActive
+                    ? "border-[rgba(239,233,222,0.24)] bg-[var(--color-dark-raised)]"
+                    : "border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]"
+                }`}
+              >
+                <SafeImage
+                  src={item.fallbackImage}
+                  alt={item.name}
+                  fallbackLabel={item.name}
+                  accentColor={item.accentIndicator}
+                  width={120}
+                  height={150}
+                  className="h-28 w-24 object-contain"
+                />
+                <span className="mt-2 text-[13px] font-medium text-[var(--color-dark-text)]">
+                  {item.name}
+                </span>
+                <span className="tabular-nums mt-0.5 text-[12px] text-[var(--color-dark-text-secondary)]">
+                  {formatRupiah(item.price)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="w-full max-w-[320px] space-y-2.5">
-            <p className="tabular-nums text-[13px] text-[var(--color-dark-text-muted)]">
-              {safeIndex + 1} / {SIGNATURE_VARIANTS.length}
-            </p>
-            <h2 className="font-display text-[28px] leading-[1.15] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]">
-              {variant.name}
-            </h2>
-            <p className="text-[14px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-              {shortNote}
-            </p>
-            <p className="tabular-nums pt-1 text-[20px] font-medium text-[var(--color-dark-text)]">
-              {formatRupiah(variant.price)}
-            </p>
-            <div className="pt-1">
+        <div className="relative z-30 mx-auto flex w-full max-w-[1440px] flex-col items-center gap-5">
+          <div className="flex w-full max-w-[680px] flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+            <div className="space-y-1">
+              <h2 className="font-display text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]">
+                {variant.name}
+              </h2>
+              <p className="text-[14px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+                {shortNote}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <p className="tabular-nums text-[20px] font-medium text-[var(--color-dark-text)]">
+                {formatRupiah(variant.price)}
+              </p>
               <Link
                 to={`/menu/${variant.slug}`}
-                className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
               >
-                Racik & pesan
+                <span>Racik & pesan</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
+          </div>
+
+          <div className="flex w-full items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleStep(-1)}
+              aria-label="Varian sebelumnya"
+              className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[rgba(239,233,222,0.12)] text-[var(--color-dark-text-secondary)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-dark-raised)] hover:text-[var(--color-dark-text)] md:inline-flex"
+            >
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+
+            <div
+              role="group"
+              aria-label="Pilih varian signature"
+              className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"
+            >
+              {SIGNATURE_VARIANTS.map((item) => {
+                const isActive = item.index === safeIndex;
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => onSelectVariant(item.index)}
+                    className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-[160ms] ease-[var(--ease-kopilur)] md:min-h-[36px] ${
+                      isActive
+                        ? "border-[rgba(239,233,222,0.2)] bg-[var(--color-dark-raised)] text-[var(--color-dark-text)]"
+                        : "border-transparent bg-transparent text-[var(--color-dark-text-secondary)] hover:bg-[rgba(38,36,33,0.6)] hover:text-[var(--color-dark-text)]"
+                    }`}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: isActive
+                          ? item.accentIndicator
+                          : "rgba(239, 233, 222, 0.24)",
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span>{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleStep(1)}
+              aria-label="Varian berikutnya"
+              className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[rgba(239,233,222,0.12)] text-[var(--color-dark-text-secondary)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-dark-raised)] hover:text-[var(--color-dark-text)] md:inline-flex"
+            >
+              <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>
