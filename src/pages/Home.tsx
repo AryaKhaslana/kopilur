@@ -12,6 +12,7 @@ import {
   SignatureShowcase,
   resolveVariantIndexFromProgress,
 } from "../components/home/SignatureShowcase";
+import { CraftStorySection } from "../components/home/CraftStorySection";
 import { SpaceSection } from "../components/home/SpaceSection";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -45,6 +46,51 @@ const SHOWCASE_POSE = {
   scale: 1,
   lineupMix: 1,
 };
+const CRAFT_POSE_START = {
+  xPercent: 25,
+  yVh: 0,
+  rotX: 0.16,
+  rotY: -0.32,
+  rotZ: -0.05,
+  scale: 0.94,
+  lineupMix: 0,
+};
+const CRAFT_POSE_STEP_1 = {
+  xPercent: 25,
+  yVh: 2,
+  rotX: 0.22,
+  rotY: 0.85,
+  rotZ: -0.04,
+  scale: 0.96,
+  lineupMix: 0,
+};
+const CRAFT_POSE_ARC_MID = {
+  xPercent: 0,
+  yVh: 5,
+  rotX: 0.24,
+  rotY: 1.75,
+  rotZ: 0.14,
+  scale: 0.84,
+  lineupMix: 0,
+};
+const CRAFT_POSE_STEP_2 = {
+  xPercent: -25,
+  yVh: 0,
+  rotX: 0.14,
+  rotY: 2.65,
+  rotZ: -0.05,
+  scale: 0.96,
+  lineupMix: 0,
+};
+const CRAFT_POSE_STEP_3 = {
+  xPercent: 0,
+  yVh: -16,
+  rotX: 0.12,
+  rotY: Math.PI * 2 - 0.24,
+  rotZ: 0,
+  scale: 0.72,
+  lineupMix: 0,
+};
 
 export function Home({ onThemeChange }: HomeProps) {
   const { scrollTo } = useLenisControl();
@@ -57,6 +103,7 @@ export function Home({ onThemeChange }: HomeProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const introRef = useRef<HTMLElement | null>(null);
   const showcaseRef = useRef<HTMLElement | null>(null);
+  const craftRef = useRef<HTMLElement | null>(null);
   const spaceRef = useRef<HTMLElement | null>(null);
   const lastVariantRef = useRef(0);
   const onThemeChangeRef = useRef(onThemeChange);
@@ -111,6 +158,24 @@ export function Home({ onThemeChange }: HomeProps) {
     onThemeChangeRef.current?.("dark");
 
     const ctx = gsap.context(() => {
+      if (heroRef.current && !reduceMotion) {
+        const wordmark = heroRef.current.querySelector<HTMLElement>(
+          "[data-hero-wordmark]"
+        );
+        if (wordmark) {
+          gsap.to(wordmark, {
+            yPercent: -20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.45,
+            },
+          });
+        }
+      }
+
       if (introRef.current && !reduceMotion) {
         gsap.fromTo(
           cupStateRef.current,
@@ -167,8 +232,70 @@ export function Home({ onThemeChange }: HomeProps) {
             }
           },
           onLeave: () => {
-            cupStateRef.current.isStopped = true;
-            setIsCupStopped(true);
+            if (!craftRef.current) {
+              cupStateRef.current.isStopped = true;
+              setIsCupStopped(true);
+            }
+          },
+          onEnterBack: () => {
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
+          },
+        });
+      }
+
+      if (craftRef.current) {
+        if (!reduceMotion) {
+          const craftTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: craftRef.current,
+              start: "top bottom",
+              end: "bottom bottom",
+              scrub: 0.55,
+            },
+          });
+
+          craftTl
+            .fromTo(
+              cupStateRef.current,
+              { ...SHOWCASE_POSE, yVh: 0 },
+              {
+                ...CRAFT_POSE_START,
+                ease: "power1.out",
+                duration: 0.18,
+                immediateRender: false,
+              },
+              0
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_1, ease: "none", duration: 0.22 },
+              0.18
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.16 },
+              0.4
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.17 },
+              0.56
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_3, ease: "power1.inOut", duration: 0.27 },
+              0.73
+            );
+        }
+
+        ScrollTrigger.create({
+          trigger: craftRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          onEnter: () => {
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
           },
           onEnterBack: () => {
             cupStateRef.current.isStopped = false;
@@ -178,17 +305,51 @@ export function Home({ onThemeChange }: HomeProps) {
       }
 
       if (spaceRef.current) {
+        if (!reduceMotion) {
+          // Saat Beat 3 keluar ke atas menuju #ruang-kami, geser yVh -100vh
+          // agar gelas menempel tepat di atas teks "Kirim ringkasan lewat WhatsApp".
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...CRAFT_POSE_STEP_3 },
+            {
+              ...CRAFT_POSE_STEP_3,
+              yVh: CRAFT_POSE_STEP_3.yVh - 100,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: spaceRef.current,
+                start: "top bottom",
+                end: "top top",
+                scrub: true,
+              },
+            }
+          );
+        }
+
         ScrollTrigger.create({
           trigger: spaceRef.current,
           start: "top 64px",
           end: "bottom top",
           onEnter: () => {
             onThemeChangeRef.current?.("light");
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("dark");
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: spaceRef.current,
+          start: "top top",
+          end: "bottom top",
+          onEnter: () => {
             cupStateRef.current.isStopped = true;
             setIsCupStopped(true);
           },
           onLeaveBack: () => {
-            onThemeChangeRef.current?.("dark");
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
           },
         });
       }
@@ -249,7 +410,7 @@ export function Home({ onThemeChange }: HomeProps) {
             sectionRef={heroRef}
             onExploreSpace={handleExploreSpace}
             revealed={preloaderDone}
-            className="md:sticky md:top-16"
+            className="md:sticky md:top-0"
           />
         </div>
         <IntroSection sectionRef={introRef} />
@@ -258,6 +419,7 @@ export function Home({ onThemeChange }: HomeProps) {
           activeIndex={activeVariantIndex}
           onSelectVariant={handleSelectVariant}
         />
+        <CraftStorySection sectionRef={craftRef} />
         <SpaceSection sectionRef={spaceRef} />
       </main>
     </>

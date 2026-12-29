@@ -1,23 +1,32 @@
-import { Clock, Plug, Wifi } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Clock, MapPin, MessageCircle, Plug, Wifi } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { STORE_CONFIG } from "../data/storeConfig";
 import { SPACE_PHOTOS } from "../data/spacePhotos";
 import { SafeImage } from "../components/ui/SafeImage";
 
-const CORNER_CARDS = [
+gsap.registerPlugin(ScrollTrigger);
+
+const CORNER_STORIES = [
   {
     photoId: "space-01",
+    secondaryPhotoId: "space-02",
     title: "Teras depan",
-    desc: "Bangku kayu terbuka untuk menikmati udara sore dan obrolan santai di sudut jalan.",
+    desc: "Bangku kayu terbuka untuk menikmati udara sore dan obrolan santai di sudut jalan. Nyaman untuk singgah sebentar sepulang sekolah atau kerja.",
   },
   {
     photoId: "space-05",
+    secondaryPhotoId: "space-06",
     title: "Depan bar",
-    desc: "Dekat mesin espresso dan bar seduh, cocok untuk singgah singkat sambil menunggu pesanan.",
+    desc: "Dekat mesin espresso dan bar seduh, cocok untuk menunggu pesanan sambil melihat langsung racikan minuman hangat maupun dingin.",
   },
   {
     photoId: "space-09",
+    secondaryPhotoId: "space-10",
     title: "Ruang duduk",
-    desc: "Meja tenang dekat jendela yang nyaman untuk membaca, bekerja, atau nugas sampai malam.",
+    desc: "Meja tenang dekat jendela yang nyaman untuk membaca, bekerja, atau nugas sampai malam dengan dukungan Wi-Fi dan colokan listrik.",
   },
 ] as const;
 
@@ -27,70 +36,189 @@ const FACILITIES = [
   { icon: Clock, label: "Pick-up cepat lewat pesanan WhatsApp" },
 ] as const;
 
-const ADOPTION_STEPS = [
-  {
-    title: "Perbarui data menu",
-    desc: "Ganti daftar minuman, harga, foto WebP, dan nomor tujuan pada berkas konfigurasi lokal tanpa backend.",
-  },
-  {
-    title: "Bagikan tautan di bio",
-    desc: "Tampilkan tautan menu di media sosial agar pelanggan bisa menjelajah racikan langsung dari ponsel.",
-  },
-  {
-    title: "Terima pesanan rapi di WhatsApp",
-    desc: "Keranjang menyusun ringkasan ukuran, suhu, es, gula, dan total otomatis siap dikirim.",
-  },
-] as const;
-
 export function About() {
+  const rootRef = useRef<HTMLElement | null>(null);
   const photosById = new Map(SPACE_PHOTOS.map((photo) => [photo.id, photo]));
+  const contactWaUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+    "Halo KOPILUR, saya ingin bertanya seputar menu atau jam buka kedai."
+  )}`;
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const root = rootRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const blocks = root.querySelectorAll<HTMLElement>("[data-about-reveal]");
+      blocks.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  const coverPhoto = photosById.get("space-03");
 
   return (
-    <main className="bg-[var(--color-light-page)] text-[var(--color-light-text)]">
-      <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-        <section className="max-w-[60ch]">
-          <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
-            Tentang KOPILUR
-          </p>
-          <h1 className="font-display mt-3 text-[clamp(2.25rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
-            Kedai kecil untuk jeda di antara jadwalmu
-          </h1>
-          <p className="mt-5 text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
-            KOPILUR lahir sebagai kedai kopi lokal sederhana bagi pelajar, mahasiswa, dan
-            pekerja sekitar. Kami menjaga suasana tetap hangat dan harga tetap masuk akal,
-            supaya siapa pun nyaman mampir sebentar atau duduk lebih lama.
-          </p>
+    <main
+      ref={rootRef}
+      className="overflow-x-clip bg-[var(--color-light-page)] text-[var(--color-light-text)]"
+    >
+      <div className="mx-auto max-w-[1440px] px-4 pt-16 pb-20 sm:px-6 md:pt-24 md:pb-28 lg:px-8">
+        <section className="grid gap-10 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7">
+            <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
+              Tentang KOPILUR
+            </p>
+            <h1 className="font-display mt-3 max-w-[16ch] text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
+              Kedai kecil untuk jeda di antara jadwalmu
+            </h1>
+            <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
+              KOPILUR hadir sebagai kedai kopi lokal sederhana bagi pelajar, mahasiswa, dan
+              pekerja sekitar. Kami menjaga suasana tetap hangat, racikan tetap konsisten,
+              dan harga tetap masuk akal untuk mampir sebentar maupun duduk lebih lama.
+            </p>
+            <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-[rgba(31,27,22,0.08)] pt-6">
+              <div>
+                <dd className="font-display tabular-nums text-[24px] leading-none text-[var(--color-light-text)]">
+                  3
+                </dd>
+                <dt className="mt-1.5 text-[12px] text-[var(--color-light-text-muted)]">
+                  Sudut kedai
+                </dt>
+              </div>
+              <div>
+                <dd className="font-display tabular-nums text-[24px] leading-none text-[var(--color-light-text)]">
+                  14
+                </dd>
+                <dt className="mt-1.5 text-[12px] text-[var(--color-light-text-muted)]">
+                  Pilihan menu
+                </dt>
+              </div>
+              <div>
+                <dd className="font-display tabular-nums text-[24px] leading-none text-[var(--color-light-text)]">
+                  08–22
+                </dd>
+                <dt className="mt-1.5 text-[12px] text-[var(--color-light-text-muted)]">
+                  Jam buka
+                </dt>
+              </div>
+            </dl>
+          </div>
+
+          <div className="md:col-span-5">
+            <div className="overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-raised)] aspect-[4/3] md:aspect-[4/5]">
+              <SafeImage
+                src={coverPhoto?.src ?? ""}
+                alt={coverPhoto?.alt ?? "Pintu kayu menuju ruang hangat KOPILUR"}
+                fallbackLabel="Suasana KOPILUR"
+                accentColor="#dfd5c7"
+                width={600}
+                height={800}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
         </section>
 
-        <section className="mt-16" aria-labelledby="sudut-kedai-heading">
-          <h2
-            id="sudut-kedai-heading"
-            className="font-display text-[28px] leading-[1.15] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
+        <section
+          className="mt-20 border-t border-[rgba(31,27,22,0.08)] pt-16 md:mt-28 md:pt-20"
+          aria-labelledby="sudut-kedai-heading"
+        >
+          <div
+            data-about-reveal
+            className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
           >
-            Tiga sudut kedai
-          </h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {CORNER_CARDS.map((card) => {
-              const photo = photosById.get(card.photoId);
+            <div>
+              <p className="text-[13px] font-medium text-[var(--color-light-text-muted)]">
+                Suasana ruang
+              </p>
+              <h2
+                id="sudut-kedai-heading"
+                className="font-display mt-2 text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
+              >
+                Tiga sudut kedai
+              </h2>
+            </div>
+            <Link
+              to="/suasana"
+              className="inline-flex min-h-[44px] items-center text-[14px] font-medium text-[var(--color-terracotta)] underline underline-offset-4 transition-colors duration-[160ms] hover:text-[var(--color-terracotta-hover)]"
+            >
+              Lihat galeri lengkap
+            </Link>
+          </div>
+
+          <div className="mt-10 divide-y divide-[rgba(31,27,22,0.08)]">
+            {CORNER_STORIES.map((story, idx) => {
+              const mainPhoto = photosById.get(story.photoId);
+              const subPhoto = photosById.get(story.secondaryPhotoId);
+              const reverse = idx % 2 === 1;
+
               return (
-                <article key={card.photoId} className="space-y-3">
-                  <div className="overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] aspect-[4/3]">
-                    <SafeImage
-                      src={photo?.src ?? ""}
-                      alt={photo?.alt ?? card.title}
-                      fallbackLabel={card.title}
-                      accentColor="#dfd5c7"
-                      width={800}
-                      height={600}
-                      className="h-full w-full object-cover"
-                    />
+                <article
+                  key={story.photoId}
+                  data-about-reveal
+                  className="grid gap-8 py-10 md:grid-cols-12 md:items-center md:gap-12 md:py-14"
+                >
+                  <div
+                    className={`grid grid-cols-12 gap-3 md:col-span-7 ${
+                      reverse ? "md:order-2" : ""
+                    }`}
+                  >
+                    <div className="col-span-8 overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-light-raised)] aspect-[4/3]">
+                      <SafeImage
+                        src={mainPhoto?.src ?? ""}
+                        alt={mainPhoto?.alt ?? story.title}
+                        fallbackLabel={story.title}
+                        accentColor="#dfd5c7"
+                        width={800}
+                        height={600}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="col-span-4 overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-light-raised)] aspect-[3/4]">
+                      <SafeImage
+                        src={subPhoto?.src ?? ""}
+                        alt={subPhoto?.alt ?? story.title}
+                        fallbackLabel={story.title}
+                        accentColor="#dfd5c7"
+                        width={600}
+                        height={800}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
                   </div>
-                  <h3 className="text-[18px] leading-snug font-medium text-[var(--color-light-text)]">
-                    {card.title}
-                  </h3>
-                  <p className="text-[14px] leading-relaxed text-[var(--color-light-text-secondary)]">
-                    {card.desc}
-                  </p>
+
+                  <div className={`space-y-3 md:col-span-5 ${reverse ? "md:order-1" : ""}`}>
+                    <h3 className="font-display text-[28px] leading-[1.15] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
+                      {story.title}
+                    </h3>
+                    <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
+                      {story.desc}
+                    </p>
+                  </div>
                 </article>
               );
             })}
@@ -98,19 +226,24 @@ export function About() {
         </section>
 
         <section
-          className="mt-16 border-t border-[rgba(31,27,22,0.08)] pt-12"
+          data-about-reveal
+          className="mt-12 rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-6 sm:p-10"
           aria-labelledby="lokasi-heading"
         >
-          <div className="grid gap-10 md:grid-cols-2">
-            <div className="space-y-4">
+          <div className="grid gap-10 md:grid-cols-12">
+            <div className="space-y-4 md:col-span-7">
+              <div className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--color-light-text-muted)]">
+                <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <span>Kunjungi kami</span>
+              </div>
               <h2
                 id="lokasi-heading"
                 className="font-display text-[28px] leading-[1.15] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
               >
                 Lokasi dan jam buka
               </h2>
-              <p className="text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
-                {STORE_CONFIG.address}
+              <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
+                Jl. Sudut Sedulur No. 12, Sidoarjo, Jawa Timur
               </p>
               <div className="flex items-center gap-2 text-[14px] text-[var(--color-light-text)]">
                 <span
@@ -119,19 +252,28 @@ export function About() {
                 />
                 <span className="tabular-nums">Buka 08.00-22.00</span>
               </div>
-              <div className="pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href={STORE_CONFIG.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-5 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-raised)]"
+                  className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)]"
                 >
                   Buka di Maps
+                </a>
+                <a
+                  href={contactWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-page)] px-5 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-raised)]"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Hubungi lewat WhatsApp</span>
                 </a>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="flex flex-col justify-center space-y-4 border-t border-[rgba(31,27,22,0.08)] pt-6 md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-8">
               <h3 className="text-[16px] font-medium text-[var(--color-light-text)]">
                 Fasilitas kedai
               </h3>
@@ -151,48 +293,6 @@ export function About() {
                 ))}
               </ul>
             </div>
-          </div>
-        </section>
-
-        <section
-          className="mt-16 border-t border-[rgba(31,27,22,0.08)] pt-12"
-          aria-labelledby="adopsi-heading"
-        >
-          <h2
-            id="adopsi-heading"
-            className="font-display text-[28px] leading-[1.15] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
-          >
-            Model adopsi untuk UMKM lokal
-          </h2>
-          <ol className="mt-6 grid gap-6 md:grid-cols-3">
-            {ADOPTION_STEPS.map((step, idx) => (
-              <li
-                key={step.title}
-                className="rounded-[12px] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-5"
-              >
-                <span className="tabular-nums text-[13px] font-medium text-[var(--color-light-text-muted)]">
-                  {idx + 1}
-                </span>
-                <h3 className="mt-2 text-[16px] font-medium text-[var(--color-light-text)]">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-light-text-secondary)]">
-                  {step.desc}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="mt-16" aria-label="Keterangan data simulasi">
-          <div className="rounded-[12px] bg-[var(--color-light-raised)] p-4 text-[14px] leading-relaxed text-[var(--color-light-text-secondary)]">
-            <p className="font-medium text-[var(--color-light-text)]">
-              Catatan studi kasus ITC 9.0
-            </p>
-            <p className="mt-1">
-              {STORE_CONFIG.brandName} adalah studi kasus orisinal tim untuk lomba Web
-              Development ITC 9.0. {STORE_CONFIG.simulationNotice}
-            </p>
           </div>
         </section>
       </div>

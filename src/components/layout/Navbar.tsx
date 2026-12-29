@@ -13,21 +13,34 @@ export function resolveNavbarTheme(
 }
 
 const NAV_LINKS = [
-  { to: "/tentang", label: "Tentang" },
   { to: "/menu", label: "Menu" },
+  { to: "/suasana", label: "Suasana" },
+  { to: "/tentang", label: "Tentang" },
 ] as const;
 
 export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) {
   const { pathname } = useLocation();
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const surfaceTheme = resolveNavbarTheme(pathname, homeTheme);
   const isDark = surfaceTheme === "dark";
+  const isHomeTop = pathname === "/" && !isScrolled && !menuOpen;
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -40,9 +53,11 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
 
-  const headerClass = isDark
-    ? "border-[rgba(239,233,222,0.08)] bg-[#12110f]/[0.92] text-[var(--color-dark-text)]"
-    : "border-[rgba(31,27,22,0.08)] bg-[#f7f4ee]/[0.94] text-[var(--color-light-text)]";
+  const headerClass = isHomeTop
+    ? "border-transparent bg-transparent text-[var(--color-dark-text)]"
+    : isDark
+      ? "border-[rgba(239,233,222,0.08)] bg-[#12110f]/[0.92] text-[var(--color-dark-text)] backdrop-blur-sm"
+      : "border-[rgba(31,27,22,0.08)] bg-[#f7f4ee]/[0.94] text-[var(--color-light-text)] backdrop-blur-sm";
 
   const mutedTextClass = isDark
     ? "text-[var(--color-dark-text-secondary)]"
@@ -59,7 +74,9 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
   return (
     <header
       data-theme={isDark ? "dark" : undefined}
-      className={`sticky top-0 z-50 border-b backdrop-blur-sm transition-colors duration-[200ms] ease-[var(--ease-kopilur)] ${headerClass}`}
+      className={`${
+        pathname === "/" ? "fixed inset-x-0 top-0" : "sticky top-0"
+      } z-50 border-b transition-[background-color,border-color,color] duration-[200ms] ease-[var(--ease-kopilur)] ${headerClass}`}
     >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
         <Link
@@ -70,9 +87,9 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
           KOPILUR
         </Link>
 
-        <div className="flex items-center gap-2 md:gap-6">
+        <div className="flex items-center gap-2 md:gap-7">
           <nav
-            className="hidden items-center gap-6 md:flex"
+            className="hidden items-center gap-7 md:flex"
             aria-label="Navigasi utama"
           >
             {NAV_LINKS.map((item) => (
@@ -102,7 +119,11 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
             type="button"
             onClick={openCart}
             aria-label={`Keranjang (${count} item)`}
-            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border px-3 text-[13px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${borderHairlineClass} ${hoverSurfaceClass}`}
+            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2.5 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
+              isHomeTop
+                ? "border border-transparent hover:bg-[rgba(239,233,222,0.08)]"
+                : `border ${borderHairlineClass} ${hoverSurfaceClass}`
+            }`}
           >
             <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>Keranjang</span>

@@ -119,10 +119,12 @@ export default function HeroCup3D({
     let rafId: number | null = null;
     let currentIndex = -1;
     let readyFired = false;
+    let needsRender = true;
     let targetTiltX = 0;
     let targetTiltY = 0;
     let currentTiltX = 0;
     let currentTiltY = 0;
+    let lastRenderedSignature = "";
 
     const width = Math.max(container.clientWidth || window.innerWidth, 1);
     const height = Math.max(container.clientHeight || window.innerHeight, 1);
@@ -136,7 +138,7 @@ export default function HeroCup3D({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height, false);
 
     const scene = new THREE.Scene();
@@ -274,9 +276,12 @@ export default function HeroCup3D({
             applyPose();
             renderer.render(scene, camera);
             readyFired = true;
+            needsRender = false;
             onReadyRef.current?.();
             // Preload sisa 5 varian berurutan agar switch Act 3 instan 0ms.
             preloadNext(1);
+          } else {
+            needsRender = true;
           }
 
           onSettled?.();
@@ -304,6 +309,7 @@ export default function HeroCup3D({
       );
       if (modelCache.has(safeIndex)) {
         showModel(safeIndex);
+        needsRender = true;
       } else {
         loadVariant(safeIndex);
       }
@@ -323,8 +329,9 @@ export default function HeroCup3D({
       const nextHeight = Math.max(container.clientHeight || window.innerHeight, 1);
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(nextWidth, nextHeight, false);
+      needsRender = true;
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -363,9 +370,19 @@ export default function HeroCup3D({
       currentTiltX += (targetTiltX - currentTiltX) * 0.08;
       currentTiltY += (targetTiltY - currentTiltY) * 0.08;
 
-      applyPose();
+      const tiltMoving =
+        Math.abs(targetTiltX - currentTiltX) > 0.0004 ||
+        Math.abs(targetTiltY - currentTiltY) > 0.0004;
 
-      renderer.render(scene, camera);
+      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${currentIndex}`;
+
+      if (needsRender || tiltMoving || signature !== lastRenderedSignature) {
+        applyPose();
+        renderer.render(scene, camera);
+        lastRenderedSignature = signature;
+        needsRender = false;
+      }
+
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
