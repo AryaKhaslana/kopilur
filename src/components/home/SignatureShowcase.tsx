@@ -78,21 +78,23 @@ export function SignatureShowcase({
                 key={item.slug}
                 type="button"
                 onClick={() => onSelectVariant(item.index)}
-                className={`flex w-[148px] shrink-0 cursor-pointer flex-col items-center rounded-[12px] border p-3 text-center transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
+                className={`flex w-[148px] shrink-0 cursor-pointer flex-col items-center rounded-[12px] border p-2.5 text-center transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
                   isActive
                     ? "border-[rgba(239,233,222,0.24)] bg-[var(--color-dark-raised)]"
                     : "border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]"
                 }`}
               >
-                <SafeImage
-                  src={item.fallbackImage}
-                  alt={item.name}
-                  fallbackLabel={item.name}
-                  accentColor={item.accentIndicator}
-                  width={120}
-                  height={150}
-                  className="h-28 w-24 object-contain"
-                />
+                <div className="w-full overflow-hidden rounded-[8px] aspect-[4/5] bg-[var(--color-light-raised)]">
+                  <SafeImage
+                    src={item.fallbackImage}
+                    alt={item.name}
+                    fallbackLabel={item.name}
+                    accentColor={item.accentIndicator}
+                    width={160}
+                    height={200}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
                 <span className="mt-2 text-[13px] font-medium text-[var(--color-dark-text)]">
                   {item.name}
                 </span>

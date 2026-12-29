@@ -41,8 +41,8 @@ export function MenuCard({
     >
       <Link
         to={`/menu/${item.slug}`}
-        className={`block cursor-pointer overflow-hidden rounded-[var(--radius-control)] bg-[var(--bg-raised)] ${
-          isFeatured ? "md:col-span-6" : ""
+        className={`group block cursor-pointer overflow-hidden rounded-[var(--radius-control)] bg-[var(--bg-raised)] ${
+          isFeatured ? "md:col-span-5 md:max-h-[340px]" : ""
         }`}
       >
         <SafeImage
@@ -51,15 +51,17 @@ export function MenuCard({
           fallbackLabel={item.name}
           accentColor={item.accentColor}
           width={480}
-          height={360}
+          height={600}
           priority={priorityImage}
-          className="aspect-[4/3] h-full w-full object-contain"
+          className={`h-full w-full object-cover object-center transition-transform duration-[320ms] ease-[var(--ease-kopilur)] group-hover:scale-[1.03] ${
+            isFeatured ? "aspect-[16/10] md:aspect-auto" : "aspect-[4/5]"
+          }`}
         />
       </Link>
 
       <div
         className={`flex flex-1 flex-col justify-between gap-4 ${
-          isFeatured ? "p-2 md:col-span-6 md:p-4" : "px-2 pb-2"
+          isFeatured ? "p-2 md:col-span-7 md:p-6" : "px-2 pb-2"
         }`}
       >
         <div>

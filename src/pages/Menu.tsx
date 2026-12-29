@@ -109,8 +109,8 @@ export default function Menu() {
     activeSort !== "populer";
 
   return (
-    <main className="min-h-screen bg-[var(--bg-page)] pt-24 pb-20 text-[var(--text-primary)]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <header className="max-w-2xl">
           <h1 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
             Menu Kopilur
@@ -268,7 +268,7 @@ export default function Menu() {
 
             {gridItems.length > 0 && (
               <section aria-label="Daftar menu">
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {gridItems.map((item, index) => (
                     <MenuCard
                       key={item.id}
