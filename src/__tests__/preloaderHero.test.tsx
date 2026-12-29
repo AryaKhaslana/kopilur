@@ -151,14 +151,33 @@ describe("IntroSection", () => {
     cleanup();
   });
 
-  it("renders label, headline, and binds sectionRef", () => {
+  it("renders label, headline, 3 facts, 2 highlights, /tentang link, gallery caption, and binds sectionRef", () => {
     const sectionRef = createRef<HTMLElement | null>();
-    render(<IntroSection sectionRef={sectionRef} />);
+    render(
+      <MemoryRouter>
+        <IntroSection sectionRef={sectionRef} />
+      </MemoryRouter>
+    );
 
     expect(screen.getByText("Tentang KOPILUR")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Seduhan jujur untuk hari yang panjang" })
     ).toBeInTheDocument();
+
+    expect(screen.getByText("14")).toBeInTheDocument();
+    expect(screen.getByText("Rp 12rb")).toBeInTheDocument();
+    expect(screen.getByText("08.00-22.00")).toBeInTheDocument();
+
+    expect(screen.getByText("Pesan lewat WhatsApp")).toBeInTheDocument();
+    expect(screen.getByText("Ruang tenang untuk nugas")).toBeInTheDocument();
+
+    const aboutLink = screen.getByRole("link", { name: /Kenali kedai kami/i });
+    expect(aboutLink).toHaveAttribute("href", "/tentang");
+
+    expect(
+      screen.getByText("Kopi Susu Sedulur · Racikan signature")
+    ).toBeInTheDocument();
+
     expect(sectionRef.current).not.toBeNull();
   });
 });
