@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SPACE_PHOTOS, type SpaceFrameShape } from "../../data/spacePhotos";
+import { STORE_CONFIG } from "../../data/storeConfig";
 import { SafeImage } from "../ui/SafeImage";
 import { HomeMenuSection } from "./HomeMenuSection";
 
@@ -165,32 +166,58 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
 
-        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-4 py-16 text-center sm:px-6 md:py-20 lg:px-8">
-          <p
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <div
             data-space-cta
-            className="tabular-nums font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
+            className="flex flex-col gap-3 border-b border-[rgba(31,27,22,0.12)] pb-8 md:flex-row md:items-end md:justify-between"
           >
-            Buka setiap hari 08.00-22.00
-          </p>
-          <p
+            <div>
+              <p className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--color-light-text-secondary)]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-warm)]"
+                  aria-hidden="true"
+                />
+                <span>Buka setiap hari 08.00-22.00</span>
+              </p>
+              <p className="font-display tabular-nums mt-3 text-[clamp(3.25rem,10vw,7.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[var(--color-light-text)]">
+                08.00–22.00
+              </p>
+            </div>
+            <p className="max-w-[30ch] text-[14px] leading-relaxed text-[var(--color-light-text-secondary)] md:text-right">
+              Jl. Sudut Sedulur No. 12, Sidoarjo, Jawa Timur
+            </p>
+          </div>
+
+          <div
             data-space-cta
-            className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]"
+            className="mt-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
           >
-            Mampir langsung ke sudut jalan atau pilih menu lebih dulu untuk pick-up cepat
-          </p>
-          <div data-space-cta className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/menu"
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
-            >
-              Lihat semua menu
-            </Link>
-            <Link
-              to="/tentang"
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-page)]"
-            >
-              Cerita & lokasi
-            </Link>
+            <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
+              Mampir langsung ke sudut jalan untuk duduk tenang, atau pilih menu lebih dulu
+              supaya pesanan siap diambil tanpa antre.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/menu"
+                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+              >
+                Lihat semua menu
+              </Link>
+              <Link
+                to="/tentang"
+                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-page)]"
+              >
+                Cerita & lokasi
+              </Link>
+              <a
+                href={STORE_CONFIG.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center justify-center px-3 text-[14px] font-medium text-[var(--color-light-text-secondary)] underline decoration-[rgba(31,27,22,0.28)] underline-offset-4 transition-colors duration-[160ms] hover:text-[var(--color-light-text)]"
+              >
+                Buka di Maps
+              </a>
+            </div>
           </div>
         </div>
 
