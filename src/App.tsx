@@ -5,6 +5,7 @@ import { LenisProvider } from "./context/LenisContext";
 import { Navbar, type NavSurfaceTheme } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { CartDrawer } from "./components/layout/CartDrawer";
+import { CustomCursor } from "./components/ui/CustomCursor";
 import { Home } from "./pages/Home";
 import { About } from "./pages/About";
 import { NotFound } from "./pages/NotFound";
@@ -28,6 +29,7 @@ function AppShell() {
       </div>
       <Footer />
       <CartDrawer />
+      <CustomCursor />
     </div>
   );
 }
