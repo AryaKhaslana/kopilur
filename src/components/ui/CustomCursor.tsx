@@ -21,7 +21,11 @@ function isTerracottaSurface(element: Element | null): boolean {
   let current: Element | null = element;
   while (current && current !== document.body) {
     const bg = window.getComputedStyle(current).backgroundColor;
-    if (bg === "rgb(185, 56, 44)" || bg === "rgb(158, 44, 34)") {
+    if (
+      bg === "rgb(185, 56, 44)" ||
+      bg === "rgb(158, 44, 34)" ||
+      bg === "rgb(132, 36, 27)"
+    ) {
       return true;
     }
     if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
@@ -145,7 +149,9 @@ export function CustomCursor() {
         isVisible = true;
       }
       inspectTarget(event.target);
-      applyVisualState();
+      if (wasHidden) {
+        applyVisualState();
+      }
     };
 
     const handlePointerDown = () => {

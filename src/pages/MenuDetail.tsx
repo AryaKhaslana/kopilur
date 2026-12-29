@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import menuData from "../data/menu.json";
+import { STORE_CONFIG } from "../data/storeConfig";
+import { MENU_ITEMS } from "../lib/cart";
 import type {
   IceLevel,
-  MenuItem,
   SugarLevel,
   TemperatureOption,
 } from "../types/menu";
@@ -11,7 +11,6 @@ import { useCart } from "../context/CartContext";
 import { formatRupiah } from "../lib/format";
 import { SafeImage } from "../components/ui/SafeImage";
 
-const MENU_ITEMS = menuData as MenuItem[];
 const ICE_OPTIONS: IceLevel[] = ["Normal Ice", "Less Ice", "No Ice"];
 const SUGAR_OPTIONS: SugarLevel[] = ["Normal Sugar", "Less Sugar", "No Sugar"];
 
@@ -308,8 +307,12 @@ export default function MenuDetail() {
                   <button
                     type="button"
                     aria-label="Tambah jumlah"
-                    disabled={qty >= 20}
-                    onClick={() => setQty((prev) => Math.min(20, prev + 1))}
+                    disabled={qty >= STORE_CONFIG.limits.maxQty}
+                    onClick={() =>
+                      setQty((prev) =>
+                        Math.min(STORE_CONFIG.limits.maxQty, prev + 1)
+                      )
+                    }
                     className="flex h-11 w-11 cursor-pointer items-center justify-center text-lg font-medium text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     +

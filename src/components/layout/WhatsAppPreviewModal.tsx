@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Copy, ExternalLink, X } from "lucide-react";
 import { STORE_CONFIG } from "../../data/storeConfig";
+import { trapDialogFocus } from "../../lib/focusTrap";
 
 export interface WhatsAppPreviewModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export function WhatsAppPreviewModal({
     "idle"
   );
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -29,13 +31,26 @@ export function WhatsAppPreviewModal({
       return;
     }
 
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      trapDialogFocus(event, panelRef.current);
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (opener?.isConnected) {
+        opener.focus();
+      }
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -68,6 +83,7 @@ export function WhatsAppPreviewModal({
       }}
     >
       <div
+        ref={panelRef}
         className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-[var(--radius-panel)] border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)]"
         data-lenis-prevent
       >

@@ -4,21 +4,28 @@ Website kedai kopi lokal UMKM berbasis Frontend untuk lomba **Web Development IT
 
 > Seluruh harga, jam operasional, alamat, nomor WhatsApp tujuan, kode promo, dan profil tempat pada proyek ini adalah **data simulasi (mock)** orisinal tim sesuai ketentuan kategori Frontend tanpa backend wajib. Tidak berafiliasi dengan kedai kopi mana pun yang bernama serupa.
 
-## Dokumentasi Proyek (`FROZEN v2.0`)
-- [`docs/PRD.md`](./docs/PRD.md) — Product Requirements Document v2.0 (konsep, user stories, 12 menu, edge cases, keamanan statis)
-- [`docs/design.md`](./docs/design.md) — Spesifikasi desain visual v2.0 (5-Act 3D, 7 varian signature, 2 font, token WCAG AA, resep prompt AI)
-- [`docs/FLOWS.md`](./docs/FLOWS.md) — Alur pengguna end-to-end, cabang error/fallback, & storyboard video demo
-- [`docs/SYSTEM-FLOW.md`](./docs/SYSTEM-FLOW.md) — Alur sistem teknis internal (sequence diagram, state machine, lifecycle WebGL/Lenis/localStorage)
-- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Diagram arsitektur data satu arah, strategi optimisasi, struktur folder v2.0, & peta migrasi dari v0.1
-- [`docs/TEAMPLAN.md`](./docs/TEAMPLAN.md) — Pembagian tugas & jadwal eksekusi Arya, Fatih, Reja (28 Des 2026 – 6 Jan 2027)
+## Fitur Utama
+- **Beranda 5 Act (`/`):** `Preloader` sinkron kesiapan 3D, `HeroSection` + `HeroCup3D` (lazy Three.js, sudut 3/4, fallback 2D otomatis), `IntroSection`, `SignatureShowcase` (6 varian 3D Draco dengan unpin bersih), dan `SpaceSection` (`#ruang-kami`, 12 foto editorial).
+- **Menu & Racikan (`/menu`, `/menu/:slug`):** 14 item menu (6 varian signature 3D), filter kategori, pencarian, urutan harga, serta kustomisasi ukuran, penyajian, es, dan gula.
+- **Keranjang & WhatsApp:** state keranjang disimpan di `localStorage` tanpa harga mentah (selalu dihitung ulang dari `src/data/menu.json`), validasi form checkout, dan pratinjau pesan WhatsApp dengan tombol salin & batas panjang URL aman.
+- **Halaman Pendukung:** `/tentang` (cerita singkat, 3 sudut kedai, lokasi/jam buka, model adopsi UMKM) dan `404` (`NotFound`), serta `CustomCursor` adaptif khusus desktop pointer presisi.
+
+## Dokumentasi Proyek (`docs/`)
+- [`docs/PRD.md`](./docs/PRD.md) — Product Requirements Document
+- [`docs/design.md`](./docs/design.md) — Spesifikasi desain visual v2.0 (token WCAG AA, koreografi 5 Act, resep prompt aset)
+- [`docs/FLOWS.md`](./docs/FLOWS.md) — Alur pengguna end-to-end & cabang fallback
+- [`docs/SYSTEM-FLOW.md`](./docs/SYSTEM-FLOW.md) — Alur sistem teknis internal
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Arsitektur data satu arah & struktur folder
+- [`docs/TEAMPLAN.md`](./docs/TEAMPLAN.md) — Rencana kerja tim
 
 ## Tech Stack
-- **React + TypeScript + Vite**
+- **React 19 + TypeScript 7 + Vite 8**
 - **Tailwind CSS v4**
-- **React Router**
+- **React Router 7**
 - **GSAP (`ScrollTrigger`) + Lenis**
-- **Three.js** *(lazy-loaded khusus 1 objek `HeroCup3D` dengan fallback gambar 2D WebP)*
+- **Three.js** *(lazy-loaded khusus `HeroCup3D` dengan Draco bundled lokal dan fallback 2D WebP)*
 - **Lucide React**
+- **Vitest + Testing Library**
 
 ## Menjalankan Proyek
 ```bash
@@ -26,16 +33,13 @@ npm install
 npm run dev
 ```
 
-Build produksi & cek tipe:
+Pengujian, cek tipe, verifikasi aset, dan build produksi:
 ```bash
+npm test
 npm run typecheck
+node scripts/verify-assets.mjs
 npm run build
 npm run preview
 ```
 
 *(Tidak membutuhkan `.env` atau server backend.)*
-
-## Pembagian Tim (Branch Git)
-- `arya` — Administrasi, Proposal PDF, Validasi, Docs, Optimisasi (bareng Reja), `Navbar`, `Footer`, `CornerStorySection`, `About`, `NotFound`, SEO/OG, & security headers.
-- `fatih` — Frontend Visual Lead, `DESIGN.md`, Aset AI (WebP & `.glb`), `HeroSection` + `HeroCup3D` (lazy + fallback 2D), `SignatureShowcase`, & Video Demo 3–5 menit (`Remotion`).
-- `reja` — Commerce/Logic (`menu.json`, `/menu`, `/menu/:slug`, `CartContext`, `CartDrawer`, Preview WA), QA (`EC-01..10`), Optimisasi (bareng Arya), & Deploy Vercel.

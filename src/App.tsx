@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { LenisProvider } from "./context/LenisContext";
 import { Navbar, type NavSurfaceTheme } from "./components/layout/Navbar";
@@ -13,7 +13,16 @@ import Menu from "./pages/Menu";
 import MenuDetail from "./pages/MenuDetail";
 
 function AppShell() {
+  const { pathname } = useLocation();
   const [homeTheme, setHomeTheme] = useState<NavSurfaceTheme>("dark");
+
+  useEffect(() => {
+    if (pathname === "/") {
+      document.title = "KOPILUR — Kopi Sedulur";
+    } else if (pathname === "/tentang") {
+      document.title = "Tentang - KOPILUR";
+    }
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomCursor } from "../components/ui/CustomCursor";
 
@@ -75,5 +75,31 @@ describe("CustomCursor", () => {
     expect(
       document.documentElement.classList.contains("has-custom-cursor")
     ).toBe(false);
+  });
+
+  it("switches to cream contrast over active terracotta buttons (#84241b)", () => {
+    mockMatchMedia({ finePointer: true, reducedMotion: false });
+    const { getByTestId, getByRole } = render(
+      <>
+        <button
+          type="button"
+          style={{ backgroundColor: "rgb(132, 36, 27)" }}
+        >
+          Pesan
+        </button>
+        <CustomCursor />
+      </>
+    );
+
+    const btn = getByRole("button", { name: "Pesan" });
+    fireEvent.pointerMove(btn, {
+      clientX: 40,
+      clientY: 40,
+      pointerType: "mouse",
+    });
+
+    expect(getByTestId("custom-cursor-dot").style.backgroundColor).toBe(
+      "rgb(253, 251, 247)"
+    );
   });
 });

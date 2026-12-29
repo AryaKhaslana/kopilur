@@ -163,12 +163,12 @@ export default function HeroCup3D({
     scene.add(cupPivot);
 
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath("/draco/");
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
 
     const modelCache = new Map<number, THREE.Group>();
     const inFlight = new Set<number>();
+    const failed = new Set<number>();
 
     const showModel = (index: number) => {
       const target = modelCache.get(index);
@@ -197,7 +197,14 @@ export default function HeroCup3D({
 
     const loadVariant = (index: number) => {
       const variant = SIGNATURE_VARIANTS[index];
-      if (!variant || modelCache.has(index) || inFlight.has(index)) return;
+      if (
+        !variant ||
+        modelCache.has(index) ||
+        inFlight.has(index) ||
+        failed.has(index)
+      ) {
+        return;
+      }
 
       inFlight.add(index);
       gltfLoader.load(
@@ -228,6 +235,12 @@ export default function HeroCup3D({
         undefined,
         () => {
           inFlight.delete(index);
+          failed.add(index);
+          if (index === 0 && !readyFired) {
+            readyFired = true;
+            onContextLostRef.current();
+            onReadyRef.current?.();
+          }
         }
       );
     };
@@ -339,6 +352,7 @@ export default function HeroCup3D({
       }
       modelCache.clear();
       inFlight.clear();
+      failed.clear();
 
       envRT.dispose();
       pmremGenerator.dispose();

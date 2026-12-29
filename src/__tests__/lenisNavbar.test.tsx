@@ -104,6 +104,35 @@ describe("CartDrawer Lenis integration", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mockStartScroll).toHaveBeenCalledTimes(2);
   });
+
+  it("restores focus to opener button when closed and traps Tab inside dialog", () => {
+    render(
+      <CartProvider>
+        <CartTrigger />
+        <CartDrawer />
+      </CartProvider>
+    );
+
+    const trigger = screen.getByRole("button", { name: "Buka" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const closeBtn = screen.getByRole("button", { name: "Tutup keranjang" });
+    expect(closeBtn).toHaveFocus();
+
+    // Only closeBtn is focusable when cart is empty, so Tab stays on it
+    const tabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(closeBtn).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(trigger).toHaveFocus();
+  });
 });
 
 describe("NotFound", () => {

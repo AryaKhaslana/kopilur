@@ -7,10 +7,12 @@ import { formatRupiah } from "../../lib/format";
 import {
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
+  formatItemOptions,
   validateCheckoutForm,
   type CheckoutFieldErrorKey,
   type OrderMethod,
 } from "../../lib/whatsapp";
+import { trapDialogFocus } from "../../lib/focusTrap";
 import { SafeImage } from "../ui/SafeImage";
 import { WhatsAppPreviewModal } from "./WhatsAppPreviewModal";
 
@@ -47,10 +49,15 @@ export function CartDrawer() {
   const [preview, setPreview] = useState<PreviewState | null>(null);
 
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     closeButtonRef.current?.focus();
     stopScroll();
 
@@ -60,6 +67,9 @@ export function CartDrawer() {
     return () => {
       document.body.style.overflow = previousOverflow;
       startScroll();
+      if (opener?.isConnected) {
+        opener.focus();
+      }
     };
   }, [isOpen, stopScroll, startScroll]);
 
@@ -67,9 +77,12 @@ export function CartDrawer() {
     if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !preview) {
+      if (preview) return;
+      if (event.key === "Escape") {
         closeCart();
+        return;
       }
+      trapDialogFocus(event, drawerRef.current);
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -115,11 +128,6 @@ export function CartDrawer() {
     setPreview({ message, url, truncated });
   };
 
-  const formatOptions = (item: (typeof items)[number]) =>
-    [item.sizeLabel, item.temperature, item.iceLevel, item.sugarLevel]
-      .filter((part): part is string => Boolean(part))
-      .join(", ");
-
   return (
     <>
       <div
@@ -132,6 +140,7 @@ export function CartDrawer() {
         }}
       >
         <aside
+          ref={drawerRef}
           className="flex h-full w-full max-w-md flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)] sm:rounded-l-[var(--radius-panel)]"
           data-lenis-prevent
         >
@@ -176,7 +185,7 @@ export function CartDrawer() {
               <div className="space-y-5">
                 <ul role="list" className="space-y-3">
                   {items.map((item) => {
-                    const optionsLabel = formatOptions(item);
+                    const optionsLabel = formatItemOptions(item);
                     return (
                       <li
                         key={item.cartKey}
