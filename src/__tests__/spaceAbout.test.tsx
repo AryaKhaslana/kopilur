@@ -22,6 +22,7 @@ vi.hoisted(() => {
 import { LenisProvider } from "../context/LenisContext";
 import { SPACE_PHOTOS } from "../data/spacePhotos";
 import { SpaceSection } from "../components/home/SpaceSection";
+import { About } from "../pages/About";
 import { Home } from "../pages/Home";
 
 function mockMatchMedia(reducedMotion: boolean) {
@@ -114,5 +115,42 @@ describe("Home assembly", () => {
     expect(screen.getByText("Tentang KOPILUR")).toBeInTheDocument();
     expect(screen.getByText("Menu signature")).toBeInTheDocument();
     expect(container.querySelector("#ruang-kami")).not.toBeNull();
+  });
+});
+
+describe("About", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renders opening heading, 3 corners without legacy labels, safe Maps link, 3 adoption steps, and ITC 9.0 disclaimer", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <About />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Kedai kecil untuk jeda di antara jadwalmu",
+      })
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("Teras depan")).toBeInTheDocument();
+    expect(screen.getByText("Depan bar")).toBeInTheDocument();
+    expect(screen.getByText("Ruang duduk")).toBeInTheDocument();
+    expect(container.textContent).not.toContain("01 //");
+    expect(container.textContent).not.toContain("02 //");
+
+    const mapsLink = screen.getByRole("link", { name: "Buka di Maps" });
+    expect(mapsLink.getAttribute("href")).toMatch(/^https:\/\//);
+    expect(mapsLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    expect(screen.getByText("Perbarui data menu")).toBeInTheDocument();
+    expect(screen.getByText("Bagikan tautan di bio")).toBeInTheDocument();
+    expect(
+      screen.getByText("Terima pesanan rapi di WhatsApp")
+    ).toBeInTheDocument();
+    expect(container.textContent).toContain("ITC 9.0");
   });
 });
