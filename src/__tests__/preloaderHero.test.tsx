@@ -80,6 +80,10 @@ describe("HeroSection", () => {
     const hintContainer = hint.closest("div") ?? hint;
     expect(hintContainer.innerHTML).not.toMatch(/animate-bounce|animate-pulse/);
     expect(hintContainer.className).not.toMatch(/animate-bounce|animate-pulse/);
+
+    const heroSection = screen.getByText("KOPILUR").closest("section");
+    expect(heroSection?.className).toContain("md:min-h-[calc(100svh-4rem)]");
+    expect(heroSection?.className).not.toContain("min-h-[100svh]");
   });
 });
 
