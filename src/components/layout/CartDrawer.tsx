@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { useLenisControl } from "../../context/LenisContext";
 import { STORE_CONFIG } from "../../data/storeConfig";
 import { formatRupiah } from "../../lib/format";
 import {
@@ -32,6 +33,7 @@ export function CartDrawer() {
     applyPromo,
     clearPromo,
   } = useCart();
+  const { stopScroll, startScroll } = useLenisControl();
 
   const [customerName, setCustomerName] = useState("");
   const [method, setMethod] = useState<OrderMethod>("pickup");
@@ -50,10 +52,19 @@ export function CartDrawer() {
     if (!isOpen) return;
 
     closeButtonRef.current?.focus();
+    stopScroll();
 
-    // Kunci scroll halaman belakang sampai ScrollContext Lenis dari Arya digabung.
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      startScroll();
+    };
+  }, [isOpen, stopScroll, startScroll]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !preview) {
@@ -62,10 +73,7 @@ export function CartDrawer() {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, preview, closeCart]);
 
   if (!isOpen) return null;

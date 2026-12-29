@@ -1,34 +1,29 @@
-import { Route, Routes, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
-import { useLenisGsap } from "./hooks/useLenisGsap";
-import { Navbar } from "./components/layout/Navbar";
+import { LenisProvider } from "./context/LenisContext";
+import { Navbar, type NavSurfaceTheme } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { CartDrawer } from "./components/layout/CartDrawer";
 import { Home } from "./pages/Home";
-import { Catalog } from "./pages/Catalog";
-import { ProductDetail } from "./pages/ProductDetail";
-import { BrewFinder } from "./pages/BrewFinder";
 import { About } from "./pages/About";
+import { NotFound } from "./pages/NotFound";
 import Menu from "./pages/Menu";
 import MenuDetail from "./pages/MenuDetail";
 
 function AppShell() {
-  const { pathname } = useLocation();
-  useLenisGsap(pathname);
+  const [homeTheme, setHomeTheme] = useState<NavSurfaceTheme>("dark");
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
+      <Navbar homeTheme={homeTheme} />
       <div className="flex-1">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home onThemeChange={setHomeTheme} />} />
           <Route path="/menu" element={<Menu />} />
-            <Route path="/menu/:slug" element={<MenuDetail />} />
-          <Route path="/katalog" element={<Catalog />} />
-          <Route path="/produk/:slug" element={<ProductDetail />} />
-          <Route path="/racik" element={<BrewFinder />} />
+          <Route path="/menu/:slug" element={<MenuDetail />} />
           <Route path="/tentang" element={<About />} />
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
       <Footer />
@@ -39,8 +34,10 @@ function AppShell() {
 
 export function App() {
   return (
-    <CartProvider>
-      <AppShell />
-    </CartProvider>
+    <LenisProvider>
+      <CartProvider>
+        <AppShell />
+      </CartProvider>
+    </LenisProvider>
   );
 }
