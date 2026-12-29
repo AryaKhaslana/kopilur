@@ -305,17 +305,49 @@ export function Home({ onThemeChange }: HomeProps) {
       }
 
       if (spaceRef.current) {
+        if (!reduceMotion) {
+          // Saat Beat 3 keluar ke atas menuju #ruang-kami, geser yVh -100vh
+          // agar gelas menempel tepat di atas teks "Kirim ringkasan lewat WhatsApp".
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...CRAFT_POSE_STEP_3 },
+            {
+              ...CRAFT_POSE_STEP_3,
+              yVh: CRAFT_POSE_STEP_3.yVh - 100,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: spaceRef.current,
+                start: "top bottom",
+                end: "top top",
+                scrub: true,
+              },
+            }
+          );
+        }
+
         ScrollTrigger.create({
           trigger: spaceRef.current,
           start: "top 64px",
           end: "bottom top",
           onEnter: () => {
             onThemeChangeRef.current?.("light");
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("dark");
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: spaceRef.current,
+          start: "top top",
+          end: "bottom top",
+          onEnter: () => {
             cupStateRef.current.isStopped = true;
             setIsCupStopped(true);
           },
           onLeaveBack: () => {
-            onThemeChangeRef.current?.("dark");
             cupStateRef.current.isStopped = false;
             setIsCupStopped(false);
           },
