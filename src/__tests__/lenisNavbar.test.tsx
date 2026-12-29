@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CartProvider, useCart } from "../context/CartContext";
 import { Navbar, resolveNavbarTheme } from "../components/layout/Navbar";
 import { CartDrawer } from "../components/layout/CartDrawer";
+import { NotFound } from "../pages/NotFound";
 
 const mockStopScroll = vi.fn();
 const mockStartScroll = vi.fn();
@@ -102,5 +103,23 @@ describe("CartDrawer Lenis integration", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tutup keranjang" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mockStartScroll).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("NotFound", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("sets 404 document title while mounted and restores previous title on unmount", () => {
+    document.title = "KOPILUR — Kopi Sedulur";
+    const { unmount } = render(
+      <MemoryRouter>
+        <NotFound />
+      </MemoryRouter>
+    );
+    expect(document.title).toBe("404 — Halaman tidak ditemukan | KOPILUR");
+    unmount();
+    expect(document.title).toBe("KOPILUR — Kopi Sedulur");
   });
 });

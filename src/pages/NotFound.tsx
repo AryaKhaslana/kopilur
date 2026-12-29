@@ -1,6 +1,15 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 export function NotFound() {
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "404 — Halaman tidak ditemukan | KOPILUR";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
   return (
     <main className="flex min-h-[60vh] flex-col items-center justify-center bg-[var(--color-light-page)] px-4 py-20 text-center text-[var(--color-light-text)]">
       <p className="font-display tabular-nums text-[clamp(4rem,10vw,7rem)] leading-none font-normal tracking-[-0.03em] text-[var(--color-light-text)]">
