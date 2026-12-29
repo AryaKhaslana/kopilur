@@ -127,7 +127,7 @@ describe("About", () => {
     cleanup();
   });
 
-  it("renders opening heading, 3 corners without legacy labels, safe Maps link, 3 adoption steps, and ITC 9.0 disclaimer", () => {
+  it("renders opening heading, 3 corners without legacy labels, safe Maps and WhatsApp links, and facilities", () => {
     const { container } = render(
       <MemoryRouter>
         <About />
@@ -150,11 +150,11 @@ describe("About", () => {
     expect(mapsLink.getAttribute("href")).toMatch(/^https:\/\//);
     expect(mapsLink).toHaveAttribute("rel", "noopener noreferrer");
 
-    expect(screen.getByText("Perbarui data menu")).toBeInTheDocument();
-    expect(screen.getByText("Bagikan tautan di bio")).toBeInTheDocument();
-    expect(
-      screen.getByText("Terima pesanan rapi di WhatsApp")
-    ).toBeInTheDocument();
-    expect(container.textContent).toContain("ITC 9.0");
+    const waLink = screen.getByRole("link", { name: "Hubungi lewat WhatsApp" });
+    expect(waLink.getAttribute("href")).toMatch(/^https:\/\/wa\.me\//);
+    expect(waLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    expect(screen.getByText("Fasilitas kedai")).toBeInTheDocument();
+    expect(container.textContent).not.toContain("ITC 9.0");
   });
 });
