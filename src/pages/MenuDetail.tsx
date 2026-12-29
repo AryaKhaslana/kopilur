@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { STORE_CONFIG } from "../data/storeConfig";
 import { MENU_ITEMS } from "../lib/cart";
 import type {
@@ -16,7 +16,8 @@ const SUGAR_OPTIONS: SugarLevel[] = ["Normal Sugar", "Less Sugar", "No Sugar"];
 
 export default function MenuDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const { addItem, openCart } = useCart();
+  const navigate = useNavigate();
+  const { addItem } = useCart();
 
   const item = useMemo(
     () => MENU_ITEMS.find((entry) => entry.slug === slug),
@@ -129,7 +130,7 @@ export default function MenuDetail() {
       qty
     );
     setAddedFeedback(true);
-    openCart();
+    navigate("/keranjang");
   };
 
   const activeSelectionParts = [
@@ -449,7 +450,7 @@ export default function MenuDetail() {
                   type="button"
                   onClick={() => {
                     addItem(pairingItem);
-                    openCart();
+                    navigate("/keranjang");
                   }}
                   className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)]"
                 >

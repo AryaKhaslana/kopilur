@@ -20,7 +20,7 @@ const NAV_LINKS = [
 
 export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) {
   const { pathname } = useLocation();
-  const { count, openCart } = useCart();
+  const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -115,14 +115,17 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={openCart}
+          <Link
+            to="/keranjang"
             aria-label={`Keranjang (${count} item)`}
             className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2.5 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
               isHomeTop
                 ? "border border-transparent hover:bg-[rgba(239,233,222,0.08)]"
-                : `border ${borderHairlineClass} ${hoverSurfaceClass}`
+                : pathname === "/keranjang"
+                  ? isDark
+                    ? "border border-[rgba(239,233,222,0.2)] bg-[var(--color-dark-raised)]"
+                    : "border border-[rgba(31,27,22,0.2)] bg-[var(--color-light-raised)]"
+                  : `border ${borderHairlineClass} ${hoverSurfaceClass}`
             }`}
           >
             <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -130,7 +133,7 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
             <span className={`tabular-nums text-[12px] ${mutedTextClass}`}>
               {count}
             </span>
-          </button>
+          </Link>
 
           <button
             type="button"
