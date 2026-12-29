@@ -26,8 +26,8 @@ export const JOURNAL_ENTRIES: readonly JournalEntry[] = [
       "Kenapa rasa manis yang pelan dan tidak menutup aroma espresso jadi alasan kami memilih gula aren cair buatan harian.",
     body: [
       "Setiap pagi sebelum pintu kayu depan dibuka, hal pertama yang kami siapkan bukan hanya memanaskan mesin espresso, melainkan menakar gula aren cair agar rasa manisnya tetap bersih dan tidak terlalu tajam.",
-      "Banyak penikmat kopi susu harian bercerita kalau mereka ingin minuman yang nyaman diminum berulang tanpa terasa berat di akhir. Karena itu kami menjaga porsi gula, susu segar, dan double espresso dalam rasio yang mudah diterima lidah lokal.",
-      "Di halaman detail menu, kamu tetap bebas mengatur tingkat manis mulai dari Normal Sugar, Less Sugar, sampai No Sugar sesuai suasana hati dan aktivitas hari itu.",
+      "Banyak yang bilang kopi susu enak itu yang tetap nyaman diminum besok-besok tanpa bikin eneg di akhir. Jadi gula, susu segar, dan double espresso kami takar pas buat lidah sekitar.",
+      "Kalau masih kurang atau kebanyakan manis, di halaman menu tinggal geser sendiri: Normal Sugar, Less Sugar, atau No Sugar.",
     ],
     relatedMenuSlug: "kopi-susu-sedulur",
   },
@@ -59,7 +59,7 @@ export const JOURNAL_ENTRIES: readonly JournalEntry[] = [
     excerpt:
       "Dalam satu rombongan tidak semua sedang ingin kafein. Matcha, taro, cokelat hangat, dan camilan sore hadir menjaga semua tetap betah.",
     body: [
-      "Salah satu masukan paling sering dari calon pengunjung adalah kebutuhan menu non-kopi dan camilan yang benar-benar seimbang, bukan sekadar pelengkap daftar harga.",
+      "Namanya juga nongkrong ramean, pasti ada yang lagi nggak pengen kopi. Makanya Matcha, Taro, dan Cokelat Hangat sengaja kami taruh sejajar di menu bareng camilan sore.",
       "Karena itu kategori Non-Kopi seperti Matcha, Taro, dan Cokelat Hangat mendapat ruang penuh di KOPILUR bersama camilan hangat seperti Roti Bakar Aren, Pisang Goreng Gula, dan Kue Lapis Kopi.",
       "Saat memesan lewat halaman menu, kamu bisa langsung memadukan minuman dan camilan dalam satu ringkasan WhatsApp supaya semua siap diambil bersamaan.",
     ],
