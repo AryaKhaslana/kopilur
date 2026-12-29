@@ -32,7 +32,7 @@
     "storyDesc": "Bubuk matcha diseduh terpisah agar teksturnya lembut, lalu dituang ke atas susu segar dengan keseimbangan rasa pahit ringan dan gurih.",
     "tastingNotes": ["Teh hijau", "Creamy", "Pahit halus"],
     "basePrice": 24000,
-    "isSignature": true,
+    "isSignature": false,
     "isBestSeller": true,
     "accentColor": "#2E5A44",
     "image": "/images/menu/matcha.webp",
@@ -56,7 +56,7 @@
     "storyDesc": "Pilihan santai non-kopi bernuansa ungu pastel lembut. Aroma talas panggang yang manis ringan berpadu dengan susu segar tanpa rasa enek.",
     "tastingNotes": ["Talas lembut", "Vanila ringan", "Susu segar"],
     "basePrice": 22000,
-    "isSignature": true,
+    "isSignature": false,
     "accentColor": "#4F3B63",
     "image": "/images/menu/taro.webp",
     "searchKeywords": ["taro", "talas", "ungu", "non kopi", "manis", "ringan", "signature"],
@@ -150,7 +150,7 @@
     "storyDesc": "Kopi bubuk halus diseduh air panas langsung di cangkir stoneware tanpa saringan. Pekat, hangat, dan akrab untuk menemani obrolan sore.",
     "tastingNotes": ["Bold", "Sangrai pekat", "Tradisional"],
     "basePrice": 12000,
-    "isSignature": true,
+    "isSignature": false,
     "isBestSeller": true,
     "accentColor": "#3C3028",
     "image": "/images/menu/kopi-tubruk.webp",
@@ -256,6 +256,53 @@
     "customization": {
       "hasIceLevel": false,
       "hasSugarLevel": false
+    }
+  },
+  {
+    "id": "kpl-13",
+    "slug": "caffe-latte",
+    "name": "Caffe Latte",
+    "category": "Kopi Susu",
+    "shortDesc": "Espresso lembut dengan susu steamed halus.",
+    "storyDesc": "Perpaduan espresso ganda dan susu segar yang dikukus hingga bertekstur lembut, menghasilkan rasa kopi seimbang yang nyaman diminum sepanjang hari.",
+    "tastingNotes": ["Susu lembut", "Espresso halus", "Manis tipis"],
+    "basePrice": 22000,
+    "isSignature": true,
+    "isBestSeller": true,
+    "accentColor": "#8B5E3C",
+    "image": "/images/menu/caffe-latte.webp",
+    "searchKeywords": ["caffe latte", "latte", "kopi susu", "susu", "lembut", "signature"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Dingin", "Panas"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
+    }
+  },
+  {
+    "id": "kpl-14",
+    "slug": "cappuccino",
+    "name": "Cappuccino",
+    "category": "Kopi Susu",
+    "shortDesc": "Espresso seimbang dengan microfoam tebal.",
+    "storyDesc": "Klasik kedai kopi dengan rasio seimbang antara espresso, susu hangat, dan lapisan busa halus yang menjaga aroma sangrai tetap terasa.",
+    "tastingNotes": ["Microfoam tebal", "Aroma sangrai", "Seimbang"],
+    "basePrice": 23000,
+    "isSignature": true,
+    "accentColor": "#6E4730",
+    "image": "/images/menu/cappuccino.webp",
+    "searchKeywords": ["cappuccino", "kapucino", "kopi susu", "foam", "klasik", "signature"],
+    "customization": {
+      "sizes": [
+        { "id": "regular", "label": "Regular (250ml)", "priceDelta": 0 },
+        { "id": "large", "label": "Large (350ml)", "priceDelta": 5000 }
+      ],
+      "temperatures": ["Panas", "Dingin"],
+      "hasIceLevel": true,
+      "hasSugarLevel": true
     }
   }
 ]
