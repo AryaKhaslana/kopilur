@@ -12,6 +12,7 @@ import {
   SignatureShowcase,
   resolveVariantIndexFromProgress,
 } from "../components/home/SignatureShowcase";
+import { CraftStorySection } from "../components/home/CraftStorySection";
 import { SpaceSection } from "../components/home/SpaceSection";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -45,6 +46,22 @@ const SHOWCASE_POSE = {
   scale: 1,
   lineupMix: 1,
 };
+const CRAFT_POSE_START = {
+  xPercent: 25,
+  rotX: 0.14,
+  rotY: -0.3,
+  rotZ: -0.05,
+  scale: 0.94,
+  lineupMix: 0,
+};
+const CRAFT_POSE_END = {
+  xPercent: 25,
+  rotX: 0.24,
+  rotY: Math.PI * 1.65,
+  rotZ: 0.06,
+  scale: 0.88,
+  lineupMix: 0,
+};
 
 export function Home({ onThemeChange }: HomeProps) {
   const { scrollTo } = useLenisControl();
@@ -57,6 +74,7 @@ export function Home({ onThemeChange }: HomeProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const introRef = useRef<HTMLElement | null>(null);
   const showcaseRef = useRef<HTMLElement | null>(null);
+  const craftRef = useRef<HTMLElement | null>(null);
   const spaceRef = useRef<HTMLElement | null>(null);
   const lastVariantRef = useRef(0);
   const onThemeChangeRef = useRef(onThemeChange);
@@ -111,6 +129,24 @@ export function Home({ onThemeChange }: HomeProps) {
     onThemeChangeRef.current?.("dark");
 
     const ctx = gsap.context(() => {
+      if (heroRef.current && !reduceMotion) {
+        const wordmark = heroRef.current.querySelector<HTMLElement>(
+          "[data-hero-wordmark]"
+        );
+        if (wordmark) {
+          gsap.to(wordmark, {
+            yPercent: -20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.45,
+            },
+          });
+        }
+      }
+
       if (introRef.current && !reduceMotion) {
         gsap.fromTo(
           cupStateRef.current,
@@ -167,12 +203,70 @@ export function Home({ onThemeChange }: HomeProps) {
             }
           },
           onLeave: () => {
-            cupStateRef.current.isStopped = true;
-            setIsCupStopped(true);
+            if (!craftRef.current) {
+              cupStateRef.current.isStopped = true;
+              setIsCupStopped(true);
+            }
           },
           onEnterBack: () => {
             cupStateRef.current.isStopped = false;
             setIsCupStopped(false);
+          },
+        });
+      }
+
+      if (craftRef.current) {
+        if (!reduceMotion) {
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...SHOWCASE_POSE },
+            {
+              ...CRAFT_POSE_START,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: craftRef.current,
+                start: "top bottom",
+                end: "top 18%",
+                scrub: 0.5,
+              },
+            }
+          );
+
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...CRAFT_POSE_START },
+            {
+              ...CRAFT_POSE_END,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: craftRef.current,
+                start: "top 18%",
+                end: "bottom bottom",
+                scrub: 0.5,
+              },
+            }
+          );
+        }
+
+        ScrollTrigger.create({
+          trigger: craftRef.current,
+          start: "top bottom",
+          end: "bottom 64px",
+          onEnter: () => {
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
+          },
+          onEnterBack: () => {
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
+          },
+          onLeave: () => {
+            cupStateRef.current.isStopped = true;
+            setIsCupStopped(true);
           },
         });
       }
@@ -189,6 +283,8 @@ export function Home({ onThemeChange }: HomeProps) {
           },
           onLeaveBack: () => {
             onThemeChangeRef.current?.("dark");
+            cupStateRef.current.isStopped = false;
+            setIsCupStopped(false);
           },
         });
       }
@@ -249,7 +345,7 @@ export function Home({ onThemeChange }: HomeProps) {
             sectionRef={heroRef}
             onExploreSpace={handleExploreSpace}
             revealed={preloaderDone}
-            className="md:sticky md:top-16"
+            className="md:sticky md:top-0"
           />
         </div>
         <IntroSection sectionRef={introRef} />
@@ -258,6 +354,7 @@ export function Home({ onThemeChange }: HomeProps) {
           activeIndex={activeVariantIndex}
           onSelectVariant={handleSelectVariant}
         />
+        <CraftStorySection sectionRef={craftRef} />
         <SpaceSection sectionRef={spaceRef} />
       </main>
     </>
