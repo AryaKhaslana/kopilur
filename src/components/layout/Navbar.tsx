@@ -15,6 +15,7 @@ export function resolveNavbarTheme(
 const NAV_LINKS = [
   { to: "/menu", label: "Menu" },
   { to: "/suasana", label: "Suasana" },
+  { to: "/kabar", label: "Kabar" },
   { to: "/tentang", label: "Tentang" },
 ] as const;
 

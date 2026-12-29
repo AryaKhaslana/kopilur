@@ -123,7 +123,7 @@ export function Cart() {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--color-light-page)] pt-12 pb-20 text-[var(--color-light-text)] sm:pt-16">
+    <main className="min-h-[100svh] bg-[var(--color-light-page)] pt-12 pb-20 text-[var(--color-light-text)] sm:pt-16">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-3 border-b border-[rgba(31,27,22,0.08)] pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>

@@ -14,6 +14,7 @@ import {
 } from "../components/home/SignatureShowcase";
 import { CraftStorySection } from "../components/home/CraftStorySection";
 import { SpaceSection } from "../components/home/SpaceSection";
+import { ChapterNav } from "../components/home/ChapterNav";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -341,9 +342,14 @@ export function Home({ onThemeChange }: HomeProps) {
 
         ScrollTrigger.create({
           trigger: spaceRef.current,
-          start: "top top",
+          start: "top 40%",
           end: "bottom top",
+          invalidateOnRefresh: true,
           onEnter: () => {
+            cupStateRef.current.isStopped = true;
+            setIsCupStopped(true);
+          },
+          onEnterBack: () => {
             cupStateRef.current.isStopped = true;
             setIsCupStopped(true);
           },
@@ -355,7 +361,20 @@ export function Home({ onThemeChange }: HomeProps) {
       }
     });
 
+    const handleScrollSafety = () => {
+      const spaceEl = spaceRef.current;
+      if (!spaceEl) return;
+      const shouldStop = spaceEl.getBoundingClientRect().top <= window.innerHeight * 0.4;
+      if (cupStateRef.current.isStopped !== shouldStop) {
+        cupStateRef.current.isStopped = shouldStop;
+        setIsCupStopped(shouldStop);
+      }
+    };
+    window.addEventListener("scroll", handleScrollSafety, { passive: true });
+    handleScrollSafety();
+
     return () => {
+      window.removeEventListener("scroll", handleScrollSafety);
       ctx.revert();
       onThemeChangeRef.current?.("dark");
     };
@@ -398,6 +417,7 @@ export function Home({ onThemeChange }: HomeProps) {
   return (
     <>
       <Preloader ready={isCupReady} onComplete={handlePreloaderComplete} />
+      <ChapterNav />
       <CupStage
         stateRef={cupStateRef}
         activeVariantIndex={activeVariantIndex}

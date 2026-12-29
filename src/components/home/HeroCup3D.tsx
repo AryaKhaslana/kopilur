@@ -124,6 +124,10 @@ export default function HeroCup3D({
     let targetTiltY = 0;
     let currentTiltX = 0;
     let currentTiltY = 0;
+    let isDragging = false;
+    let lastDragX = 0;
+    let dragOffsetY = 0;
+    let dragVelocityY = 0;
     let lastRenderedSignature = "";
 
     const width = Math.max(container.clientWidth || window.innerWidth, 1);
@@ -193,7 +197,7 @@ export default function HeroCup3D({
       cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
       cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
       cupPivot.rotation.x = s.rotX + currentTiltX;
-      cupPivot.rotation.y = s.rotY + currentTiltY;
+      cupPivot.rotation.y = s.rotY + currentTiltY + dragOffsetY;
       cupPivot.rotation.z = s.rotZ ?? 0;
       cupPivot.scale.setScalar(s.scale);
 
@@ -334,12 +338,36 @@ export default function HeroCup3D({
       needsRender = true;
     };
 
+    const handlePointerDown = (event: PointerEvent) => {
+      if (isStoppedRef.current) return;
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("a, button, input, select, textarea, [role='button'], nav, header")) {
+        return;
+      }
+      isDragging = true;
+      lastDragX = event.clientX;
+      dragVelocityY = 0;
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
       if (isStoppedRef.current) return;
+      if (isDragging) {
+        const dx = event.clientX - lastDragX;
+        lastDragX = event.clientX;
+        dragVelocityY = dx * 0.008;
+        dragOffsetY += dragVelocityY;
+        needsRender = true;
+        return;
+      }
       const normX = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
       const normY = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
       targetTiltY = normX * MAX_TILT_RAD;
       targetTiltX = normY * MAX_TILT_RAD;
+    };
+
+    const handlePointerUp = () => {
+      isDragging = false;
     };
 
     const handleContextLost = (event: Event) => {
@@ -370,11 +398,23 @@ export default function HeroCup3D({
       currentTiltX += (targetTiltX - currentTiltX) * 0.08;
       currentTiltY += (targetTiltY - currentTiltY) * 0.08;
 
-      const tiltMoving =
-        Math.abs(targetTiltX - currentTiltX) > 0.0004 ||
-        Math.abs(targetTiltY - currentTiltY) > 0.0004;
+      if (!isDragging) {
+        dragOffsetY += dragVelocityY;
+        dragVelocityY *= 0.9;
+        // Kembalikan sudut drag secara perlahan ke posisi semula setelah dilepas.
+        dragOffsetY *= 0.96;
+        if (Math.abs(dragVelocityY) < 0.0002) dragVelocityY = 0;
+        if (Math.abs(dragOffsetY) < 0.0005) dragOffsetY = 0;
+      }
 
-      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${currentIndex}`;
+      const tiltMoving =
+        isDragging ||
+        Math.abs(targetTiltX - currentTiltX) > 0.0004 ||
+        Math.abs(targetTiltY - currentTiltY) > 0.0004 ||
+        Math.abs(dragVelocityY) > 0 ||
+        Math.abs(dragOffsetY) > 0;
+
+      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
 
       if (needsRender || tiltMoving || signature !== lastRenderedSignature) {
         applyPose();
@@ -400,7 +440,10 @@ export default function HeroCup3D({
     };
 
     window.addEventListener("resize", handleResize);
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("pointercancel", handlePointerUp, { passive: true });
     canvas.addEventListener("webglcontextlost", handleContextLost, false);
 
     if (!isStoppedRef.current && !stateRef.current.isStopped) {
@@ -413,7 +456,10 @@ export default function HeroCup3D({
       setLoopRunningRef.current = null;
       stopLoop();
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
 
       for (const group of modelCache.values()) {

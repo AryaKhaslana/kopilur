@@ -110,6 +110,7 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
 
   return (
     <section
+      id="beranda-intro"
       ref={targetRef}
       data-theme="dark"
       className="relative overflow-x-clip bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[165svh]"

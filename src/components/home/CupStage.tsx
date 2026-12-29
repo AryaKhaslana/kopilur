@@ -112,21 +112,23 @@ export function CupStage({
   }, [use3D, onReady]);
 
   const fallbackImage = (
-    <div className="flex h-full w-full items-center justify-center">
-      <img
-        src={variant.fallbackImage}
-        alt={variant.name}
-        width={320}
-        height={320}
-        className="h-auto max-h-[60vh] w-[min(72vw,320px)] object-contain"
-      />
+    <div className="hidden h-full w-full items-center justify-center md:flex">
+      <div className="aspect-[4/5] w-[min(28vw,280px)] overflow-hidden rounded-[16px] bg-[var(--color-light-raised)]">
+        <img
+          src={variant.fallbackImage}
+          alt={variant.name}
+          width={320}
+          height={400}
+          className="h-full w-full object-cover object-center"
+        />
+      </div>
     </div>
   );
 
   return (
     <div
       aria-hidden={isStopped}
-      className={`fixed inset-0 z-20 flex items-center justify-center pointer-events-none transition-opacity duration-[200ms] ease-[var(--ease-kopilur)] ${
+      className={`fixed inset-0 z-20 hidden items-center justify-center pointer-events-none transition-opacity duration-[200ms] ease-[var(--ease-kopilur)] md:flex ${
         isStopped ? "opacity-0" : "opacity-100"
       }`}
     >

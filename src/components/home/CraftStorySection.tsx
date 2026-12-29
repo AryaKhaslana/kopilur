@@ -33,6 +33,8 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
     const beats = section.querySelectorAll<HTMLElement>("[data-craft-beat]");
     const spine = section.querySelector<HTMLElement>("[data-craft-spine]");
 
+    const kinetic = section.querySelector<HTMLElement>("[data-kinetic-strip]");
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       words.forEach((word) => {
         word.style.opacity = "1";
@@ -51,6 +53,22 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
     }
 
     const ctx = gsap.context(() => {
+      if (kinetic) {
+        gsap.fromTo(
+          kinetic,
+          { xPercent: 4 },
+          {
+            xPercent: -18,
+            ease: "none",
+            scrollTrigger: {
+              trigger: kinetic,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
       if (spine) {
         gsap.fromTo(
           spine,
@@ -144,15 +162,16 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
 
   return (
     <section
+      id="beranda-alur"
       ref={targetRef}
       data-theme="dark"
       aria-label="Cerita racikan dan alur pemesanan KOPILUR"
       className="relative overflow-x-clip bg-[var(--color-dark-deepest)] text-[var(--color-dark-text)]"
     >
-      {/* Spine progres vertikal tipis di sisi kanan desktop */}
+      {/* Spine progres vertikal tipis di sisi kanan (tersembunyi di xl agar tak bertabrakan dengan ChapterNav) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-24 right-6 z-30 hidden w-px bg-[rgba(239,233,222,0.08)] lg:right-8 lg:block"
+        className="pointer-events-none absolute inset-y-24 right-6 z-30 hidden w-px bg-[rgba(239,233,222,0.08)] lg:block xl:hidden"
       >
         <div
           data-craft-spine
@@ -175,11 +194,11 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </span>
 
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
-          <div className="relative z-30 md:col-span-6">
+          <div className="relative z-30 md:col-span-5">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
               Karakter seduhan
             </p>
-            <h2 className="font-display mt-5 text-[clamp(1.85rem,3.6vw,3.15rem)] leading-[1.2] font-normal tracking-[-0.02em]">
+            <h2 className="font-display mt-5 text-[clamp(1.65rem,2.75vw,2.5rem)] leading-[1.24] font-normal tracking-[-0.02em]">
               {STATEMENT_WORDS.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
@@ -192,7 +211,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
               ))}
             </h2>
           </div>
-          <div className="hidden md:col-span-6 md:block" aria-hidden="true" />
+          <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
         </div>
       </div>
 
@@ -358,6 +377,19 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Baris teks kinetik berbasis scroll (bukan marquee loop) menuju #ruang-kami */}
+      <div
+        aria-hidden="true"
+        className="overflow-hidden border-t border-[rgba(239,233,222,0.08)] py-8 md:py-10"
+      >
+        <p
+          data-kinetic-strip
+          className="font-display select-none whitespace-nowrap text-[clamp(2rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.22)] will-change-transform"
+        >
+          Seduh hangat · Teras sore · Kopi sedulur · Ambil tanpa antre · Seduh hangat · Teras sore
+        </p>
       </div>
     </section>
   );

@@ -6,6 +6,8 @@ import { SPACE_PHOTOS, type SpaceFrameShape } from "../../data/spacePhotos";
 import { STORE_CONFIG } from "../../data/storeConfig";
 import { SafeImage } from "../ui/SafeImage";
 import { HomeMenuSection } from "./HomeMenuSection";
+import { FlavorPickerSection } from "./FlavorPickerSection";
+import { JournalPreviewSection } from "./JournalPreviewSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -123,24 +125,34 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
 
         {isDesktop ? (
           <div className="pointer-events-none absolute inset-0">
-            {SPACE_PHOTOS.map((photo) => (
-              <div
-                key={photo.id}
-                data-space-photo
-                data-parallax-y={photo.parallaxY}
-                className={`absolute z-10 overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${photo.slotClass}`}
-              >
-                <SafeImage
-                  src={photo.src}
-                  alt={photo.alt}
-                  fallbackLabel={photo.corner}
-                  accentColor="#dfd5c7"
-                  width={photo.width}
-                  height={photo.height}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ))}
+            {SPACE_PHOTOS.map((photo, idx) => {
+              const tiltClass =
+                photo.shape === "circle" || photo.shape === "oval"
+                  ? ""
+                  : idx % 3 === 0
+                    ? "-rotate-[1.5deg]"
+                    : idx % 3 === 1
+                      ? "rotate-[1.25deg]"
+                      : "";
+              return (
+                <div
+                  key={photo.id}
+                  data-space-photo
+                  data-parallax-y={photo.parallaxY}
+                  className={`absolute z-10 overflow-hidden bg-[var(--color-light-raised)] ${tiltClass} ${SHAPE_RADIUS_CLASS[photo.shape]} ${photo.slotClass}`}
+                >
+                  <SafeImage
+                    src={photo.src}
+                    alt={photo.alt}
+                    fallbackLabel={photo.corner}
+                    accentColor="#dfd5c7"
+                    width={photo.width}
+                    height={photo.height}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4">
@@ -165,6 +177,8 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       </div>
 
       <HomeMenuSection />
+      <FlavorPickerSection />
+      <JournalPreviewSection />
 
       <div
         data-space-cta-wrap
