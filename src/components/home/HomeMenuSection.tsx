@@ -91,6 +91,27 @@ export function HomeMenuSection() {
           tl.fromTo(oddCards, { y: 56 }, { y: -28, ease: "none" }, 0);
         }
       }
+
+      const pairingCards = root.querySelectorAll<HTMLElement>("[data-pairing-card]");
+      if (pairingCards.length > 0) {
+        gsap.fromTo(
+          pairingCards,
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.1,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: pairingCards[0],
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      }
     }, root);
 
     return () => ctx.revert();
@@ -173,6 +194,7 @@ export function HomeMenuSection() {
                 return (
                   <article
                     key={pair.id}
+                    data-pairing-card
                     className="flex flex-col justify-between gap-5 rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-5 sm:flex-row sm:items-center"
                   >
                     <div className="flex shrink-0 items-center gap-2.5">

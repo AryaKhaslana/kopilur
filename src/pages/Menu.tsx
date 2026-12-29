@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
+import gsap from "gsap";
 import { MENU_ITEMS } from "../lib/cart";
 import type { MenuCategory } from "../types/menu";
 import { MenuCard } from "../components/menu/MenuCard";
@@ -28,6 +29,7 @@ function isValidSort(value: string | null): value is SortOption {
 
 export default function Menu() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const listWrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.title = "Menu - KOPILUR";
@@ -107,6 +109,38 @@ export default function Menu() {
     activeCategory !== "Semua" ||
     query.trim().length > 0 ||
     activeSort !== "populer";
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const container = listWrapRef.current;
+    if (!container) return;
+
+    const ctx = gsap.context(() => {
+      const cards = container.querySelectorAll<HTMLElement>("[data-menu-stagger]");
+      if (cards.length === 0) return;
+      gsap.fromTo(
+        cards,
+        { y: 14, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.42,
+          stagger: 0.035,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+    }, container);
+
+    return () => ctx.revert();
+  }, [activeCategory, activeSort, query]);
 
   return (
     <main className="min-h-screen bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
@@ -259,9 +293,9 @@ export default function Menu() {
             </button>
           </section>
         ) : (
-          <div className="mt-6 space-y-8">
+          <div ref={listWrapRef} className="mt-6 space-y-8">
             {featuredItem && (
-              <section aria-label="Menu unggulan">
+              <section aria-label="Menu unggulan" data-menu-stagger>
                 <MenuCard item={featuredItem} variant="featured" priorityImage />
               </section>
             )}
@@ -270,11 +304,12 @@ export default function Menu() {
               <section aria-label="Daftar menu">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {gridItems.map((item, index) => (
-                    <MenuCard
-                      key={item.id}
-                      item={item}
-                      priorityImage={!featuredItem && index < 3}
-                    />
+                    <div key={item.id} data-menu-stagger>
+                      <MenuCard
+                        item={item}
+                        priorityImage={!featuredItem && index < 3}
+                      />
+                    </div>
                   ))}
                 </div>
               </section>

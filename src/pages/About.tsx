@@ -84,6 +84,7 @@ export function About() {
             opacity: 1,
             duration: 0.65,
             ease: "power3.out",
+            clearProps: "transform",
             scrollTrigger: {
               trigger: el,
               start: "top 86%",
@@ -92,6 +93,27 @@ export function About() {
           }
         );
       });
+
+      const rhythmItems = root.querySelectorAll<HTMLElement>("[data-rhythm-item]");
+      if (rhythmItems.length > 0) {
+        gsap.fromTo(
+          rhythmItems,
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.09,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: rhythmItems[0],
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      }
     }, root);
 
     return () => ctx.revert();
@@ -264,6 +286,7 @@ export function About() {
             {DAILY_RHYTHM.map((slot) => (
               <li
                 key={slot.hours}
+                data-rhythm-item
                 className="border-t border-[rgba(31,27,22,0.12)] pt-5"
               >
                 <p className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta)]">
