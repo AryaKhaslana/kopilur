@@ -48,18 +48,38 @@ const SHOWCASE_POSE = {
 };
 const CRAFT_POSE_START = {
   xPercent: 25,
-  rotX: 0.14,
-  rotY: -0.3,
+  yVh: 0,
+  rotX: 0.16,
+  rotY: -0.32,
   rotZ: -0.05,
   scale: 0.94,
   lineupMix: 0,
 };
-const CRAFT_POSE_END = {
+const CRAFT_POSE_STEP_1 = {
   xPercent: 25,
-  rotX: 0.24,
-  rotY: Math.PI * 1.65,
+  yVh: 2,
+  rotX: 0.22,
+  rotY: 0.85,
+  rotZ: -0.04,
+  scale: 0.96,
+  lineupMix: 0,
+};
+const CRAFT_POSE_STEP_2 = {
+  xPercent: -25,
+  yVh: 0,
+  rotX: 0.14,
+  rotY: 2.65,
   rotZ: 0.06,
-  scale: 0.88,
+  scale: 0.96,
+  lineupMix: 0,
+};
+const CRAFT_POSE_STEP_3 = {
+  xPercent: 0,
+  yVh: -16,
+  rotX: 0.12,
+  rotY: Math.PI * 2 - 0.24,
+  rotZ: 0,
+  scale: 0.72,
   lineupMix: 0,
 };
 
@@ -217,45 +237,48 @@ export function Home({ onThemeChange }: HomeProps) {
 
       if (craftRef.current) {
         if (!reduceMotion) {
-          gsap.fromTo(
-            cupStateRef.current,
-            { ...SHOWCASE_POSE },
-            {
-              ...CRAFT_POSE_START,
-              ease: "none",
-              immediateRender: false,
-              overwrite: "auto",
-              scrollTrigger: {
-                trigger: craftRef.current,
-                start: "top bottom",
-                end: "top 18%",
-                scrub: 0.5,
-              },
-            }
-          );
+          const craftTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: craftRef.current,
+              start: "top bottom",
+              end: "bottom bottom",
+              scrub: 0.55,
+            },
+          });
 
-          gsap.fromTo(
-            cupStateRef.current,
-            { ...CRAFT_POSE_START },
-            {
-              ...CRAFT_POSE_END,
-              ease: "none",
-              immediateRender: false,
-              overwrite: "auto",
-              scrollTrigger: {
-                trigger: craftRef.current,
-                start: "top 18%",
-                end: "bottom bottom",
-                scrub: 0.5,
+          craftTl
+            .fromTo(
+              cupStateRef.current,
+              { ...SHOWCASE_POSE, yVh: 0 },
+              {
+                ...CRAFT_POSE_START,
+                ease: "power1.out",
+                duration: 0.2,
+                immediateRender: false,
               },
-            }
-          );
+              0
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_1, ease: "none", duration: 0.25 },
+              0.2
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_2, ease: "power1.inOut", duration: 0.28 },
+              0.45
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_3, ease: "power1.inOut", duration: 0.27 },
+              0.73
+            );
         }
 
         ScrollTrigger.create({
           trigger: craftRef.current,
           start: "top bottom",
-          end: "bottom 64px",
+          end: "bottom top",
           onEnter: () => {
             cupStateRef.current.isStopped = false;
             setIsCupStopped(false);
@@ -263,10 +286,6 @@ export function Home({ onThemeChange }: HomeProps) {
           onEnterBack: () => {
             cupStateRef.current.isStopped = false;
             setIsCupStopped(false);
-          },
-          onLeave: () => {
-            cupStateRef.current.isStopped = true;
-            setIsCupStopped(true);
           },
         });
       }
