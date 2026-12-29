@@ -88,6 +88,7 @@ export function Home({ onThemeChange }: HomeProps) {
       yVh: 0,
       duration: 0.95,
       ease: "power3.out",
+      overwrite: "auto",
     });
 
     return () => {
@@ -105,32 +106,41 @@ export function Home({ onThemeChange }: HomeProps) {
 
     const ctx = gsap.context(() => {
       if (introRef.current && !reduceMotion) {
-        gsap.to(cupStateRef.current, {
-          ...INTRO_POSE,
-          ease: "none",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: introRef.current,
-            start: "top bottom",
-            end: "bottom center",
-            scrub: 1,
-          },
-        });
+        gsap.fromTo(
+          cupStateRef.current,
+          { ...HERO_POSE },
+          {
+            ...INTRO_POSE,
+            ease: "none",
+            overwrite: "auto",
+            scrollTrigger: {
+              trigger: introRef.current,
+              start: "top bottom",
+              end: "center center",
+              scrub: 0.5,
+            },
+          }
+        );
       }
 
       if (showcaseRef.current) {
         if (!reduceMotion) {
-          gsap.to(cupStateRef.current, {
-            ...SHOWCASE_POSE,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: showcaseRef.current,
-              start: "top bottom",
-              end: "top top",
-              scrub: 1,
-            },
-          });
+          gsap.fromTo(
+            cupStateRef.current,
+            { ...INTRO_POSE },
+            {
+              ...SHOWCASE_POSE,
+              ease: "none",
+              immediateRender: false,
+              overwrite: "auto",
+              scrollTrigger: {
+                trigger: showcaseRef.current,
+                start: "top bottom",
+                end: "top 25%",
+                scrub: 0.5,
+              },
+            }
+          );
         }
 
         ScrollTrigger.create({

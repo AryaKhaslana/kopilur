@@ -6,6 +6,7 @@ import type { CupTransformState } from "../components/home/CupStage";
 
 const loadCalls: Array<{
   url: string;
+  onLoad?: (gltf: { scene: unknown }) => void;
   onError?: () => void;
 }> = [];
 
@@ -113,15 +114,17 @@ vi.mock("three/examples/jsm/loaders/GLTFLoader.js", () => ({
     setDRACOLoader() {}
     load(
       url: string,
-      _onLoad: () => void,
+      onLoad: (gltf: { scene: unknown }) => void,
       _onProgress?: () => void,
       onError?: () => void
     ) {
-      loadCalls.push({ url, onError });
+      loadCalls.push({ url, onLoad, onError });
     }
   },
 }));
 
+import * as THREE from "three";
+import { SIGNATURE_VARIANTS } from "../data/signatureModels";
 import HeroCup3D from "../components/home/HeroCup3D";
 
 describe("HeroCup3D failed GLB handling", () => {
@@ -173,5 +176,52 @@ describe("HeroCup3D failed GLB handling", () => {
     // Simulate next animation frame after failure
     rafCallback?.(16);
     expect(loadCalls).toHaveLength(1);
+  });
+
+  it("preloads variants 1..5 sequentially after variant 0 loads and stops if unmounted", () => {
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+
+    const ref = createRef<CupTransformState>() as { current: CupTransformState };
+    ref.current = {
+      xPercent: 0,
+      yVh: 0,
+      rotX: 0,
+      rotY: 0,
+      rotZ: 0,
+      scale: 1,
+      activeVariantIndex: 0,
+      isStopped: false,
+    };
+
+    const onReady = vi.fn();
+    const { unmount } = render(
+      <HeroCup3D
+        stateRef={ref}
+        activeVariantIndex={0}
+        isStopped={false}
+        onReady={onReady}
+        onContextLost={vi.fn()}
+      />
+    );
+
+    expect(loadCalls).toHaveLength(1);
+    expect(loadCalls[0].url).toBe(SIGNATURE_VARIANTS[0].modelPath);
+
+    // Finish variant 0 -> triggers onReady and starts preloading variant 1
+    loadCalls[0].onLoad?.({ scene: new THREE.Group() });
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(loadCalls).toHaveLength(2);
+    expect(loadCalls[1].url).toBe(SIGNATURE_VARIANTS[1].modelPath);
+
+    // Finish variant 1 -> starts preloading variant 2
+    loadCalls[1].onLoad?.({ scene: new THREE.Group() });
+    expect(loadCalls).toHaveLength(3);
+    expect(loadCalls[2].url).toBe(SIGNATURE_VARIANTS[2].modelPath);
+
+    // Unmount before variant 2 resolves -> must not queue variant 3
+    unmount();
+    loadCalls[2].onLoad?.({ scene: new THREE.Group() });
+    expect(loadCalls).toHaveLength(3);
   });
 });

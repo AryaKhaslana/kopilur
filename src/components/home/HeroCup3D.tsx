@@ -195,7 +195,17 @@ export default function HeroCup3D({
       cupPivot.scale.setScalar(s.scale);
     };
 
-    const loadVariant = (index: number) => {
+    const preloadNext = (startIndex: number) => {
+      if (disposed) return;
+      for (let i = startIndex; i < SIGNATURE_VARIANTS.length; i += 1) {
+        if (!modelCache.has(i) && !inFlight.has(i) && !failed.has(i)) {
+          loadVariant(i, () => preloadNext(i + 1));
+          return;
+        }
+      }
+    };
+
+    const loadVariant = (index: number, onSettled?: () => void) => {
       const variant = SIGNATURE_VARIANTS[index];
       if (
         !variant ||
@@ -230,7 +240,11 @@ export default function HeroCup3D({
             renderer.render(scene, camera);
             readyFired = true;
             onReadyRef.current?.();
+            // Preload sisa 5 varian berurutan agar switch Act 3 instan 0ms.
+            preloadNext(1);
           }
+
+          onSettled?.();
         },
         undefined,
         () => {
@@ -240,6 +254,9 @@ export default function HeroCup3D({
             readyFired = true;
             onContextLostRef.current();
             onReadyRef.current?.();
+          }
+          if (!disposed) {
+            onSettled?.();
           }
         }
       );
