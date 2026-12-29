@@ -6,6 +6,7 @@ import { SPACE_PHOTOS, type SpaceFrameShape } from "../../data/spacePhotos";
 import { STORE_CONFIG } from "../../data/storeConfig";
 import { SafeImage } from "../ui/SafeImage";
 import { HomeMenuSection } from "./HomeMenuSection";
+import { FlavorPickerSection } from "./FlavorPickerSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -165,6 +166,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       </div>
 
       <HomeMenuSection />
+      <FlavorPickerSection />
 
       <div
         data-space-cta-wrap
