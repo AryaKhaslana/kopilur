@@ -141,10 +141,10 @@ export function CartDrawer() {
       >
         <aside
           ref={drawerRef}
-          className="flex h-full w-full max-w-md flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)] sm:rounded-l-[var(--radius-panel)]"
+          className="flex h-full w-full max-w-lg flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[var(--shadow-floating)] sm:rounded-l-[var(--radius-panel)]"
           data-lenis-prevent
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-6 py-4">
             <div>
               <h2
                 id="cart-drawer-title"
@@ -167,7 +167,7 @@ export function CartDrawer() {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="flex-1 overflow-y-auto px-6 py-5">
             {items.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 py-12 text-center">
                 <ShoppingBag
@@ -196,9 +196,9 @@ export function CartDrawer() {
                           alt={item.menuItem.name}
                           fallbackLabel={item.menuItem.name}
                           accentColor={item.menuItem.accentColor}
-                          width={56}
-                          height={56}
-                          className="h-14 w-14 shrink-0 rounded-[var(--radius-xs)] bg-[var(--bg-raised)] object-contain"
+                          width={64}
+                          height={80}
+                          className="h-16 w-14 shrink-0 rounded-[var(--radius-xs)] bg-[var(--bg-raised)] object-cover object-center"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
@@ -447,7 +447,7 @@ export function CartDrawer() {
           </div>
 
           {items.length > 0 && (
-            <div className="space-y-3 border-t border-[var(--border-hairline)] bg-[var(--bg-card)] px-5 py-4">
+            <div className="space-y-3 border-t border-[var(--border-hairline)] bg-[var(--bg-card)] px-6 py-4">
               {fieldErrors.cart && (
                 <p
                   role="alert"
