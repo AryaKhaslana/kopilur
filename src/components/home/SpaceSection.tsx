@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SPACE_PHOTOS, type SpaceFrameShape } from "../../data/spacePhotos";
 import { SafeImage } from "../ui/SafeImage";
+import { HomeMenuSection } from "./HomeMenuSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,6 +53,25 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           },
         });
       });
+      const ctaItems = section.querySelectorAll<HTMLElement>("[data-space-cta]");
+      if (ctaItems.length > 0) {
+        gsap.fromTo(
+          ctaItems,
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: section.querySelector("[data-space-cta-wrap]"),
+              start: "top 82%",
+              once: true,
+            },
+          }
+        );
+      }
     }, section);
 
     return () => ctx.revert();
@@ -66,7 +86,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
     >
       <div className="relative md:min-h-[280vh]">
         <div className="relative z-30 flex items-center justify-center px-4 pt-20 pb-8 md:pointer-events-none md:sticky md:top-0 md:h-[100svh] md:py-0">
-          <div className="mx-auto max-w-[460px] rounded-[var(--radius-card)] bg-[#f7f4ee]/85 px-6 py-4 text-center">
+          <div className="pointer-events-auto mx-auto max-w-[460px] px-4 py-3 text-center">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
               Ruang kami
             </p>
@@ -80,6 +100,12 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
               Teras untuk udara sore, depan bar untuk obrolan singkat, dan ruang duduk
               yang tenang buat nugas sampai malam
             </p>
+            <Link
+              to="/suasana"
+              className="mt-5 inline-flex h-10 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-4 text-[13px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-raised)]"
+            >
+              Lihat galeri suasana
+            </Link>
           </div>
         </div>
 
@@ -124,38 +150,58 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
         </div>
       </div>
 
-      <div className="relative bg-[var(--color-light-raised)] text-[var(--color-light-text)]">
+      <HomeMenuSection />
+
+      <div
+        data-space-cta-wrap
+        className="relative overflow-hidden bg-[var(--color-light-raised)] text-[var(--color-light-text)]"
+      >
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="block h-10 w-full fill-[var(--color-light-page)] md:h-16"
+          className="relative -mt-[2px] block h-10 w-full fill-[var(--color-light-page)] md:h-16"
         >
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
 
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center px-4 py-16 text-center sm:px-6 md:py-20 lg:px-8">
-          <p className="tabular-nums font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
+        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-4 py-16 text-center sm:px-6 md:py-20 lg:px-8">
+          <p
+            data-space-cta
+            className="tabular-nums font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
+          >
             Buka setiap hari 08.00-22.00
           </p>
-          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
+          <p
+            data-space-cta
+            className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]"
+          >
             Mampir langsung ke sudut jalan atau pilih menu lebih dulu untuk pick-up cepat
           </p>
-          <Link
-            to="/menu"
-            className="mt-7 inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
-          >
-            Lihat semua menu
-          </Link>
+          <div data-space-cta className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/menu"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+            >
+              Lihat semua menu
+            </Link>
+            <Link
+              to="/tentang"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-page)]"
+            >
+              Cerita & lokasi
+            </Link>
+          </div>
         </div>
 
+        {/* Overlap -mb-[2px] mencegah celah sub-pixel di zoom non-100% (mis. 90%) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="block h-10 w-full fill-[var(--color-dark-deepest)] md:h-16"
+          className="relative z-10 -mb-[2px] block h-10 w-full fill-[var(--color-dark-deepest)] md:h-16"
         >
-          <path d="M0,44 Q720,0 1440,44 L1440,64 L0,64 Z" />
+          <path d="M0,44 Q720,0 1440,44 L1440,66 L0,66 Z" />
         </svg>
       </div>
     </section>
