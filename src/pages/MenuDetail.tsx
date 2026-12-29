@@ -94,7 +94,7 @@ export default function MenuDetail() {
 
   if (!item) {
     return (
-      <main className="min-h-screen bg-[var(--bg-page)] pt-28 pb-20 text-[var(--text-primary)]">
+      <main className="min-h-[100svh] bg-[var(--bg-page)] pt-28 pb-20 text-[var(--text-primary)]">
         <div className="mx-auto max-w-3xl px-5 text-center">
           <h1 className="font-display text-3xl font-normal text-[var(--text-primary)]">
             Menu tidak ditemukan
@@ -141,7 +141,7 @@ export default function MenuDetail() {
   ].filter(Boolean);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-page)] pt-10 pb-28 text-[var(--text-primary)] sm:pt-14 sm:pb-20">
+    <main className="min-h-[100svh] bg-[var(--bg-page)] pt-10 pb-28 text-[var(--text-primary)] sm:pt-14 sm:pb-20">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <nav
           aria-label="Breadcrumb"

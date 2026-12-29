@@ -89,7 +89,7 @@ export function SpaceGallery() {
     selectedIndex !== null ? filteredPhotos[selectedIndex] ?? null : null;
 
   return (
-    <main className="min-h-screen bg-[var(--color-light-page)] text-[var(--color-light-text)]">
+    <main className="min-h-[100svh] bg-[var(--color-light-page)] text-[var(--color-light-text)]">
       <section className="mx-auto max-w-[1440px] px-4 pt-16 pb-16 sm:px-6 md:pt-24 md:pb-24 lg:px-8">
         <header className="flex flex-col gap-5 border-b border-[rgba(31,27,22,0.08)] pb-10 md:flex-row md:items-end md:justify-between">
           <div>

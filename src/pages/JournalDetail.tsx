@@ -18,7 +18,7 @@ export function JournalDetail() {
 
   if (!entry) {
     return (
-      <main className="min-h-screen bg-[var(--color-light-page)] pt-24 pb-20 text-[var(--color-light-text)]">
+      <main className="min-h-[100svh] bg-[var(--color-light-page)] pt-24 pb-20 text-[var(--color-light-text)]">
         <div className="mx-auto max-w-2xl px-4 text-center">
           <h1 className="font-display text-3xl font-normal">
             Tulisan tidak ditemukan
@@ -46,7 +46,7 @@ export function JournalDetail() {
   );
 
   return (
-    <main className="min-h-screen bg-[var(--color-light-page)] pt-12 pb-20 text-[var(--color-light-text)] sm:pt-16 md:pb-28">
+    <main className="min-h-[100svh] bg-[var(--color-light-page)] pt-12 pb-20 text-[var(--color-light-text)] sm:pt-16 md:pb-28">
       <article className="mx-auto max-w-[780px] px-4 sm:px-6">
         <Link
           to="/kabar"

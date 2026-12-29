@@ -48,10 +48,10 @@ function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-[100svh] flex-col">
       <Navbar homeTheme={homeTheme} />
       <div className="flex-1">
-        <Suspense fallback={<div className="min-h-screen bg-[var(--color-light-page)]" />}>
+        <Suspense fallback={<div className="min-h-[100svh] bg-[var(--color-light-page)]" />}>
           <Routes>
             <Route path="/" element={<Home onThemeChange={setHomeTheme} />} />
             <Route path="/menu" element={<Menu />} />

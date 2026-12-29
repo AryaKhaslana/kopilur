@@ -62,7 +62,7 @@ export function Journal() {
   const rest = lead ? filtered.slice(1) : filtered;
 
   return (
-    <main className="min-h-screen bg-[var(--color-light-page)] pt-14 pb-20 text-[var(--color-light-text)] sm:pt-20 md:pb-28">
+    <main className="min-h-[100svh] bg-[var(--color-light-page)] pt-14 pb-20 text-[var(--color-light-text)] sm:pt-20 md:pb-28">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 border-b border-[rgba(31,27,22,0.08)] pb-10 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[56ch]">

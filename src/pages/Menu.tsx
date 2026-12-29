@@ -143,7 +143,7 @@ export default function Menu() {
   }, [activeCategory, activeSort, query]);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
+    <main className="min-h-[100svh] bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
