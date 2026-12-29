@@ -64,12 +64,21 @@ const CRAFT_POSE_STEP_1 = {
   scale: 0.96,
   lineupMix: 0,
 };
+const CRAFT_POSE_ARC_MID = {
+  xPercent: 0,
+  yVh: 5,
+  rotX: 0.24,
+  rotY: 1.75,
+  rotZ: 0.14,
+  scale: 0.84,
+  lineupMix: 0,
+};
 const CRAFT_POSE_STEP_2 = {
   xPercent: -25,
   yVh: 0,
   rotX: 0.14,
   rotY: 2.65,
-  rotZ: 0.06,
+  rotZ: -0.05,
   scale: 0.96,
   lineupMix: 0,
 };
@@ -253,20 +262,25 @@ export function Home({ onThemeChange }: HomeProps) {
               {
                 ...CRAFT_POSE_START,
                 ease: "power1.out",
-                duration: 0.2,
+                duration: 0.18,
                 immediateRender: false,
               },
               0
             )
             .to(
               cupStateRef.current,
-              { ...CRAFT_POSE_STEP_1, ease: "none", duration: 0.25 },
-              0.2
+              { ...CRAFT_POSE_STEP_1, ease: "none", duration: 0.22 },
+              0.18
             )
             .to(
               cupStateRef.current,
-              { ...CRAFT_POSE_STEP_2, ease: "power1.inOut", duration: 0.28 },
-              0.45
+              { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.16 },
+              0.4
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.17 },
+              0.56
             )
             .to(
               cupStateRef.current,
