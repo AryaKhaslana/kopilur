@@ -107,42 +107,35 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
 
         if (idx === 0) return;
 
+        const beatTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: beat,
+            start: "top 72%",
+            end: "top 26%",
+            scrub: 0.45,
+          },
+        });
+
         const line = beat.querySelector<HTMLElement>("[data-beat-line]");
         if (line) {
-          gsap.fromTo(
-            line,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: beat,
-                start: "top 72%",
-                end: "top 32%",
-                scrub: 0.45,
-              },
-            }
-          );
+          beatTl.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: "none", duration: 0.6 }, 0);
         }
 
         const reveals = beat.querySelectorAll<HTMLElement>("[data-beat-reveal]");
-        reveals.forEach((el, rIdx) => {
-          gsap.fromTo(
-            el,
-            { y: 24 + rIdx * 10, opacity: 0 },
+        if (reveals.length > 0) {
+          beatTl.fromTo(
+            reveals,
+            { y: 24, opacity: 0 },
             {
               y: 0,
               opacity: 1,
+              stagger: 0.14,
               ease: "power2.out",
-              scrollTrigger: {
-                trigger: beat,
-                start: "top 70%",
-                end: "top 26%",
-                scrub: 0.45,
-              },
-            }
+              duration: 0.7,
+            },
+            0.08
           );
-        });
+        }
       });
     }, section);
 

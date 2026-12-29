@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -30,6 +30,15 @@ const MOBILE_ASPECT_CLASS: Record<SpaceFrameShape, string> = {
 export function SpaceSection({ sectionRef }: SpaceSectionProps) {
   const internalRef = useRef<HTMLElement | null>(null);
   const targetRef = sectionRef ?? internalRef;
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 768
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     const reduceMotion =
@@ -40,20 +49,22 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
     if (reduceMotion || !section) return;
 
     const ctx = gsap.context(() => {
-      const items = section.querySelectorAll<HTMLElement>("[data-space-photo]");
-      items.forEach((el) => {
-        const yOffset = Number(el.dataset.parallaxY ?? "-40");
-        gsap.to(el, {
-          y: yOffset,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
+      if (isDesktop) {
+        const items = section.querySelectorAll<HTMLElement>("[data-space-photo]");
+        items.forEach((el) => {
+          const yOffset = Number(el.dataset.parallaxY ?? "-40");
+          gsap.to(el, {
+            y: yOffset,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1,
+            },
+          });
         });
-      });
+      }
       const ctaItems = section.querySelectorAll<HTMLElement>("[data-space-cta]");
       if (ctaItems.length > 0) {
         gsap.fromTo(
@@ -76,7 +87,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
     }, section);
 
     return () => ctx.revert();
-  }, [targetRef]);
+  }, [targetRef, isDesktop]);
 
   return (
     <section
@@ -110,45 +121,47 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-0 hidden md:block">
-          {SPACE_PHOTOS.map((photo) => (
-            <div
-              key={photo.id}
-              data-space-photo
-              data-parallax-y={photo.parallaxY}
-              className={`absolute z-10 overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${photo.slotClass}`}
-            >
-              <SafeImage
-                src={photo.src}
-                alt={photo.alt}
-                fallbackLabel={photo.corner}
-                accentColor="#dfd5c7"
-                width={photo.width}
-                height={photo.height}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4 md:hidden">
-          {SPACE_PHOTOS.map((photo) => (
-            <div
-              key={photo.id}
-              className={`overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${MOBILE_ASPECT_CLASS[photo.shape]}`}
-            >
-              <SafeImage
-                src={photo.src}
-                alt={photo.alt}
-                fallbackLabel={photo.corner}
-                accentColor="#dfd5c7"
-                width={photo.width}
-                height={photo.height}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          ))}
-        </div>
+        {isDesktop ? (
+          <div className="pointer-events-none absolute inset-0">
+            {SPACE_PHOTOS.map((photo) => (
+              <div
+                key={photo.id}
+                data-space-photo
+                data-parallax-y={photo.parallaxY}
+                className={`absolute z-10 overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${photo.slotClass}`}
+              >
+                <SafeImage
+                  src={photo.src}
+                  alt={photo.alt}
+                  fallbackLabel={photo.corner}
+                  accentColor="#dfd5c7"
+                  width={photo.width}
+                  height={photo.height}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4">
+            {SPACE_PHOTOS.map((photo) => (
+              <div
+                key={photo.id}
+                className={`overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${MOBILE_ASPECT_CLASS[photo.shape]}`}
+              >
+                <SafeImage
+                  src={photo.src}
+                  alt={photo.alt}
+                  fallbackLabel={photo.corner}
+                  accentColor="#dfd5c7"
+                  width={photo.width}
+                  height={photo.height}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <HomeMenuSection />

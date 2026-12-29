@@ -34,25 +34,28 @@ export function HomeMenuSection() {
     if (!root) return;
 
     const ctx = gsap.context(() => {
-      const cards = root.querySelectorAll<HTMLElement>("[data-home-menu-item]");
-      cards.forEach((card, idx) => {
-        const yFrom = idx % 2 === 0 ? 28 : 56;
-        const yTo = idx % 2 === 0 ? -12 : -28;
-        gsap.fromTo(
-          card,
-          { y: yFrom },
-          {
-            y: yTo,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.65,
-            },
-          }
-        );
-      });
+      const cards = Array.from(
+        root.querySelectorAll<HTMLElement>("[data-home-menu-item]")
+      );
+      const evenCards = cards.filter((_, idx) => idx % 2 === 0);
+      const oddCards = cards.filter((_, idx) => idx % 2 === 1);
+
+      if (evenCards.length > 0 || oddCards.length > 0) {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.65,
+          },
+        });
+        if (evenCards.length > 0) {
+          tl.fromTo(evenCards, { y: 28 }, { y: -12, ease: "none" }, 0);
+        }
+        if (oddCards.length > 0) {
+          tl.fromTo(oddCards, { y: 56 }, { y: -28, ease: "none" }, 0);
+        }
+      }
     }, root);
 
     return () => ctx.revert();
