@@ -203,11 +203,50 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
 
           <div
             data-space-cta
+            className="mt-8 grid gap-6 border-b border-[rgba(31,27,22,0.12)] pb-8 sm:grid-cols-3"
+          >
+            <div>
+              <p className="tabular-nums text-[12px] font-medium text-[var(--color-terracotta)]">
+                08.00–11.00
+              </p>
+              <p className="mt-1 text-[14px] font-medium text-[var(--color-light-text)]">
+                Seduhan pagi
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--color-light-text-secondary)]">
+                Ambil cepat sebelum berangkat aktivitas.
+              </p>
+            </div>
+            <div>
+              <p className="tabular-nums text-[12px] font-medium text-[var(--color-terracotta)]">
+                15.00–18.00
+              </p>
+              <p className="mt-1 text-[14px] font-medium text-[var(--color-light-text)]">
+                Teras sore
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--color-light-text-secondary)]">
+                Obrolan ringan dan camilan hangat di luar.
+              </p>
+            </div>
+            <div>
+              <p className="tabular-nums text-[12px] font-medium text-[var(--color-terracotta)]">
+                18.00–22.00
+              </p>
+              <p className="mt-1 text-[14px] font-medium text-[var(--color-light-text)]">
+                Meja malam
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--color-light-text-secondary)]">
+                Sudut tenang buat nugas sampai tutup.
+              </p>
+            </div>
+          </div>
+
+          <div
+            data-space-cta
             className="mt-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
           >
             <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
-              Mampir langsung ke sudut jalan untuk duduk tenang, atau pilih menu lebih dulu
-              supaya pesanan siap diambil tanpa antre.
+              Mampir langsung ke sudut jalan bareng sesama sedulur, atau pilih menu lebih
+              dulu supaya pesanan siap diambil tanpa antre.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link
