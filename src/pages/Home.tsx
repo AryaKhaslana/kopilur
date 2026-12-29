@@ -20,10 +20,31 @@ export interface HomeProps {
   onThemeChange?: (theme: NavSurfaceTheme) => void;
 }
 
+const HERO_DROP_START_YVH = -26;
+const HERO_POSE = {
+  xPercent: 0,
+  rotX: 0.16,
+  rotY: -0.34,
+  rotZ: -0.09,
+};
+const INTRO_POSE = {
+  xPercent: 25,
+  rotX: 0.58,
+  rotY: 0.42,
+  rotZ: 0.06,
+};
+const SHOWCASE_POSE = {
+  xPercent: 0,
+  rotX: 0.14,
+  rotY: 0.18,
+  rotZ: -0.04,
+};
+
 export function Home({ onThemeChange }: HomeProps) {
   const { scrollTo } = useLenisControl();
 
   const [preloaderDone, setPreloaderDone] = useState(false);
+  const [isCupReady, setIsCupReady] = useState(false);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [isCupStopped, setIsCupStopped] = useState(false);
 
@@ -36,10 +57,8 @@ export function Home({ onThemeChange }: HomeProps) {
   onThemeChangeRef.current = onThemeChange;
 
   const cupStateRef = useRef<CupTransformState>({
-    xPercent: 0,
-    yVh: -18,
-    rotX: 0,
-    rotY: 0,
+    ...HERO_POSE,
+    yVh: HERO_DROP_START_YVH,
     scale: 1,
     activeVariantIndex: 0,
     isStopped: false,
@@ -54,7 +73,7 @@ export function Home({ onThemeChange }: HomeProps) {
   }, [isCupStopped]);
 
   useEffect(() => {
-    if (!preloaderDone) return;
+    if (!preloaderDone || !isCupReady) return;
     const reduceMotion =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -67,14 +86,14 @@ export function Home({ onThemeChange }: HomeProps) {
 
     const tween = gsap.to(cupStateRef.current, {
       yVh: 0,
-      duration: 0.9,
+      duration: 0.95,
       ease: "power3.out",
     });
 
     return () => {
       tween.kill();
     };
-  }, [preloaderDone]);
+  }, [preloaderDone, isCupReady]);
 
   useEffect(() => {
     const reduceMotion =
@@ -87,10 +106,9 @@ export function Home({ onThemeChange }: HomeProps) {
     const ctx = gsap.context(() => {
       if (introRef.current && !reduceMotion) {
         gsap.to(cupStateRef.current, {
-          xPercent: 26,
-          rotX: 0.66,
-          rotY: 0.44,
+          ...INTRO_POSE,
           ease: "none",
+          immediateRender: false,
           scrollTrigger: {
             trigger: introRef.current,
             start: "top bottom",
@@ -103,9 +121,7 @@ export function Home({ onThemeChange }: HomeProps) {
       if (showcaseRef.current) {
         if (!reduceMotion) {
           gsap.to(cupStateRef.current, {
-            xPercent: 0,
-            rotX: 0.08,
-            rotY: 0.2,
+            ...SHOWCASE_POSE,
             ease: "none",
             immediateRender: false,
             scrollTrigger: {
@@ -170,6 +186,10 @@ export function Home({ onThemeChange }: HomeProps) {
     setPreloaderDone(true);
   }, []);
 
+  const handleCupReady = useCallback(() => {
+    setIsCupReady(true);
+  }, []);
+
   const handleExploreSpace = useCallback(() => {
     scrollTo("#ruang-kami");
   }, [scrollTo]);
@@ -197,16 +217,18 @@ export function Home({ onThemeChange }: HomeProps) {
 
   return (
     <>
-      <Preloader onComplete={handlePreloaderComplete} />
+      <Preloader ready={isCupReady} onComplete={handlePreloaderComplete} />
       <CupStage
         stateRef={cupStateRef}
         activeVariantIndex={activeVariantIndex}
         isStopped={isCupStopped}
+        onReady={handleCupReady}
       />
       <main>
         <HeroSection
           sectionRef={heroRef}
           onExploreSpace={handleExploreSpace}
+          revealed={preloaderDone}
         />
         <IntroSection sectionRef={introRef} />
         <SignatureShowcase

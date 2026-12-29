@@ -61,7 +61,8 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
   box.getCenter(center);
 
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-  const normScale = 2.0 / maxDim;
+  // Proporsional ~52% tinggi viewport pada kamera FOV 34 dan jarak ~5.37.
+  const normScale = 1.72 / maxDim;
   gltfScene.scale.setScalar(normScale);
   gltfScene.position.set(
     -center.x * normScale,
@@ -140,7 +141,8 @@ export default function HeroCup3D({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.25, 4.6);
+    // Sudut 3/4 top-down ringan (~14.5°) agar bibir gelas & permukaan minuman terlihat.
+    camera.position.set(0, 1.35, 5.2);
     camera.lookAt(0, 0, 0);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -177,6 +179,22 @@ export default function HeroCup3D({
       currentIndex = index;
     };
 
+    const applyPose = () => {
+      const s = stateRef.current;
+      const dist = camera.position.length();
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+      const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
+      const visibleWidth = visibleHeight * camera.aspect;
+
+      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
+      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
+      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
+      cupPivot.rotation.x = s.rotX + currentTiltX;
+      cupPivot.rotation.y = s.rotY + currentTiltY;
+      cupPivot.rotation.z = s.rotZ ?? 0;
+      cupPivot.scale.setScalar(s.scale);
+    };
+
     const loadVariant = (index: number) => {
       const variant = SIGNATURE_VARIANTS[index];
       if (!variant || modelCache.has(index) || inFlight.has(index)) return;
@@ -201,6 +219,8 @@ export default function HeroCup3D({
           }
 
           if (!readyFired && index === 0) {
+            applyPose();
+            renderer.render(scene, camera);
             readyFired = true;
             onReadyRef.current?.();
           }
@@ -278,17 +298,7 @@ export default function HeroCup3D({
       currentTiltX += (targetTiltX - currentTiltX) * 0.08;
       currentTiltY += (targetTiltY - currentTiltY) * 0.08;
 
-      const dist = camera.position.z;
-      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-      const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
-      const visibleWidth = visibleHeight * camera.aspect;
-
-      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
-      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
-      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
-      cupPivot.rotation.x = s.rotX + currentTiltX;
-      cupPivot.rotation.y = s.rotY + currentTiltY;
-      cupPivot.scale.setScalar(s.scale);
+      applyPose();
 
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(renderFrame);

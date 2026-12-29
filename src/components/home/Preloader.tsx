@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const SESSION_KEY = "kopilur_preloader_seen";
-const FILL_DURATION_MS = 1000;
+const FILL_DURATION_MS = 900;
+const MAX_WAIT_MS = 1800;
+const FINISH_DURATION_MS = 180;
 const EXIT_DURATION_MS = 400;
 
 export function shouldSkipPreloader(
@@ -36,7 +38,13 @@ function markSeenInSession(): void {
   }
 }
 
-export function Preloader({ onComplete }: { onComplete: () => void }) {
+export function Preloader({
+  onComplete,
+  ready = true,
+}: {
+  onComplete: () => void;
+  ready?: boolean;
+}) {
   const [skip] = useState(() =>
     shouldSkipPreloader(getPrefersReducedMotion(), hasSeenInSession())
   );
@@ -45,8 +53,10 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
   const [isDone, setIsDone] = useState(skip);
 
   const onCompleteRef = useRef(onComplete);
+  const readyRef = useRef(ready);
   const completedRef = useRef(false);
   onCompleteRef.current = onComplete;
+  readyRef.current = ready;
 
   useEffect(() => {
     const finish = () => {
@@ -62,15 +72,33 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
 
     let rafId = 0;
     let exitTimerId: number | null = null;
+    let finishingStart: number | null = null;
+    let finishFrom = 92;
     const startTime = performance.now();
 
     const tick = (now: number) => {
-      const ratio = Math.min((now - startTime) / FILL_DURATION_MS, 1);
-      const eased = 1 - Math.pow(1 - ratio, 3);
-      const nextValue = Math.max(1, Math.min(100, Math.round(1 + eased * 99)));
+      const elapsed = now - startTime;
+
+      if (finishingStart === null) {
+        const ratio = Math.min(elapsed / FILL_DURATION_MS, 1);
+        const eased = 1 - Math.pow(1 - ratio, 3);
+        const nextValue = Math.max(1, Math.min(92, Math.round(1 + eased * 91)));
+        setProgress(nextValue);
+
+        // Tahan di ~92% sampai aset 3D siap atau batas waktu aman 1.8 detik tercapai.
+        if (ratio >= 1 && (readyRef.current || elapsed >= MAX_WAIT_MS)) {
+          finishingStart = now;
+          finishFrom = nextValue;
+        }
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      const finishRatio = Math.min((now - finishingStart) / FINISH_DURATION_MS, 1);
+      const nextValue = Math.round(finishFrom + finishRatio * (100 - finishFrom));
       setProgress(nextValue);
 
-      if (ratio < 1) {
+      if (finishRatio < 1) {
         rafId = window.requestAnimationFrame(tick);
         return;
       }
