@@ -31,19 +31,43 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
 
     const words = section.querySelectorAll<HTMLElement>("[data-craft-word]");
     const beats = section.querySelectorAll<HTMLElement>("[data-craft-beat]");
+    const spine = section.querySelector<HTMLElement>("[data-craft-spine]");
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       words.forEach((word) => {
         word.style.opacity = "1";
       });
       beats.forEach((beat) => {
-        beat.style.opacity = "1";
-        beat.style.transform = "none";
+        beat.querySelectorAll<HTMLElement>("[data-beat-reveal]").forEach((el) => {
+          el.style.opacity = "1";
+          el.style.transform = "none";
+        });
+        beat.querySelectorAll<HTMLElement>("[data-beat-line]").forEach((el) => {
+          el.style.transform = "scaleX(1)";
+        });
       });
+      if (spine) spine.style.transform = "scaleY(1)";
       return;
     }
 
     const ctx = gsap.context(() => {
+      if (spine) {
+        gsap.fromTo(
+          spine,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 40%",
+              end: "bottom 75%",
+              scrub: 0.4,
+            },
+          }
+        );
+      }
+
       if (words.length > 0) {
         gsap.fromTo(
           words,
@@ -63,24 +87,62 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       }
 
       beats.forEach((beat, idx) => {
+        const ghost = beat.querySelector<HTMLElement>("[data-beat-ghost]");
+        if (ghost) {
+          gsap.fromTo(
+            ghost,
+            { y: 48 },
+            {
+              y: -48,
+              ease: "none",
+              scrollTrigger: {
+                trigger: beat,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.65,
+              },
+            }
+          );
+        }
+
         if (idx === 0) return;
-        gsap.fromTo(
-          beat.querySelectorAll<HTMLElement>("[data-beat-reveal]"),
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.08,
-            duration: 0.6,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: beat,
-              start: "top 68%",
-              end: "top 25%",
-              scrub: 0.45,
-            },
-          }
-        );
+
+        const line = beat.querySelector<HTMLElement>("[data-beat-line]");
+        if (line) {
+          gsap.fromTo(
+            line,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: beat,
+                start: "top 72%",
+                end: "top 32%",
+                scrub: 0.45,
+              },
+            }
+          );
+        }
+
+        const reveals = beat.querySelectorAll<HTMLElement>("[data-beat-reveal]");
+        reveals.forEach((el, rIdx) => {
+          gsap.fromTo(
+            el,
+            { y: 24 + rIdx * 10, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: beat,
+                start: "top 70%",
+                end: "top 26%",
+                scrub: 0.45,
+              },
+            }
+          );
+        });
       });
     }, section);
 
@@ -94,11 +156,31 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       aria-label="Cerita racikan dan alur pemesanan KOPILUR"
       className="relative overflow-x-clip bg-[var(--color-dark-deepest)] text-[var(--color-dark-text)]"
     >
+      {/* Spine progres vertikal tipis di sisi kanan desktop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-24 right-6 z-30 hidden w-px bg-[rgba(239,233,222,0.08)] lg:right-8 lg:block"
+      >
+        <div
+          data-craft-spine
+          className="h-full w-full origin-top bg-[var(--color-terracotta-ink-dark)]"
+          style={{ transform: "scaleY(0)" }}
+        />
+      </div>
+
       {/* Beat 0: Paragraf highlight kata demi kata (teks KIRI, gelas KANAN) */}
       <div
         data-craft-beat="0"
-        className="mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+        className="relative mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
       >
+        <span
+          aria-hidden="true"
+          data-beat-ghost
+          className="font-display pointer-events-none absolute top-1/2 right-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(8rem,18vw,17rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.035)] md:block"
+        >
+          Seduh
+        </span>
+
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
           <div className="relative z-30 md:col-span-6">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
@@ -121,19 +203,35 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </div>
       </div>
 
-      {/* Beat 1: Langkah 01 (teks KIRI, gelas KANAN) */}
+      {/* Beat 1: Langkah 01 (teks KIRI, angka ghost + gelas KANAN) */}
       <div
         data-craft-beat="1"
-        className="mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+        className="relative mx-auto flex min-h-[102svh] max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-24 sm:px-6 lg:px-8"
       >
+        <span
+          aria-hidden="true"
+          data-beat-ghost
+          className="font-display tabular-nums pointer-events-none absolute top-1/2 right-[10%] z-10 hidden -translate-y-1/2 select-none text-[clamp(10rem,22vw,20rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
+        >
+          01
+        </span>
+
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
-          <div className="relative z-30 space-y-4 md:col-span-5">
-            <p
-              data-beat-reveal
-              className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]"
-            >
-              01 · Alur pemesanan
-            </p>
+          <div className="relative z-30 space-y-5 md:col-span-5">
+            <div className="flex items-center gap-3">
+              <span className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+                01
+              </span>
+              <span
+                aria-hidden="true"
+                data-beat-line
+                className="h-px flex-1 origin-left bg-[var(--color-terracotta-ink-dark)]"
+                style={{ transform: "scaleX(0)" }}
+              />
+              <span className="tabular-nums text-[12px] text-[var(--color-dark-text-muted)]">
+                Alur pemesanan
+              </span>
+            </div>
             <h3
               data-beat-reveal
               className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
@@ -147,25 +245,47 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
               Mulai dari kopi susu harian, espresso, pilihan non-kopi seperti matcha dan
               taro, sampai camilan hangat buat menemani obrolan sore.
             </p>
+            <p
+              data-beat-reveal
+              className="border-t border-[rgba(239,233,222,0.08)] pt-4 text-[13px] text-[var(--color-dark-text-muted)]"
+            >
+              Kopi susu · Espresso · Non-kopi · Camilan
+            </p>
           </div>
           <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
         </div>
       </div>
 
-      {/* Beat 2: Langkah 02 (gelas menyeberang KIRI, teks KANAN) */}
+      {/* Beat 2: Langkah 02 (gelas + angka ghost menyeberang KIRI, teks KANAN) */}
       <div
         data-craft-beat="2"
-        className="mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+        className="relative mx-auto flex min-h-[104svh] max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-24 sm:px-6 lg:px-8"
       >
+        <span
+          aria-hidden="true"
+          data-beat-ghost
+          className="font-display tabular-nums pointer-events-none absolute top-1/2 left-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(10rem,22vw,20rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
+        >
+          02
+        </span>
+
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
           <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
-          <div className="relative z-30 space-y-4 md:col-span-5">
-            <p
-              data-beat-reveal
-              className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]"
-            >
-              02 · Alur pemesanan
-            </p>
+          <div className="relative z-30 space-y-5 md:col-span-5">
+            <div className="flex items-center gap-3">
+              <span className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+                02
+              </span>
+              <span
+                aria-hidden="true"
+                data-beat-line
+                className="h-px flex-1 origin-left bg-[var(--color-terracotta-ink-dark)]"
+                style={{ transform: "scaleX(0)" }}
+              />
+              <span className="tabular-nums text-[12px] text-[var(--color-dark-text-muted)]">
+                Alur pemesanan
+              </span>
+            </div>
             <h3
               data-beat-reveal
               className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
@@ -179,22 +299,44 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
               Sesuaikan ukuran Regular atau Large, penyajian Dingin atau Panas, takaran
               es, dan tingkat manis sesuai seleramu langsung dari detail menu.
             </p>
+            <p
+              data-beat-reveal
+              className="border-t border-[rgba(239,233,222,0.08)] pt-4 text-[13px] text-[var(--color-dark-text-muted)]"
+            >
+              Regular · Large · Es · Tingkat manis
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Beat 3: Langkah 03 (gelas di TENGAH-ATAS, teks & CTA di TENGAH-BAWAH) */}
+      {/* Beat 3: Langkah 03 (gelas di TENGAH-ATAS, angka ghost di tengah, teks & CTA di TENGAH-BAWAH) */}
       <div
         data-craft-beat="3"
-        className="mx-auto flex min-h-[108svh] max-w-[1440px] flex-col items-center justify-end px-4 pt-24 pb-20 text-center sm:px-6 md:pb-24 lg:px-8"
+        className="relative mx-auto flex min-h-[112svh] max-w-[1440px] flex-col items-center justify-end border-t border-[rgba(239,233,222,0.06)] px-4 pt-24 pb-20 text-center sm:px-6 md:pb-24 lg:px-8"
       >
-        <div className="relative z-30 mx-auto max-w-[560px] space-y-4">
-          <p
-            data-beat-reveal
-            className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]"
-          >
-            03 · Alur pemesanan
-          </p>
+        <span
+          aria-hidden="true"
+          data-beat-ghost
+          className="font-display tabular-nums pointer-events-none absolute top-[26%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(10rem,22vw,20rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.04)] md:block"
+        >
+          03
+        </span>
+
+        <div className="relative z-30 mx-auto max-w-[560px] space-y-5">
+          <div className="mx-auto flex max-w-[260px] items-center gap-3">
+            <span className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+              03
+            </span>
+            <span
+              aria-hidden="true"
+              data-beat-line
+              className="h-px flex-1 origin-left bg-[var(--color-terracotta-ink-dark)]"
+              style={{ transform: "scaleX(0)" }}
+            />
+            <span className="tabular-nums text-[12px] text-[var(--color-dark-text-muted)]">
+              Pick-up cepat
+            </span>
+          </div>
           <h3
             data-beat-reveal
             className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
@@ -208,7 +350,13 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
             Keranjang menyusun format pesanan otomatis lengkap dengan total harga.
             Tinggal kirim, lalu ambil di sudut jalan tanpa antre.
           </p>
-          <div data-beat-reveal className="pt-3">
+          <p
+            data-beat-reveal
+            className="text-[13px] text-[var(--color-dark-text-muted)]"
+          >
+            Format pesanan otomatis · Ambil tanpa antre
+          </p>
+          <div data-beat-reveal className="pt-2">
             <Link
               to="/menu"
               className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-7 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
