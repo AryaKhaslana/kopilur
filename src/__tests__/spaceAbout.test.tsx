@@ -1,9 +1,16 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => {
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,
@@ -21,6 +28,8 @@ vi.hoisted(() => {
 
 import { LenisProvider } from "../context/LenisContext";
 import { CartProvider } from "../context/CartContext";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SPACE_PHOTOS } from "../data/spacePhotos";
 import { SpaceSection } from "../components/home/SpaceSection";
 import { About } from "../pages/About";
@@ -96,6 +105,7 @@ describe("SpaceSection", () => {
 describe("Home assembly", () => {
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -124,6 +134,72 @@ describe("Home assembly", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Menu signature")).toBeInTheDocument();
     expect(container.querySelector("#ruang-kami")).not.toBeNull();
+  });
+
+  it("configures non-overlapping scrub ScrollTriggers without overwrite:auto and locks SHOWCASE_POSE on reverse", () => {
+    mockMatchMedia(false);
+    window.sessionStorage.setItem("kopilur_preloader_seen", "1");
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const fromToSpy = vi.spyOn(gsap, "fromTo");
+    const createSpy = vi.spyOn(ScrollTrigger, "create");
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <LenisProvider>
+          <CartProvider>
+            <Home onThemeChange={vi.fn()} />
+          </CartProvider>
+        </LenisProvider>
+      </MemoryRouter>
+    );
+
+    const scrubFromToCalls = fromToSpy.mock.calls.filter(
+      ([, , toVars]) => Boolean((toVars as Record<string, unknown>)?.scrollTrigger)
+    );
+    expect(scrubFromToCalls.length).toBeGreaterThanOrEqual(3);
+
+    for (const [, , toVars] of scrubFromToCalls) {
+      expect((toVars as Record<string, unknown>).overwrite).not.toBe("auto");
+    }
+
+    const showcaseEntrance = scrubFromToCalls.find(
+      ([, , toVars]) => (toVars as Record<string, unknown>).lineupMix === 1
+    );
+    expect(showcaseEntrance).toBeDefined();
+    const showcaseSt = (showcaseEntrance?.[2] as { scrollTrigger?: Record<string, unknown> })
+      ?.scrollTrigger;
+    expect(showcaseSt?.start).toBe("top 75%");
+    expect(showcaseSt?.end).toBe("top 15%");
+
+    const spaceDocking = scrubFromToCalls.find(([, , toVars]) => {
+      const st = (toVars as { scrollTrigger?: { trigger?: Element } })
+        ?.scrollTrigger;
+      return st?.trigger?.id === "ruang-kami";
+    });
+    expect(spaceDocking).toBeDefined();
+    const spaceToVars = spaceDocking?.[2] as Record<string, unknown>;
+    expect(spaceToVars.yVh).toBeDefined();
+    expect(spaceToVars.xPercent).toBeUndefined();
+    expect(spaceToVars.lineupMix).toBeUndefined();
+
+    // Simulate drifting to craft pose then scrolling back into SignatureShowcase
+    const cupState = showcaseEntrance?.[0] as Record<string, number | boolean>;
+    cupState.xPercent = 25;
+    cupState.yVh = -16;
+    cupState.lineupMix = 0;
+
+    const showcaseTrackerConfig = createSpy.mock.calls
+      .map(([cfg]) => cfg as ScrollTrigger.Vars)
+      .find((cfg) => cfg.start === "top top" && cfg.end === "bottom bottom");
+    expect(showcaseTrackerConfig).toBeDefined();
+
+    act(() => {
+      showcaseTrackerConfig?.onEnterBack?.({} as ScrollTrigger);
+    });
+    expect(cupState.xPercent).toBe(0);
+    expect(cupState.yVh).toBe(0);
+    expect(cupState.lineupMix).toBe(1);
+    expect(cupState.scale).toBe(1);
   });
 });
 
