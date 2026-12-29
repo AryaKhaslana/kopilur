@@ -36,6 +36,24 @@ const FACILITIES = [
   { icon: Clock, label: "Pick-up cepat lewat pesanan WhatsApp" },
 ] as const;
 
+const DAILY_RHYTHM = [
+  {
+    hours: "08.00–11.00",
+    title: "Seduhan pagi",
+    desc: "Mesin baru hangat, paling pas untuk ambil kopi susu atau americano sebelum berangkat kelas dan kerja.",
+  },
+  {
+    hours: "15.00–18.00",
+    title: "Teras sore",
+    desc: "Cahaya mulai teduh di sudut jalan, bangku kayu luar ramai untuk obrolan ringan dan camilan hangat.",
+  },
+  {
+    hours: "18.00–22.00",
+    title: "Meja malam",
+    desc: "Suasana lebih tenang dekat jendela, cocok untuk menyelesaikan tugas atau membaca santai sampai tutup.",
+  },
+] as const;
+
 export function About() {
   const rootRef = useRef<HTMLElement | null>(null);
   const photosById = new Map(SPACE_PHOTOS.map((photo) => [photo.id, photo]));
@@ -66,6 +84,7 @@ export function About() {
             opacity: 1,
             duration: 0.65,
             ease: "power3.out",
+            clearProps: "transform",
             scrollTrigger: {
               trigger: el,
               start: "top 86%",
@@ -74,6 +93,27 @@ export function About() {
           }
         );
       });
+
+      const rhythmItems = root.querySelectorAll<HTMLElement>("[data-rhythm-item]");
+      if (rhythmItems.length > 0) {
+        gsap.fromTo(
+          rhythmItems,
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.09,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: rhythmItems[0],
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      }
     }, root);
 
     return () => ctx.revert();
@@ -96,9 +136,9 @@ export function About() {
               Kedai kecil untuk jeda di antara jadwalmu
             </h1>
             <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
-              KOPILUR hadir sebagai kedai kopi lokal sederhana bagi pelajar, mahasiswa, dan
-              pekerja sekitar. Kami menjaga suasana tetap hangat, racikan tetap konsisten,
-              dan harga tetap masuk akal untuk mampir sebentar maupun duduk lebih lama.
+              KOPILUR hadir sebagai kedai singgah bagi pelajar, mahasiswa, dan pekerja
+              sekitar. Kami menyeduh untuk sesama sedulur dengan suasana hangat, racikan
+              yang terjaga, dan harga yang tetap ramah untuk mampir tiap hari.
             </p>
             <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-[rgba(31,27,22,0.08)] pt-6">
               <div>
@@ -227,7 +267,45 @@ export function About() {
 
         <section
           data-about-reveal
-          className="mt-12 rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-6 sm:p-10"
+          className="mt-16 border-t border-[rgba(31,27,22,0.08)] pt-14 md:mt-20 md:pt-16"
+          aria-labelledby="ritme-heading"
+        >
+          <div className="max-w-[46ch]">
+            <p className="text-[13px] font-medium text-[var(--color-light-text-muted)]">
+              Sehari di kedai
+            </p>
+            <h2
+              id="ritme-heading"
+              className="font-display mt-2 text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.12] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
+            >
+              Ritme kedai dari pagi ke malam
+            </h2>
+          </div>
+
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+            {DAILY_RHYTHM.map((slot) => (
+              <li
+                key={slot.hours}
+                data-rhythm-item
+                className="border-t border-[rgba(31,27,22,0.12)] pt-5"
+              >
+                <p className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta)]">
+                  {slot.hours}
+                </p>
+                <h3 className="mt-2 text-[17px] leading-snug font-medium text-[var(--color-light-text)]">
+                  {slot.title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-light-text-secondary)]">
+                  {slot.desc}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section
+          data-about-reveal
+          className="mt-16 rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-6 sm:p-10"
           aria-labelledby="lokasi-heading"
         >
           <div className="grid gap-10 md:grid-cols-12">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { STORE_CONFIG } from "../data/storeConfig";
 import { MENU_ITEMS } from "../lib/cart";
 import type {
@@ -16,12 +16,36 @@ const SUGAR_OPTIONS: SugarLevel[] = ["Normal Sugar", "Less Sugar", "No Sugar"];
 
 export default function MenuDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const { addItem, openCart } = useCart();
+  const navigate = useNavigate();
+  const { addItem } = useCart();
 
   const item = useMemo(
     () => MENU_ITEMS.find((entry) => entry.slug === slug),
     [slug]
   );
+
+  // Pasangan praktis: minuman disarankan camilan, camilan disarankan minuman.
+  const pairingItem = useMemo(() => {
+    if (!item) return null;
+    if (item.category === "Camilan") {
+      return (
+        MENU_ITEMS.find((entry) => entry.slug === "kopi-susu-sedulur") ??
+        MENU_ITEMS.find((entry) => entry.category !== "Camilan") ??
+        null
+      );
+    }
+    return (
+      MENU_ITEMS.find(
+        (entry) =>
+          entry.category === "Camilan" &&
+          (item.category === "Non-Kopi"
+            ? entry.slug === "pisang-goreng-gula"
+            : entry.slug === "roti-bakar-aren")
+      ) ??
+      MENU_ITEMS.find((entry) => entry.category === "Camilan") ??
+      null
+    );
+  }, [item]);
 
   // Isi tepat 4 produk lain: utamakan satu kategori lalu lengkapi dari menu lain.
   const otherItems = useMemo(() => {
@@ -106,7 +130,7 @@ export default function MenuDetail() {
       qty
     );
     setAddedFeedback(true);
-    openCart();
+    navigate("/keranjang");
   };
 
   const activeSelectionParts = [
@@ -392,6 +416,48 @@ export default function MenuDetail() {
                 </p>
               )}
             </section>
+
+            {pairingItem && (
+              <div className="flex items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-16 w-14 shrink-0 overflow-hidden rounded-[8px] bg-[var(--bg-raised)]">
+                    <SafeImage
+                      src={pairingItem.image}
+                      alt={pairingItem.name}
+                      fallbackLabel={pairingItem.name}
+                      accentColor={pairingItem.accentColor}
+                      width={112}
+                      height={140}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-[12px] text-[var(--text-muted)]">
+                      Pasangan pas
+                    </p>
+                    <Link
+                      to={`/menu/${pairingItem.slug}`}
+                      className="text-[15px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)]"
+                    >
+                      {pairingItem.name}
+                    </Link>
+                    <p className="tabular-nums text-[13px] text-[var(--text-secondary)]">
+                      {formatRupiah(pairingItem.basePrice)}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addItem(pairingItem);
+                    navigate("/keranjang");
+                  }}
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-[160ms] hover:bg-[var(--bg-raised)]"
+                >
+                  + Tambah
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

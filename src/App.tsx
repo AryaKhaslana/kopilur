@@ -4,7 +4,6 @@ import { CartProvider } from "./context/CartContext";
 import { LenisProvider } from "./context/LenisContext";
 import { Navbar, type NavSurfaceTheme } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
-import { CartDrawer } from "./components/layout/CartDrawer";
 import { CustomCursor } from "./components/ui/CustomCursor";
 import { Home } from "./pages/Home";
 
@@ -13,6 +12,9 @@ const About = lazy(() =>
 );
 const SpaceGallery = lazy(() =>
   import("./pages/SpaceGallery").then((mod) => ({ default: mod.SpaceGallery }))
+);
+const Cart = lazy(() =>
+  import("./pages/Cart").then((mod) => ({ default: mod.Cart }))
 );
 const NotFound = lazy(() =>
   import("./pages/NotFound").then((mod) => ({ default: mod.NotFound }))
@@ -30,6 +32,8 @@ function AppShell() {
       document.title = "KOPILUR — Kopi Sedulur";
     } else if (pathname === "/suasana") {
       document.title = "Suasana - KOPILUR";
+    } else if (pathname === "/keranjang") {
+      document.title = "Keranjang - KOPILUR";
     } else if (pathname === "/tentang") {
       document.title = "Tentang - KOPILUR";
     }
@@ -45,13 +49,13 @@ function AppShell() {
             <Route path="/menu" element={<Menu />} />
             <Route path="/menu/:slug" element={<MenuDetail />} />
             <Route path="/suasana" element={<SpaceGallery />} />
+            <Route path="/keranjang" element={<Cart />} />
             <Route path="/tentang" element={<About />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </div>
       <Footer />
-      <CartDrawer />
       <CustomCursor />
     </div>
   );

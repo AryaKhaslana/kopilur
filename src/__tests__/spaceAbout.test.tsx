@@ -20,6 +20,7 @@ vi.hoisted(() => {
 });
 
 import { LenisProvider } from "../context/LenisContext";
+import { CartProvider } from "../context/CartContext";
 import { SPACE_PHOTOS } from "../data/spacePhotos";
 import { SpaceSection } from "../components/home/SpaceSection";
 import { About } from "../pages/About";
@@ -71,7 +72,9 @@ describe("SpaceSection", () => {
     mockMatchMedia(true);
     const { container } = render(
       <MemoryRouter>
-        <SpaceSection />
+        <CartProvider>
+          <SpaceSection />
+        </CartProvider>
       </MemoryRouter>
     );
 
@@ -104,7 +107,9 @@ describe("Home assembly", () => {
     const { container } = render(
       <MemoryRouter initialEntries={["/"]}>
         <LenisProvider>
-          <Home onThemeChange={onThemeChange} />
+          <CartProvider>
+            <Home onThemeChange={onThemeChange} />
+          </CartProvider>
         </LenisProvider>
       </MemoryRouter>
     );

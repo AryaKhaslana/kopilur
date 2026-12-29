@@ -60,7 +60,8 @@ describe("Navbar", () => {
     const menuLinks = screen.getAllByRole("link", { name: "Menu" });
     expect(menuLinks.some((el) => el.getAttribute("href") === "/menu")).toBe(true);
 
-    expect(screen.getByRole("button", { name: /keranjang/i })).toBeInTheDocument();
+    const cartLink = screen.getByRole("link", { name: /keranjang/i });
+    expect(cartLink).toHaveAttribute("href", "/keranjang");
 
     const allHrefs = screen
       .getAllByRole("link")
