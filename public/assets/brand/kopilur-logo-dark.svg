@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <rect width="1000" height="1000" fill="#12110F"/>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,WONK,wght@9..144,100,1,600;9..144,100,1,700&amp;display=swap');
+      .kl-word-d {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+        font-size: 204px;
+        letter-spacing: -0.035em;
+        fill: #E06D60;
+      }
+      .kl-sub-d {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 600;
+        font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 0;
+        font-size: 26px;
+        letter-spacing: 0.24em;
+        fill: #EFE9DE;
+      }
+    </style>
+    <path id="kl-arc-dark" d="M 100 520 Q 500 442 900 520"/>
+  </defs>
+  <text class="kl-word-d" text-anchor="middle">
+    <textPath href="#kl-arc-dark" startOffset="50%">kopilur</textPath>
+  </text>
+  <path d="M 188 608 Q 500 546 792 608" fill="none" stroke="#EFE9DE" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="816" cy="613" r="10" fill="#E06D60"/>
+  <text x="500" y="684" text-anchor="middle" class="kl-sub-d">KOPI SEDULUR</text>
+</svg>

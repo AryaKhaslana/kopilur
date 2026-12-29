@@ -1,0 +1,163 @@
+import { useEffect, useRef, type RefObject } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SPACE_PHOTOS, type SpaceFrameShape } from "../../data/spacePhotos";
+import { SafeImage } from "../ui/SafeImage";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export interface SpaceSectionProps {
+  sectionRef?: RefObject<HTMLElement | null>;
+}
+
+const SHAPE_RADIUS_CLASS: Record<SpaceFrameShape, string> = {
+  rect: "rounded-[4px]",
+  "rounded-vertical": "rounded-[16px]",
+  oval: "rounded-full",
+  circle: "rounded-full",
+};
+
+const MOBILE_ASPECT_CLASS: Record<SpaceFrameShape, string> = {
+  rect: "aspect-[4/3]",
+  "rounded-vertical": "aspect-[3/4]",
+  oval: "aspect-[3/4]",
+  circle: "aspect-square",
+};
+
+export function SpaceSection({ sectionRef }: SpaceSectionProps) {
+  const internalRef = useRef<HTMLElement | null>(null);
+  const targetRef = sectionRef ?? internalRef;
+
+  useEffect(() => {
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const section = targetRef.current;
+    if (reduceMotion || !section) return;
+
+    const ctx = gsap.context(() => {
+      const items = section.querySelectorAll<HTMLElement>("[data-space-photo]");
+      items.forEach((el) => {
+        const yOffset = Number(el.dataset.parallaxY ?? "-40");
+        gsap.to(el, {
+          y: yOffset,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, [targetRef]);
+
+  return (
+    <section
+      ref={targetRef}
+      id="ruang-kami"
+      aria-labelledby="ruang-kami-heading"
+      className="relative overflow-x-clip bg-[var(--color-light-page)] text-[var(--color-light-text)]"
+    >
+      <div className="relative md:min-h-[280vh]">
+        <div className="relative z-30 flex items-center justify-center px-4 pt-20 pb-8 md:pointer-events-none md:sticky md:top-0 md:h-[100svh] md:py-0">
+          <div className="mx-auto max-w-[460px] rounded-[var(--radius-card)] bg-[#f7f4ee]/85 px-6 py-4 text-center">
+            <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
+              Ruang kami
+            </p>
+            <h2
+              id="ruang-kami-heading"
+              className="font-display mt-3 text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
+            >
+              Di sudut jalan, dekat sedulur
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
+              Teras untuk udara sore, depan bar untuk obrolan singkat, dan ruang duduk
+              yang tenang buat nugas sampai malam
+            </p>
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 hidden md:block">
+          {SPACE_PHOTOS.map((photo) => (
+            <div
+              key={photo.id}
+              data-space-photo
+              data-parallax-y={photo.parallaxY}
+              className={`absolute z-10 overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${photo.slotClass}`}
+            >
+              <SafeImage
+                src={photo.src}
+                alt={photo.alt}
+                fallbackLabel={photo.corner}
+                accentColor="#dfd5c7"
+                width={photo.width}
+                height={photo.height}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4 md:hidden">
+          {SPACE_PHOTOS.map((photo) => (
+            <div
+              key={photo.id}
+              className={`overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${MOBILE_ASPECT_CLASS[photo.shape]}`}
+            >
+              <SafeImage
+                src={photo.src}
+                alt={photo.alt}
+                fallbackLabel={photo.corner}
+                accentColor="#dfd5c7"
+                width={photo.width}
+                height={photo.height}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative bg-[var(--color-light-raised)] text-[var(--color-light-text)]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 64"
+          preserveAspectRatio="none"
+          className="block h-10 w-full fill-[var(--color-light-page)] md:h-16"
+        >
+          <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
+        </svg>
+
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center px-4 py-16 text-center sm:px-6 md:py-20 lg:px-8">
+          <p className="tabular-nums font-display text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
+            Buka setiap hari 08.00-22.00
+          </p>
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
+            Mampir langsung ke sudut jalan atau pilih menu lebih dulu untuk pick-up cepat
+          </p>
+          <Link
+            to="/menu"
+            className="mt-7 inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+          >
+            Lihat semua menu
+          </Link>
+        </div>
+
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 64"
+          preserveAspectRatio="none"
+          className="block h-10 w-full fill-[var(--color-dark-deepest)] md:h-16"
+        >
+          <path d="M0,44 Q720,0 1440,44 L1440,64 L0,64 Z" />
+        </svg>
+      </div>
+    </section>
+  );
+}

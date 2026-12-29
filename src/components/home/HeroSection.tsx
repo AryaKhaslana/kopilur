@@ -1,0 +1,56 @@
+import type { RefObject } from "react";
+import { Link } from "react-router-dom";
+import { ArrowDown } from "lucide-react";
+
+export interface HeroSectionProps {
+  onExploreSpace: () => void;
+  sectionRef?: RefObject<HTMLElement | null>;
+}
+
+export function HeroSection({ onExploreSpace, sectionRef }: HeroSectionProps) {
+  return (
+    <section
+      ref={sectionRef}
+      data-theme="dark"
+      className="relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-12 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] lg:px-8"
+    >
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center">
+        <h1 className="font-display select-none text-center text-[clamp(4.25rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)]">
+          KOPILUR
+        </h1>
+      </div>
+
+      <div className="relative z-30 mx-auto flex w-full max-w-[1440px] flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="max-w-[32ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+            Kopi lokal hangat dari sudut jalan, siap diambil sebelum aktivitasmu mulai
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              to="/menu"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+            >
+              Lihat menu
+            </Link>
+            <button
+              type="button"
+              onClick={onExploreSpace}
+              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-[var(--radius-control-lg)] border border-[rgba(239,233,222,0.16)] bg-transparent px-6 text-[14px] font-medium text-[var(--color-dark-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-dark-raised)]"
+            >
+              Jelajahi suasana
+            </button>
+          </div>
+        </div>
+
+        <div className="inline-flex items-center gap-2 text-[13px] tracking-[0.01em] text-[var(--color-dark-text-muted)]">
+          <span>Scroll untuk jelajah</span>
+          <ArrowDown
+            className="h-4 w-4 shrink-0"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

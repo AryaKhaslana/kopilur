@@ -47,16 +47,6 @@
   --duration-fast: 160ms;
   --duration-mid: 200ms;
   --duration-enter: 400ms;
-
-  /* Temporary aliases for legacy v0.1 pages — remove during v2.0 cleanup */
-  --color-cream: #f7f4ee;
-  --color-surface: #fdfbf7;
-  --color-surface-warm: #efe9df;
-  --color-ink: #1f1b16;
-  --color-ink-muted: #5e554a;
-  --color-border-soft: #dfd5c7;
-  --color-gayo: #2e5a44;
-  --color-toraja: #b9382c;
 }
 
 :root {

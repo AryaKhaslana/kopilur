@@ -1,0 +1,353 @@
+import { useEffect, useRef, type MutableRefObject } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { SIGNATURE_VARIANTS } from "../../data/signatureModels";
+import type { CupTransformState } from "./CupStage";
+
+export interface HeroCup3DProps {
+  stateRef: MutableRefObject<CupTransformState>;
+  activeVariantIndex: number;
+  isStopped: boolean;
+  onReady?: () => void;
+  onContextLost: () => void;
+}
+
+const MAX_TILT_RAD = (6 * Math.PI) / 180;
+const TEXTURE_KEYS = [
+  "map",
+  "normalMap",
+  "roughnessMap",
+  "metalnessMap",
+  "alphaMap",
+  "emissiveMap",
+  "aoMap",
+] as const;
+
+function disposeObjectResources(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    if (obj.geometry) geometries.add(obj.geometry);
+    const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of list) {
+      if (!mat) continue;
+      materials.add(mat);
+      const record = mat as unknown as Record<string, unknown>;
+      for (const key of TEXTURE_KEYS) {
+        const tex = record[key];
+        if (tex instanceof THREE.Texture) {
+          textures.add(tex);
+        }
+      }
+    }
+  });
+
+  textures.forEach((tex) => tex.dispose());
+  materials.forEach((mat) => mat.dispose());
+  geometries.forEach((geo) => geo.dispose());
+}
+
+function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
+  const wrapper = new THREE.Group();
+  const box = new THREE.Box3().setFromObject(gltfScene);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+
+  const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+  const normScale = 2.0 / maxDim;
+  gltfScene.scale.setScalar(normScale);
+  gltfScene.position.set(
+    -center.x * normScale,
+    -center.y * normScale,
+    -center.z * normScale
+  );
+
+  gltfScene.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of mats) {
+      if (!mat) continue;
+      // Pastikan sablon logo KOPILUR dirender bersih di atas dinding gelas transparan.
+      if (mat.name.includes("cup_body")) {
+        obj.renderOrder = 1;
+      } else if (mat.name.includes("cup_label_uv")) {
+        mat.depthWrite = false;
+        obj.renderOrder = 2;
+      }
+    }
+  });
+
+  wrapper.add(gltfScene);
+  return wrapper;
+}
+
+export default function HeroCup3D({
+  stateRef,
+  activeVariantIndex,
+  isStopped,
+  onReady,
+  onContextLost,
+}: HeroCup3DProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onReadyRef = useRef(onReady);
+  const onContextLostRef = useRef(onContextLost);
+  const activeVariantRef = useRef(activeVariantIndex);
+  const isStoppedRef = useRef(isStopped);
+  const syncVariantRef = useRef<((index: number) => void) | null>(null);
+  const setLoopRunningRef = useRef<((running: boolean) => void) | null>(null);
+
+  onReadyRef.current = onReady;
+  onContextLostRef.current = onContextLost;
+  activeVariantRef.current = activeVariantIndex;
+  isStoppedRef.current = isStopped;
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    let disposed = false;
+    let rafId: number | null = null;
+    let currentIndex = -1;
+    let readyFired = false;
+    let targetTiltX = 0;
+    let targetTiltY = 0;
+    let currentTiltX = 0;
+    let currentTiltY = 0;
+
+    const width = Math.max(container.clientWidth || window.innerWidth, 1);
+    const height = Math.max(container.clientHeight || window.innerHeight, 1);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+    camera.position.set(0, 0.25, 4.6);
+    camera.lookAt(0, 0, 0);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnvironment = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnvironment, 0.04);
+    scene.environment = envRT.texture;
+    roomEnvironment.dispose();
+
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.4);
+    keyLight.position.set(3, 4.5, 4);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xeef2f6, 0.5);
+    rimLight.position.set(-3.5, 2.5, -3);
+    scene.add(rimLight);
+
+    const cupPivot = new THREE.Group();
+    scene.add(cupPivot);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("/draco/");
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    const modelCache = new Map<number, THREE.Group>();
+    const inFlight = new Set<number>();
+
+    const showModel = (index: number) => {
+      const target = modelCache.get(index);
+      if (!target || currentIndex === index) return;
+      for (const [idx, group] of modelCache.entries()) {
+        group.visible = idx === index;
+      }
+      currentIndex = index;
+    };
+
+    const loadVariant = (index: number) => {
+      const variant = SIGNATURE_VARIANTS[index];
+      if (!variant || modelCache.has(index) || inFlight.has(index)) return;
+
+      inFlight.add(index);
+      gltfLoader.load(
+        variant.modelPath,
+        (gltf) => {
+          inFlight.delete(index);
+          const normalized = normalizeCupModel(gltf.scene);
+          if (disposed) {
+            disposeObjectResources(normalized);
+            return;
+          }
+          normalized.visible = false;
+          modelCache.set(index, normalized);
+          cupPivot.add(normalized);
+
+          const desired = stateRef.current.activeVariantIndex ?? activeVariantRef.current;
+          if (index === desired || currentIndex === -1) {
+            showModel(index);
+          }
+
+          if (!readyFired && index === 0) {
+            readyFired = true;
+            onReadyRef.current?.();
+          }
+        },
+        undefined,
+        () => {
+          inFlight.delete(index);
+        }
+      );
+    };
+
+    const requestVariant = (index: number) => {
+      const safeIndex = Math.min(
+        Math.max(index, 0),
+        SIGNATURE_VARIANTS.length - 1
+      );
+      if (modelCache.has(safeIndex)) {
+        showModel(safeIndex);
+      } else {
+        loadVariant(safeIndex);
+      }
+    };
+
+    syncVariantRef.current = requestVariant;
+
+    // Preload varian pertama segera; sisanya dimuat on-demand saat scroll berganti.
+    loadVariant(0);
+    if (activeVariantRef.current !== 0) {
+      loadVariant(activeVariantRef.current);
+    }
+
+    const handleResize = () => {
+      if (disposed) return;
+      const nextWidth = Math.max(container.clientWidth || window.innerWidth, 1);
+      const nextHeight = Math.max(container.clientHeight || window.innerHeight, 1);
+      camera.aspect = nextWidth / nextHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(nextWidth, nextHeight, false);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (isStoppedRef.current) return;
+      const normX = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const normY = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      targetTiltY = normX * MAX_TILT_RAD;
+      targetTiltX = normY * MAX_TILT_RAD;
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      stopLoop();
+      onContextLostRef.current();
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const renderFrame = () => {
+      if (disposed) return;
+      const s = stateRef.current;
+      if (isStoppedRef.current || s.isStopped) {
+        stopLoop();
+        return;
+      }
+
+      if (s.activeVariantIndex !== currentIndex) {
+        requestVariant(s.activeVariantIndex);
+      }
+
+      currentTiltX += (targetTiltX - currentTiltX) * 0.08;
+      currentTiltY += (targetTiltY - currentTiltY) * 0.08;
+
+      const dist = camera.position.z;
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+      const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
+      const visibleWidth = visibleHeight * camera.aspect;
+
+      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
+      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
+      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
+      cupPivot.rotation.x = s.rotX + currentTiltX;
+      cupPivot.rotation.y = s.rotY + currentTiltY;
+      cupPivot.scale.setScalar(s.scale);
+
+      renderer.render(scene, camera);
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const startLoop = () => {
+      if (disposed || rafId !== null) return;
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    setLoopRunningRef.current = (running: boolean) => {
+      if (running) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    canvas.addEventListener("webglcontextlost", handleContextLost, false);
+
+    if (!isStoppedRef.current && !stateRef.current.isStopped) {
+      startLoop();
+    }
+
+    return () => {
+      disposed = true;
+      syncVariantRef.current = null;
+      setLoopRunningRef.current = null;
+      stopLoop();
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("pointermove", handlePointerMove);
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+
+      for (const group of modelCache.values()) {
+        disposeObjectResources(group);
+      }
+      modelCache.clear();
+      inFlight.clear();
+
+      envRT.dispose();
+      pmremGenerator.dispose();
+      dracoLoader.dispose();
+      renderer.dispose();
+    };
+  }, [stateRef]);
+
+  useEffect(() => {
+    syncVariantRef.current?.(activeVariantIndex);
+  }, [activeVariantIndex]);
+
+  useEffect(() => {
+    setLoopRunningRef.current?.(!isStopped);
+  }, [isStopped]);
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
+    </div>
+  );
+}

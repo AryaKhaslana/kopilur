@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,WONK,wght@9..144,100,1,700&amp;display=swap');
+      .fav-k {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+        font-size: 40px;
+        fill: #EFE9DE;
+      }
+    </style>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#12110F"/>
+  <text x="32" y="42" text-anchor="middle" class="fav-k">k</text>
+  <path d="M 16 50 Q 32 45 45 50" fill="none" stroke="#E06D60" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="49" cy="51.2" r="2.2" fill="#E06D60"/>
+</svg>
