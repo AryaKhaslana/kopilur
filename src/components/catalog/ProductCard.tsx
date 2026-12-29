@@ -14,16 +14,24 @@ export function ProductCard({ product }: ProductCardProps) {
   const defaultWeight = product.weights[0];
 
   const handleQuickAdd = () => {
+    // shortcut: item legacy v1 tidak ada di menu.json sehingga tidak ter-hydrate di keranjang v2, hapus saat rute legacy v1 dihapus
     addItem({
-      productId: product.id,
+      id: product.id,
       slug: product.slug,
       name: product.name,
-      origin: product.origin,
+      category: "Kopi Susu",
+      shortDesc: product.origin,
+      storyDesc: product.origin,
+      tastingNotes: [],
+      basePrice: defaultWeight.price,
+      isSignature: false,
       accentColor: product.accentColor,
-      weightLabel: defaultWeight.label,
-      grams: defaultWeight.grams,
-      grind: "Giling Sedang",
-      unitPrice: defaultWeight.price,
+      image: "",
+      searchKeywords: [],
+      customization: {
+        hasIceLevel: false,
+        hasSugarLevel: false,
+      },
     });
   };
 

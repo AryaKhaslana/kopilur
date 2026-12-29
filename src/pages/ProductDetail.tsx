@@ -62,16 +62,24 @@ export function ProductDetail() {
   const others = products.filter((p) => p.id !== product.id).slice(0, 3);
 
   const handleAdd = () => {
+    // shortcut: item legacy v1 tidak ada di menu.json sehingga tidak ter-hydrate di keranjang v2, hapus saat rute legacy v1 dihapus
     addItem({
-      productId: product.id,
+      id: product.id,
       slug: product.slug,
       name: product.name,
-      origin: product.origin,
+      category: "Kopi Susu",
+      shortDesc: product.origin + " (" + grind + ")",
+      storyDesc: product.origin,
+      tastingNotes: [],
+      basePrice: weight.price,
+      isSignature: false,
       accentColor: product.accentColor,
-      weightLabel: weight.label,
-      grams: weight.grams,
-      grind,
-      unitPrice: weight.price,
+      image: "",
+      searchKeywords: [],
+      customization: {
+        hasIceLevel: false,
+        hasSugarLevel: false,
+      },
     });
   };
 

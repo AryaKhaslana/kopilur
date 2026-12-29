@@ -11,6 +11,8 @@ import { Catalog } from "./pages/Catalog";
 import { ProductDetail } from "./pages/ProductDetail";
 import { About } from "./pages/About";
 import { NotFound } from "./pages/NotFound";
+import Menu from "./pages/Menu";
+import MenuDetail from "./pages/MenuDetail";
 
 function AppShell() {
   const { pathname } = useLocation();
@@ -46,12 +48,12 @@ function AppShell() {
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          {/* Temporary bridges until Reja's Menu & MenuDetail PR merges */}
-          <Route path="/menu" element={<Catalog />} />
-          <Route path="/menu/:slug" element={<ProductDetail />} />
+          <Route path="/menu" element={<Menu />} />
+          <Route path="/menu/:slug" element={<MenuDetail />} />
+          <Route path="/tentang" element={<About />} />
+          {/* Legacy aliases retained until v0.1 Home cards are replaced by Fatih */}
           <Route path="/katalog" element={<Catalog />} />
           <Route path="/produk/:slug" element={<ProductDetail />} />
-          <Route path="/tentang" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>

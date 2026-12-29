@@ -1,4 +1,4 @@
-node_modules
+﻿node_modules
 dist
 .DS_Store
 *.local
@@ -6,3 +6,7 @@ dist
 .env
 .env.*
 !.env.example
+
+.vercel
+
+.env*
