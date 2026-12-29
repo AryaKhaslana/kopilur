@@ -53,11 +53,11 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
 
       gsap.fromTo(
         items,
-        { y: 16, opacity: 0 },
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.6,
+          duration: 0.65,
           stagger: 0.08,
           ease: "power3.out",
           scrollTrigger: {
@@ -67,6 +67,42 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
           },
         }
       );
+
+      const accentBar = section.querySelector<HTMLElement>("[data-intro-progress]");
+      if (accentBar) {
+        gsap.fromTo(
+          accentBar,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 70%",
+              end: "bottom 75%",
+              scrub: 0.4,
+            },
+          }
+        );
+      }
+
+      const watermark = section.querySelector<HTMLElement>("[data-intro-watermark]");
+      if (watermark) {
+        gsap.fromTo(
+          watermark,
+          { y: 40 },
+          {
+            y: -40,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
     }, section);
 
     return () => ctx.revert();
@@ -105,7 +141,7 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
               {INTRO_FACTS.map((fact) => (
                 <div
                   key={fact.label}
-                  className="flex flex-col-reverse rounded-[12px] border border-[rgba(239,233,222,0.10)] bg-[var(--color-dark-card)] px-4 py-3.5"
+                  className="flex flex-col-reverse rounded-[12px] border border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)] px-4 py-3.5"
                 >
                   <dt className="mt-1.5 text-[12px] leading-snug text-[var(--color-dark-text-secondary)]">
                     {fact.label}
@@ -155,7 +191,19 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
             </div>
           </div>
 
-          <div className="pointer-events-none hidden md:col-span-6 md:flex md:flex-col md:items-end md:justify-end md:border-l md:border-[rgba(239,233,222,0.06)] md:pl-8">
+          <div className="pointer-events-none relative hidden md:col-span-6 md:flex md:flex-col md:items-end md:justify-between md:border-l md:border-[rgba(239,233,222,0.08)] md:pl-8">
+            <span
+              aria-hidden="true"
+              data-intro-progress
+              className="absolute top-0 -left-px h-full w-[2px] origin-top bg-[var(--color-terracotta-ink-dark)]"
+            />
+            <p
+              aria-hidden="true"
+              data-intro-watermark
+              className="font-display select-none text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.88] tracking-[-0.03em] text-[rgba(212,138,69,0.10)]"
+            >
+              Sedulur
+            </p>
             <p className="text-[12px] tracking-[0.01em] text-[var(--color-dark-text-muted)]">
               Kopi Susu Sedulur · Racikan signature
             </p>

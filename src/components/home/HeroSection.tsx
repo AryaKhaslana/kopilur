@@ -23,14 +23,16 @@ export function HeroSection({
     <section
       ref={sectionRef}
       data-theme="dark"
-      className={`relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-12 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] lg:px-8 ${className}`.trim()}
+      className={`relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-20 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] md:pt-24 lg:px-8 ${className}`.trim()}
     >
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center">
-        <h1
-          className={`font-display select-none text-center text-[clamp(4.25rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)] transition-[opacity,transform] duration-[550ms] ease-[var(--ease-kopilur)] ${revealClass}`}
-        >
-          KOPILUR
-        </h1>
+        <div data-hero-wordmark className="w-full text-center will-change-transform">
+          <h1
+            className={`font-display select-none text-center text-[clamp(4.25rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)] transition-[opacity,transform] duration-[550ms] ease-[var(--ease-kopilur)] ${revealClass}`}
+          >
+            KOPILUR
+          </h1>
+        </div>
       </div>
 
       <div
