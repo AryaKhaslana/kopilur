@@ -35,7 +35,7 @@ function AppShell() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
     if (pathname === "/") {
-      document.title = "KOPILUR — Kopi Sedulur";
+      document.title = "KOPILUR | Kopi Sedulur";
     } else if (pathname === "/suasana") {
       document.title = "Suasana - KOPILUR";
     } else if (pathname === "/kabar") {

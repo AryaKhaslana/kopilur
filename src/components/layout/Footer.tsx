@@ -95,7 +95,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-[rgba(239,233,222,0.08)] pt-6 text-[13px] text-[var(--color-dark-text-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p className="tabular-nums">&copy; 2026 KOPILUR — Kopi Sedulur</p>
+          <p className="tabular-nums">&copy; 2026 KOPILUR · Kopi Sedulur</p>
           <p>Sidoarjo, Jawa Timur</p>
         </div>
       </div>
