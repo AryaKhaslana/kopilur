@@ -55,8 +55,11 @@ export function SignatureShowcase({
           className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
           <div className="absolute top-[22%] left-1/2 h-[78vh] w-[min(120vw,1080px)] -translate-x-1/2 rounded-t-[999px] border-t border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]" />
-          <div className="absolute inset-x-0 top-[14%] flex justify-center px-4">
-            <p className="font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.12)]">
+          <div className="absolute inset-x-0 top-[14%] flex justify-center overflow-hidden px-4 py-1">
+            <p
+              key={variant.slug}
+              className="kopilur-watermark-enter font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.12)]"
+            >
               {variant.name}
             </p>
           </div>

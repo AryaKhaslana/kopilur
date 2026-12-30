@@ -35,6 +35,25 @@ export function HomeMenuSection() {
     if (!root) return;
 
     const ctx = gsap.context(() => {
+      const curtains = root.querySelectorAll<HTMLElement>("[data-home-menu-curtain]");
+      if (curtains.length > 0) {
+        gsap.fromTo(
+          curtains,
+          { clipPath: "inset(14% 0% 0% 0% round 8px)" },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 8px)",
+            duration: 0.72,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "clipPath",
+            scrollTrigger: {
+              trigger: curtains[0],
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+      }
       const cards = Array.from(
         root.querySelectorAll<HTMLElement>("[data-home-menu-item]")
       );
@@ -94,7 +113,10 @@ export function HomeMenuSection() {
               data-cursor="Lihat"
               className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-3 transition-colors duration-[180ms] ease-[var(--ease-kopilur)] hover:border-[rgba(31,27,22,0.2)]"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-[var(--color-light-raised)]">
+              <div
+                data-home-menu-curtain
+                className="aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-[var(--color-light-raised)]"
+              >
                 <SafeImage
                   src={item.image}
                   alt={item.name}
