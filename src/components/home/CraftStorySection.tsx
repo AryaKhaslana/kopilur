@@ -10,33 +10,26 @@ const STATEMENT_WORDS =
     " "
   );
 
-const CUP_ANATOMY_LEFT = [
+const CUP_PARTS = [
   {
-    title: "Bubuk kakao",
-    desc: "Taburan halus di puncak foam untuk aroma hangat di tegukan awal.",
+    title: "Bibir gelas",
+    desc: "Tepian tipis melengkung agar nyaman saat diteguk langsung.",
   },
   {
-    title: "Susu segar dingin",
-    desc: "Dituang perlahan agar tekstur lembut dan tetap ringan di tenggorokan.",
+    title: "Sablon Kopilur",
+    desc: "Identitas racikan lokal di badan gelas tanpa kertas selongsong.",
   },
   {
-    title: "Gula aren asli",
-    desc: "Lapisan manis alami di dasar gelas tanpa terasa lengket berlebihan.",
-  },
-] as const;
-
-const CUP_ANATOMY_RIGHT = [
-  {
-    title: "Foam krim tipis",
-    desc: "Mengunci aroma espresso di atas gelas sebelum tercampur saat diaduk.",
+    title: "Kopi & susu",
+    desc: "Espresso harian, susu segar dingin, dan lapisan gula aren asli.",
   },
   {
     title: "Es batu bening",
-    desc: "Menjaga suhu dingin lebih lama tanpa cepat mengencerkan rasa kopi.",
+    desc: "Menjaga suhu dingin lebih lama tanpa cepat mengencerkan rasa.",
   },
   {
-    title: "Espresso harian",
-    desc: "Ekstraksi segar saat dipesan dengan bodi seimbang dan rasa bersih.",
+    title: "Gelas bening",
+    desc: "Menampilkan warna kopi, susu, dan gula aren secara utuh.",
   },
 ] as const;
 
@@ -146,40 +139,40 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         if (anatomyLines.length > 0) {
           beat0CopyTl.fromTo(
             anatomyLines,
-            { scaleX: 0 },
+            { scaleY: 0 },
             {
-              scaleX: 1,
-              stagger: 0.025,
+              scaleY: 1,
+              stagger: 0.02,
               ease: "none",
               duration: 0.14,
             },
-            0.22
+            0.16
           );
         }
         if (anatomyItems.length > 0) {
           beat0CopyTl
             .fromTo(
               anatomyItems,
-              { y: 14, opacity: 0 },
+              { y: 16, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                stagger: 0.03,
+                stagger: 0.025,
                 ease: "power2.out",
-                duration: 0.18,
+                duration: 0.16,
               },
-              0.24
+              0.18
             )
             .to(
               anatomyItems,
               {
-                y: -10,
+                y: -8,
                 opacity: 0,
                 stagger: 0.015,
                 ease: "power2.in",
-                duration: 0.14,
+                duration: 0.12,
               },
-              0.78
+              0.74
             );
         }
       }
@@ -292,78 +285,43 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
           </h2>
         </div>
 
-        {/* Desktop: 3 callout kiri + ruang cup 3D tengah + 3 callout kanan */}
-        <div className="relative z-30 mt-16 hidden flex-1 items-center md:grid md:grid-cols-12 md:gap-4">
-          <ul className="flex flex-col justify-between gap-9 md:col-span-4">
-            {CUP_ANATOMY_LEFT.map((item) => (
-              <li
-                key={item.title}
-                data-anatomy-item
-                className="flex items-center justify-end gap-4 text-right"
+        {/* Desktop: 5 kolom tepat di bawah masing-masing komponen 3D yang menyebar horizontal */}
+        <ul className="relative z-30 mt-auto mb-6 hidden grid-cols-5 gap-4 px-2 md:grid lg:mb-10 lg:gap-6">
+          {CUP_PARTS.map((part) => (
+            <li
+              key={part.title}
+              data-anatomy-item
+              className="flex flex-col items-center text-center"
+            >
+              <span
+                aria-hidden="true"
+                className="mb-3 flex flex-col items-center"
               >
-                <div className="max-w-[26ch]">
-                  <p className="font-display text-[19px] leading-snug font-normal text-[var(--color-dark-text)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-                    {item.desc}
-                  </p>
-                </div>
+                <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
                 <span
-                  aria-hidden="true"
-                  className="flex shrink-0 items-center"
-                >
-                  <span
-                    data-anatomy-line
-                    className="block h-px w-10 origin-right bg-[rgba(239,233,222,0.22)] lg:w-14"
-                  />
-                  <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="md:col-span-4" aria-hidden="true" />
-
-          <ul className="flex flex-col justify-between gap-9 md:col-span-4">
-            {CUP_ANATOMY_RIGHT.map((item) => (
-              <li
-                key={item.title}
-                data-anatomy-item
-                className="flex items-center justify-start gap-4 text-left"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex shrink-0 items-center"
-                >
-                  <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
-                  <span
-                    data-anatomy-line
-                    className="block h-px w-10 origin-left bg-[rgba(239,233,222,0.22)] lg:w-14"
-                  />
-                </span>
-                <div className="max-w-[26ch]">
-                  <p className="font-display text-[19px] leading-snug font-normal text-[var(--color-dark-text)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-                    {item.desc}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+                  data-anatomy-line
+                  className="block h-7 w-px origin-top bg-[rgba(239,233,222,0.28)]"
+                />
+              </span>
+              <p className="font-display text-[17px] leading-snug font-normal text-[var(--color-dark-text)] lg:text-[18px]">
+                {part.title}
+              </p>
+              <p className="mt-1.5 max-w-[22ch] text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)] lg:text-[13px]">
+                {part.desc}
+              </p>
+            </li>
+          ))}
+        </ul>
 
         {/* Mobile: grid 2 kolom bersih tanpa garis penunjuk */}
         <ul className="relative z-30 mt-10 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[rgba(239,233,222,0.1)] pt-8 md:hidden">
-          {[...CUP_ANATOMY_LEFT, ...CUP_ANATOMY_RIGHT].map((item) => (
-            <li key={item.title} className="space-y-1">
+          {CUP_PARTS.map((part) => (
+            <li key={part.title} className="space-y-1">
               <p className="font-display text-[16px] leading-snug font-normal text-[var(--color-dark-text)]">
-                {item.title}
+                {part.title}
               </p>
               <p className="text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-                {item.desc}
+                {part.desc}
               </p>
             </li>
           ))}

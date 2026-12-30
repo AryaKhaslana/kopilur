@@ -15,21 +15,30 @@ export interface HeroCup3DProps {
 }
 
 const MAX_TILT_RAD = (6 * Math.PI) / 180;
-// Offset 3D lokal (satuan Blender ~0.106 tinggi gelas) agar 5 layer menyebar kiri/kanan/atas/bawah.
-interface ExplodeVector {
+// Posisi horizontal relatif terhadap visibleWidth (grid 5 kolom: 10%, 30%, 50%, 70%, 90%) untuk exploded view Beat 0.
+const EXPLODE_SLOT_FRACTION_X: Readonly<Record<string, number>> = {
+  cup_rim: -0.36,
+  cup_label_uv: -0.18,
+  drink_surface: 0,
+  ice_layer: 0.18,
+  cup_body: 0.36,
+};
+
+// Geser sedikit sumbu Y lokal agar tiap bagian melayang rata di satu baris pameran.
+const EXPLODE_SHIFT_Y: Readonly<Record<string, number>> = {
+  cup_rim: -0.044,
+  cup_label_uv: -0.01,
+  drink_surface: 0.004,
+  ice_layer: -0.022,
+  cup_body: 0.002,
+};
+
+interface BaseTransform {
   x: number;
   y: number;
   z: number;
   rotZ: number;
 }
-
-const EXPLODE_VECTORS: Readonly<Record<string, ExplodeVector>> = {
-  cup_rim: { x: -0.044, y: 0.036, z: 0.015, rotZ: 0.16 },
-  ice_layer: { x: 0.046, y: 0.022, z: 0.02, rotZ: -0.14 },
-  cup_label_uv: { x: -0.048, y: 0.002, z: 0.024, rotZ: 0.08 },
-  drink_surface: { x: 0.038, y: -0.014, z: 0.01, rotZ: -0.06 },
-  cup_body: { x: 0, y: -0.03, z: -0.015, rotZ: 0 },
-};
 const TEXTURE_KEYS = [
   "map",
   "normalMap",
@@ -78,6 +87,8 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
   // Proporsional ~52% tinggi viewport pada kamera FOV 34 dan jarak ~5.37.
   const normScale = 1.72 / maxDim;
+  if (!gltfScene.userData) gltfScene.userData = {};
+  gltfScene.userData.normScale = normScale;
   gltfScene.scale.setScalar(normScale);
   gltfScene.position.set(
     -center.x * normScale,
@@ -229,20 +240,31 @@ export default function HeroCup3D({
       const explode = Math.min(1, Math.max(0, s.explodeMix ?? 0));
 
       const applyExplode = (group: THREE.Group, amount: number) => {
+        const innerScene = group.children?.[0];
+        const normScale =
+          typeof innerScene?.userData?.normScale === "number"
+            ? innerScene.userData.normScale
+            : 16.2;
+        const unitPerWorldX = 1 / Math.max(normScale * s.scale, 0.001);
+
         group.traverse((obj) => {
           if (!(obj instanceof THREE.Mesh)) return;
-          const base = obj.userData.baseTransform as ExplodeVector | undefined;
+          const base = obj.userData.baseTransform as BaseTransform | undefined;
           if (!base) return;
           const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
           const key = obj.name || mat?.name || "";
-          const vec = EXPLODE_VECTORS[key];
-          if (!vec) return;
+          const slotFrac = EXPLODE_SLOT_FRACTION_X[key];
+          if (slotFrac === undefined) return;
+
+          const shiftX = slotFrac * visibleWidth * unitPerWorldX;
+          const shiftY = EXPLODE_SHIFT_Y[key] ?? 0;
+
           obj.position.set(
-            base.x + vec.x * amount,
-            base.y + vec.y * amount,
-            base.z + vec.z * amount
+            base.x + shiftX * amount,
+            base.y + shiftY * amount,
+            base.z
           );
-          obj.rotation.z = base.rotZ + vec.rotZ * amount;
+          obj.rotation.z = base.rotZ;
         });
       };
 
