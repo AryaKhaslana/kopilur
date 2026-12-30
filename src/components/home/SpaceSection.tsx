@@ -8,6 +8,7 @@ import { SafeImage } from "../ui/SafeImage";
 import { HomeMenuSection } from "./HomeMenuSection";
 import { FlavorPickerSection } from "./FlavorPickerSection";
 import { JournalPreviewSection } from "./JournalPreviewSection";
+import { QuoteBandSection } from "./QuoteBandSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -179,6 +180,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       <HomeMenuSection />
       <FlavorPickerSection />
       <JournalPreviewSection />
+      <QuoteBandSection />
 
       <div
         data-space-cta-wrap
@@ -188,7 +190,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="relative -mt-[2px] block h-10 w-full fill-[var(--color-light-page)] md:h-16"
+          className="relative -mt-[2px] block h-10 w-full fill-[#2b1e16] md:h-16"
         >
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
