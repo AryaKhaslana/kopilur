@@ -6,9 +6,39 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const STATEMENT_WORDS =
-  "Setiap cangkir di KOPILUR diracik saat dipesan agar keseimbangan rasa kopi, susu, dan gula aren tetap terjaga sampai tegukan terakhir.".split(
+  "Setiap cangkir di KOPILUR diracik saat dipesan agar keseimbangan kopi, susu, dan gula aren tetap terjaga.".split(
     " "
   );
+
+const CUP_ANATOMY_LEFT = [
+  {
+    title: "Bubuk kakao",
+    desc: "Taburan halus di puncak foam untuk aroma hangat di tegukan awal.",
+  },
+  {
+    title: "Susu segar dingin",
+    desc: "Dituang perlahan agar tekstur lembut dan tetap ringan di tenggorokan.",
+  },
+  {
+    title: "Gula aren asli",
+    desc: "Lapisan manis alami di dasar gelas tanpa terasa lengket berlebihan.",
+  },
+] as const;
+
+const CUP_ANATOMY_RIGHT = [
+  {
+    title: "Foam krim tipis",
+    desc: "Mengunci aroma espresso di atas gelas sebelum tercampur saat diaduk.",
+  },
+  {
+    title: "Es batu bening",
+    desc: "Menjaga suhu dingin lebih lama tanpa cepat mengencerkan rasa kopi.",
+  },
+  {
+    title: "Espresso harian",
+    desc: "Ekstraksi segar saat dipesan dengan bodi seimbang dan rasa bersih.",
+  },
+] as const;
 
 export interface CraftStorySectionProps {
   sectionRef?: RefObject<HTMLElement | null>;
@@ -105,6 +135,47 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         );
       }
 
+      const anatomyItems = section.querySelectorAll<HTMLElement>("[data-anatomy-item]");
+      if (anatomyItems.length > 0) {
+        gsap.fromTo(
+          anatomyItems,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.08,
+            ease: "power2.out",
+            duration: 0.65,
+            scrollTrigger: {
+              trigger: section.querySelector("[data-craft-beat='0']"),
+              start: "top 62%",
+              end: "center 52%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      const anatomyLines = section.querySelectorAll<HTMLElement>("[data-anatomy-line]");
+      if (anatomyLines.length > 0) {
+        gsap.fromTo(
+          anatomyLines,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            stagger: 0.08,
+            ease: "none",
+            duration: 0.55,
+            scrollTrigger: {
+              trigger: section.querySelector("[data-craft-beat='0']"),
+              start: "top 60%",
+              end: "center 50%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
       beats.forEach((beat, idx) => {
         const ghost = beat.querySelector<HTMLElement>("[data-beat-ghost]");
         if (ghost) {
@@ -181,39 +252,113 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         />
       </div>
 
-      {/* Beat 0: Paragraf highlight kata demi kata (teks KIRI, gelas KANAN) */}
+      {/* Beat 0: Cup TENGAH dengan breakdown 3 komponen kiri + 3 kanan (tanpa berat 3D explode) */}
       <div
         data-craft-beat="0"
-        className="relative mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+        className="relative mx-auto flex min-h-[108svh] max-w-[1440px] flex-col justify-start px-4 pt-20 pb-20 sm:px-6 lg:px-8"
       >
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display pointer-events-none absolute top-1/2 right-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(8rem,18vw,17rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.035)] md:block"
+          className="font-display pointer-events-none absolute top-[62%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(8rem,18vw,16rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.03)] md:block"
         >
           Seduh
         </span>
 
-        <div className="grid w-full items-center gap-10 md:grid-cols-12">
-          <div className="relative z-30 md:col-span-5">
-            <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
-              Karakter seduhan
-            </p>
-            <h2 className="font-display mt-5 text-[clamp(1.65rem,2.75vw,2.5rem)] leading-[1.24] font-normal tracking-[-0.02em]">
-              {STATEMENT_WORDS.map((word, idx) => (
-                <span
-                  key={`${word}-${idx}`}
-                  data-craft-word
-                  className="inline-block pr-[0.26em] text-[var(--color-dark-text)]"
-                  style={{ opacity: 0.2 }}
-                >
-                  {word}
-                </span>
-              ))}
-            </h2>
-          </div>
-          <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
+        <div className="relative z-30 mx-auto max-w-[58ch] text-center">
+          <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
+            Karakter seduhan
+          </p>
+          <h2 className="font-display mt-3 text-[clamp(1.35rem,2.1vw,1.9rem)] leading-[1.3] font-normal tracking-[-0.02em]">
+            {STATEMENT_WORDS.map((word, idx) => (
+              <span
+                key={`${word}-${idx}`}
+                data-craft-word
+                className="inline-block pr-[0.24em] text-[var(--color-dark-text)]"
+                style={{ opacity: 0.2 }}
+              >
+                {word}
+              </span>
+            ))}
+          </h2>
         </div>
+
+        {/* Desktop: 3 callout kiri + ruang cup 3D tengah + 3 callout kanan */}
+        <div className="relative z-30 mt-16 hidden flex-1 items-center md:grid md:grid-cols-12 md:gap-4">
+          <ul className="flex flex-col justify-between gap-9 md:col-span-4">
+            {CUP_ANATOMY_LEFT.map((item) => (
+              <li
+                key={item.title}
+                data-anatomy-item
+                className="flex items-center justify-end gap-4 text-right"
+              >
+                <div className="max-w-[26ch]">
+                  <p className="font-display text-[19px] leading-snug font-normal text-[var(--color-dark-text)]">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+                    {item.desc}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="flex shrink-0 items-center"
+                >
+                  <span
+                    data-anatomy-line
+                    className="block h-px w-10 origin-right bg-[rgba(239,233,222,0.22)] lg:w-14"
+                  />
+                  <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="md:col-span-4" aria-hidden="true" />
+
+          <ul className="flex flex-col justify-between gap-9 md:col-span-4">
+            {CUP_ANATOMY_RIGHT.map((item) => (
+              <li
+                key={item.title}
+                data-anatomy-item
+                className="flex items-center justify-start gap-4 text-left"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex shrink-0 items-center"
+                >
+                  <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
+                  <span
+                    data-anatomy-line
+                    className="block h-px w-10 origin-left bg-[rgba(239,233,222,0.22)] lg:w-14"
+                  />
+                </span>
+                <div className="max-w-[26ch]">
+                  <p className="font-display text-[19px] leading-snug font-normal text-[var(--color-dark-text)]">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+                    {item.desc}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Mobile: grid 2 kolom bersih tanpa garis penunjuk */}
+        <ul className="relative z-30 mt-10 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[rgba(239,233,222,0.1)] pt-8 md:hidden">
+          {[...CUP_ANATOMY_LEFT, ...CUP_ANATOMY_RIGHT].map((item) => (
+            <li key={item.title} className="space-y-1">
+              <p className="font-display text-[16px] leading-snug font-normal text-[var(--color-dark-text)]">
+                {item.title}
+              </p>
+              <p className="text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+                {item.desc}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Beat 1: Langkah 01 (teks KIRI, angka ghost + gelas KANAN) */}

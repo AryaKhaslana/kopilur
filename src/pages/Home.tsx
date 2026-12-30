@@ -48,12 +48,12 @@ const SHOWCASE_POSE = {
   lineupMix: 1,
 };
 const CRAFT_POSE_START = {
-  xPercent: 25,
-  yVh: 0,
-  rotX: 0.16,
-  rotY: -0.32,
-  rotZ: -0.05,
-  scale: 0.94,
+  xPercent: 0,
+  yVh: 10,
+  rotX: 0.14,
+  rotY: -0.18,
+  rotZ: 0,
+  scale: 0.84,
   lineupMix: 0,
 };
 const CRAFT_POSE_STEP_1 = {
