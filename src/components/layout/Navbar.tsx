@@ -42,12 +42,10 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
 
-  // Di Beranda ('/') full transparan ala KVART; di halaman terang pakai latar krem solid tanpa blur/garis agar teks selalu terbaca.
+  // Transparan penuh ala KVART hanya di area gelap Beranda; area terang pakai krem solid tanpa blur/garis agar tak menabrak judul.
   const headerClass =
-    pathname === "/"
-      ? isDark
-        ? "border-transparent bg-transparent text-[var(--color-dark-text)]"
-        : "border-transparent bg-transparent text-[var(--color-light-text)]"
+    pathname === "/" && isDark
+      ? "border-transparent bg-transparent text-[var(--color-dark-text)]"
       : "border-transparent bg-[var(--color-light-page)] text-[var(--color-light-text)]";
 
   const mutedTextClass = isDark
