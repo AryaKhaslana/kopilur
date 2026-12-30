@@ -56,6 +56,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  to="/kabar"
+                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                >
+                  Kabar
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/tentang"
                   className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >

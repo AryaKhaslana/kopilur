@@ -21,17 +21,31 @@ export function HeroSection({
 
   return (
     <section
+      id="beranda-hero"
       ref={sectionRef}
       data-theme="dark"
       className={`relative flex min-h-[calc(100svh-3.5rem)] flex-col justify-between overflow-x-clip bg-[var(--color-dark-deepest)] px-4 pt-20 pb-8 text-[var(--color-dark-text)] sm:px-6 md:min-h-[calc(100svh-4rem)] md:pt-24 lg:px-8 ${className}`.trim()}
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center gap-6 py-4 md:py-0">
         <div data-hero-wordmark className="w-full text-center will-change-transform">
           <h1
-            className={`font-display select-none text-center text-[clamp(4.25rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)] transition-[opacity,transform] duration-[550ms] ease-[var(--ease-kopilur)] ${revealClass}`}
+            className={`font-display select-none text-center text-[clamp(3.75rem,18vw,15.5rem)] leading-[0.86] font-medium tracking-[-0.03em] text-[var(--color-dark-text)] transition-[opacity,transform] duration-[550ms] ease-[var(--ease-kopilur)] ${revealClass}`}
           >
             KOPILUR
           </h1>
+        </div>
+
+        {/* Visual inline khusus mobile (<768px) agar tidak menabrak headline atau tagline */}
+        <div
+          className={`w-[min(62vw,240px)] overflow-hidden rounded-[16px] bg-[var(--color-dark-card)] transition-[opacity,transform] duration-[550ms] ease-[var(--ease-kopilur)] md:hidden ${revealClass}`}
+        >
+          <img
+            src="/images/menu/kopi-susu-sedulur.webp"
+            alt="Kopi Susu Sedulur KOPILUR"
+            width={240}
+            height={300}
+            className="aspect-[4/5] h-full w-full object-cover object-center"
+          />
         </div>
       </div>
 

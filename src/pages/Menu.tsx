@@ -143,20 +143,25 @@ export default function Menu() {
   }, [activeCategory, activeSort, query]);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
+    <main className="min-h-[100svh] bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <header className="max-w-2xl">
-          <h1 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
-            Menu Kopilur
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-            Pilih kopi susu harian, espresso, non-kopi, atau camilan hangat. Klik menu untuk atur ukuran, es, dan gula.
+        <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <h1 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
+              Menu Kopilur
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+              Pilih kopi susu harian, espresso, non-kopi, atau camilan hangat. Klik menu untuk atur ukuran, es, dan gula.
+            </p>
+          </div>
+          <p className="tabular-nums text-[13px] text-[var(--text-muted)]">
+            4 kategori · {MENU_ITEMS.length} pilihan · mulai Rp 12.000
           </p>
         </header>
 
         <section
           aria-label="Filter, pencarian, dan urutan menu"
-          className="mt-8 flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 lg:flex-row lg:items-center lg:justify-between"
+          className="mt-8 flex flex-col gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-page)]/95 py-4 lg:sticky lg:top-16 lg:z-30 lg:flex-row lg:items-center lg:justify-between lg:backdrop-blur-sm"
         >
           <div
             role="tablist"

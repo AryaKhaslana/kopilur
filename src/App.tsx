@@ -13,6 +13,12 @@ const About = lazy(() =>
 const SpaceGallery = lazy(() =>
   import("./pages/SpaceGallery").then((mod) => ({ default: mod.SpaceGallery }))
 );
+const Journal = lazy(() =>
+  import("./pages/Journal").then((mod) => ({ default: mod.Journal }))
+);
+const JournalDetail = lazy(() =>
+  import("./pages/JournalDetail").then((mod) => ({ default: mod.JournalDetail }))
+);
 const Cart = lazy(() =>
   import("./pages/Cart").then((mod) => ({ default: mod.Cart }))
 );
@@ -32,6 +38,8 @@ function AppShell() {
       document.title = "KOPILUR — Kopi Sedulur";
     } else if (pathname === "/suasana") {
       document.title = "Suasana - KOPILUR";
+    } else if (pathname === "/kabar") {
+      document.title = "Kabar - KOPILUR";
     } else if (pathname === "/keranjang") {
       document.title = "Keranjang - KOPILUR";
     } else if (pathname === "/tentang") {
@@ -40,15 +48,17 @@ function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-[100svh] flex-col">
       <Navbar homeTheme={homeTheme} />
       <div className="flex-1">
-        <Suspense fallback={<div className="min-h-screen bg-[var(--color-light-page)]" />}>
+        <Suspense fallback={<div className="min-h-[100svh] bg-[var(--color-light-page)]" />}>
           <Routes>
             <Route path="/" element={<Home onThemeChange={setHomeTheme} />} />
             <Route path="/menu" element={<Menu />} />
             <Route path="/menu/:slug" element={<MenuDetail />} />
             <Route path="/suasana" element={<SpaceGallery />} />
+            <Route path="/kabar" element={<Journal />} />
+            <Route path="/kabar/:slug" element={<JournalDetail />} />
             <Route path="/keranjang" element={<Cart />} />
             <Route path="/tentang" element={<About />} />
             <Route path="*" element={<NotFound />} />

@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { STORE_CONFIG } from "../data/storeConfig";
 import { SPACE_PHOTOS } from "../data/spacePhotos";
+import { getStoreLiveStatus } from "../lib/storeStatus";
 import { SafeImage } from "../components/ui/SafeImage";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,6 +58,7 @@ const DAILY_RHYTHM = [
 export function About() {
   const rootRef = useRef<HTMLElement | null>(null);
   const photosById = new Map(SPACE_PHOTOS.map((photo) => [photo.id, photo]));
+  const liveStatus = getStoreLiveStatus();
   const contactWaUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     "Halo KOPILUR, saya ingin bertanya seputar menu atau jam buka kedai."
   )}`;
@@ -132,7 +134,7 @@ export function About() {
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
               Tentang KOPILUR
             </p>
-            <h1 className="font-display mt-3 max-w-[16ch] text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
+            <h1 className="font-display mt-3 max-w-[18ch] text-[clamp(1.9rem,4.6vw,3.75rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-light-text)]">
               Kedai kecil untuk jeda di antara jadwalmu
             </h1>
             <p className="mt-5 max-w-[54ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)] sm:text-[16px]">
@@ -323,12 +325,22 @@ export function About() {
               <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
                 Jl. Sudut Sedulur No. 12, Sidoarjo, Jawa Timur
               </p>
-              <div className="flex items-center gap-2 text-[14px] text-[var(--color-light-text)]">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-status-warm)]"
-                  aria-hidden="true"
-                />
-                <span className="tabular-nums">Buka 08.00-22.00</span>
+              <div className="flex flex-wrap items-center gap-3 text-[14px] text-[var(--color-light-text)]">
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      liveStatus.isOpen
+                        ? "bg-[var(--color-positive-light)]"
+                        : "bg-[var(--color-light-text-muted)]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{liveStatus.label}</span>
+                </span>
+                <span className="text-[var(--color-light-text-muted)]">·</span>
+                <span className="tabular-nums text-[var(--color-light-text-secondary)]">
+                  Buka 08.00-22.00 ({liveStatus.detail})
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
@@ -372,6 +384,19 @@ export function About() {
               </ul>
             </div>
           </div>
+
+          <div className="mt-8 overflow-hidden rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-raised)]">
+            <iframe
+              title="Peta area Sidoarjo, Jawa Timur"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=112.688%2C-7.468%2C112.748%2C-7.428&layer=mapnik&marker=-7.4478%2C112.7183"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="block h-[260px] w-full border-0 sm:h-[320px]"
+            />
+          </div>
+          <p className="mt-3 text-[12px] text-[var(--color-light-text-muted)]">
+            Parkir motor dan sepeda tersedia di sisi depan · Area duduk dalam dan teras terbuka
+          </p>
         </section>
       </div>
     </main>
