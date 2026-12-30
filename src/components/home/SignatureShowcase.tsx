@@ -44,6 +44,7 @@ export function SignatureShowcase({
       id="beranda-signature"
       ref={sectionRef}
       data-theme="dark"
+      data-cursor="Putar"
       aria-label="Menu signature KOPILUR"
       className="relative bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[520vh]"
     >
@@ -124,11 +125,11 @@ export function SignatureShowcase({
               </p>
               <Link
                 to={`/menu/${variant.slug}`}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                className="kopilur-btn group inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
               >
                 <span>Racik & pesan</span>
                 <ArrowRight
-                  className="h-4 w-4 shrink-0"
+                  className="h-4 w-4 shrink-0 transition-transform duration-[180ms] ease-[var(--ease-kopilur)] group-hover:translate-x-0.5"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />

@@ -106,10 +106,14 @@ export function SpaceGallery() {
           </div>
           <Link
             to="/menu"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)]"
+            className="kopilur-btn group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
           >
             <span>Lihat menu</span>
-            <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 shrink-0 transition-transform duration-[180ms] ease-[var(--ease-kopilur)] group-hover:translate-x-0.5"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
           </Link>
         </header>
 
@@ -150,6 +154,7 @@ export function SpaceGallery() {
               key={photo.id}
               type="button"
               data-gallery-card
+              data-cursor="Buka"
               onClick={() => setSelectedIndex(idx)}
               className="group flex cursor-pointer flex-col overflow-hidden rounded-[18px] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] text-left transition-[transform,border-color,box-shadow] duration-[220ms] ease-[var(--ease-kopilur)] hover:-translate-y-0.5 hover:border-[rgba(185,56,44,0.3)] hover:shadow-[0_14px_30px_rgba(31,27,22,0.08)]"
             >

@@ -135,6 +135,81 @@
   transform-origin: left center;
 }
 
+.kopilur-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 160ms var(--ease-kopilur), color 220ms var(--ease-kopilur),
+    border-color 220ms var(--ease-kopilur);
+}
+
+.kopilur-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-terracotta-hover);
+  transform: translateY(102%);
+  transition: transform 240ms var(--ease-kopilur);
+}
+
+.kopilur-btn:hover::before,
+.kopilur-btn:focus-visible::before {
+  transform: translateY(0);
+}
+
+.kopilur-btn:active {
+  transform: scale(0.98);
+}
+
+.kopilur-btn:active::before {
+  background-color: var(--color-terracotta-active);
+}
+
+.kopilur-btn--dark::before {
+  background-color: var(--color-dark-raised);
+}
+
+.kopilur-btn--dark:active::before {
+  background-color: var(--color-dark-card);
+}
+
+.kopilur-btn--light::before {
+  background-color: var(--color-light-raised);
+}
+
+.kopilur-btn--light:active::before {
+  background-color: var(--color-light-page);
+}
+
+.kopilur-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.kopilur-roll-label {
+  display: block;
+  transition: transform 260ms var(--ease-kopilur);
+}
+
+.kopilur-roll-clone {
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+
+a:hover .kopilur-roll-label,
+a:focus-visible .kopilur-roll-label {
+  transform: translateY(-105%);
+}
+
+a:hover .kopilur-roll-clone,
+a:focus-visible .kopilur-roll-clone {
+  transform: translateY(0);
+}
+
 /* Smooth scrolling Lenis */
 html.lenis,
 html.lenis body {

@@ -299,7 +299,7 @@ export function FlavorPickerSection() {
                         if (match.snack) addItem(match.snack);
                         setAddedMode("duet");
                       }}
-                      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-4 text-[13px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)]"
+                      className="kopilur-btn inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-4 text-[13px] font-medium text-[#fdfbf7]"
                     >
                       {addedMode === "duet" ? (
                         <>

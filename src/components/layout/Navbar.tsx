@@ -86,12 +86,12 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `kopilur-link py-1 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
+                  `relative py-1 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
                     isActive
                       ? isDark
-                        ? "text-[var(--color-dark-text)] underline decoration-[var(--color-terracotta-ink-dark)] decoration-1 underline-offset-8"
-                        : "text-[var(--color-light-text)] underline decoration-[var(--color-terracotta)] decoration-1 underline-offset-8"
-                      : `${mutedTextClass} ${
+                        ? "text-[var(--color-dark-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta-ink-dark)]"
+                        : "text-[var(--color-light-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta)]"
+                      : `kopilur-link ${mutedTextClass} ${
                           isDark
                             ? "hover:text-[var(--color-dark-text)]"
                             : "hover:text-[var(--color-light-text)]"
@@ -99,7 +99,15 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                   }`
                 }
               >
-                {item.label}
+                <span className="kopilur-roll">
+                  <span className="kopilur-roll-label">{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className="kopilur-roll-label kopilur-roll-clone"
+                  >
+                    {item.label}
+                  </span>
+                </span>
               </NavLink>
             ))}
           </nav>

@@ -371,7 +371,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
           <div data-beat-reveal className="pt-2">
             <Link
               to="/menu"
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-7 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+              className="kopilur-btn inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-7 text-[14px] font-medium text-[#fdfbf7]"
             >
               Mulai pilih menu
             </Link>
