@@ -17,6 +17,16 @@ const CATEGORIES: readonly FilterCategory[] = [
   "Camilan",
 ];
 
+const CATEGORY_META: readonly {
+  name: MenuCategory;
+  note: string;
+}[] = [
+  { name: "Kopi Susu", note: "Gula aren dan susu segar untuk teman harian." },
+  { name: "Espresso", note: "Ekstraksi hangat dan dingin yang lebih tegas." },
+  { name: "Non-Kopi", note: "Pilihan manis dan segar tanpa kafein." },
+  { name: "Camilan", note: "Pendamping hangat untuk sore di teras." },
+];
+
 const SUGGESTED_KEYWORDS: readonly string[] = ["Kopi susu", "Matcha", "Taro"];
 
 function isValidCategory(value: string | null): value is FilterCategory {
@@ -93,17 +103,19 @@ export default function Menu() {
     return matched;
   }, [activeCategory, query, activeSort]);
 
-  const showFeatured =
+  const shouldGroupByCategory =
     activeCategory === "Semua" &&
     query.trim().length === 0 &&
     activeSort === "populer" &&
     filteredItems.length > 0;
-  const featuredItem = showFeatured
-    ? filteredItems.find((item) => item.isSignature) ?? filteredItems[0]
-    : null;
-  const gridItems = featuredItem
-    ? filteredItems.filter((item) => item.id !== featuredItem.id)
-    : filteredItems;
+
+  const groupedSections = useMemo(() => {
+    if (!shouldGroupByCategory) return [];
+    return CATEGORY_META.map((meta) => ({
+      ...meta,
+      items: filteredItems.filter((item) => item.category === meta.name),
+    })).filter((group) => group.items.length > 0);
+  }, [filteredItems, shouldGroupByCategory]);
 
   const hasActiveFilter =
     activeCategory !== "Semua" ||
@@ -143,7 +155,7 @@ export default function Menu() {
   }, [activeCategory, activeSort, query]);
 
   return (
-    <main className="min-h-[100svh] bg-[var(--bg-page)] pt-14 pb-20 text-[var(--text-primary)] sm:pt-16">
+    <main className="min-h-[100svh] bg-[var(--bg-page)] pt-8 pb-24 text-[var(--text-primary)] sm:pt-12">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
@@ -205,7 +217,7 @@ export default function Menu() {
                 onChange={(event) =>
                   updateParams(activeCategory, event.target.value, activeSort)
                 }
-                placeholder="Cari kopi, gula aren, matcha..."
+                placeholder="Cari menu atau rasa..."
                 className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--bg-card)] py-2 pr-11 pl-10 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-bg)] sm:text-sm"
               />
               {query.length > 0 && (
@@ -297,28 +309,59 @@ export default function Menu() {
               Reset filter
             </button>
           </section>
-        ) : (
-          <div ref={listWrapRef} className="mt-6 space-y-8">
-            {featuredItem && (
-              <section aria-label="Menu unggulan" data-menu-stagger>
-                <MenuCard item={featuredItem} variant="featured" priorityImage />
-              </section>
-            )}
+        ) : shouldGroupByCategory ? (
+          <div ref={listWrapRef} className="mt-8 space-y-14">
+            {groupedSections.map((group, groupIdx) => (
+              <section
+                key={group.name}
+                aria-labelledby={`cat-${group.name.toLowerCase().replace(/\s+/g, "-")}`}
+                className={
+                  groupIdx > 0
+                    ? "border-t border-[var(--border-hairline)] pt-12"
+                    : ""
+                }
+              >
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                    <h2
+                      id={`cat-${group.name.toLowerCase().replace(/\s+/g, "-")}`}
+                      className="font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-normal tracking-[-0.02em] text-[var(--text-primary)]"
+                    >
+                      {group.name}
+                    </h2>
+                    <p className="text-[13px] text-[var(--text-secondary)]">
+                      {group.note}
+                    </p>
+                  </div>
+                  <p className="tabular-nums text-[12px] text-[var(--text-muted)]">
+                    {group.items.length} menu
+                  </p>
+                </div>
 
-            {gridItems.length > 0 && (
-              <section aria-label="Daftar menu">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {gridItems.map((item, index) => (
-                    <div key={item.id} data-menu-stagger>
+                <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {group.items.map((item, idx) => (
+                    <div key={item.id} data-menu-stagger className="h-full">
                       <MenuCard
                         item={item}
-                        priorityImage={!featuredItem && index < 3}
+                        priorityImage={groupIdx === 0 && idx < 4}
                       />
                     </div>
                   ))}
                 </div>
               </section>
-            )}
+            ))}
+          </div>
+        ) : (
+          <div ref={listWrapRef} className="mt-8">
+            <section aria-label="Daftar menu">
+              <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredItems.map((item, index) => (
+                  <div key={item.id} data-menu-stagger className="h-full">
+                    <MenuCard item={item} priorityImage={index < 4} />
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </div>
