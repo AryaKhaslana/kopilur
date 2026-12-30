@@ -70,23 +70,6 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
           }
         );
       }
-      const bridgeCurve = section.querySelector<HTMLElement>("[data-craft-curve]");
-      if (bridgeCurve) {
-        gsap.fromTo(
-          bridgeCurve,
-          { scaleY: 0.35 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: bridgeCurve,
-              start: "top bottom",
-              end: "bottom 65%",
-              scrub: 0.5,
-            },
-          }
-        );
-      }
       if (spine) {
         gsap.fromTo(
           spine,
@@ -397,10 +380,10 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </div>
       </div>
 
-      {/* Baris teks kinetik + lengkung krem yang naik halus menuju #ruang-kami */}
+      {/* Baris teks kinetik + lengkung krem menuju #ruang-kami (overflow-x-clip agar tak bisa ter-scroll horizontal) */}
       <div
         aria-hidden="true"
-        className="relative overflow-hidden border-t border-[rgba(239,233,222,0.08)] pt-10 md:pt-14"
+        className="relative overflow-x-clip border-t border-[rgba(239,233,222,0.08)] pt-10 md:pt-14"
       >
         <p
           data-kinetic-strip
@@ -408,15 +391,15 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         >
           Seduh hangat · Teras sore · Kopi sedulur · Ambil tanpa antre · Seduh hangat · Teras sore
         </p>
-        <svg
-          data-craft-curve
-          viewBox="0 0 1440 96"
-          preserveAspectRatio="none"
-          className="relative -mb-[2px] block h-14 w-full origin-bottom fill-[var(--color-light-page)] will-change-transform md:h-24"
-        >
-          <path d="M0,78 Q720,0 1440,78 L1440,98 L0,98 Z" />
-        </svg>
       </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 96"
+        preserveAspectRatio="none"
+        className="relative -mb-[2px] block h-14 w-full fill-[var(--color-light-page)] md:h-24"
+      >
+        <path d="M0,78 Q720,0 1440,78 L1440,98 L0,98 Z" />
+      </svg>
     </section>
   );
 }
