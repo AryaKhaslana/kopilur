@@ -56,14 +56,32 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       if (kinetic) {
         gsap.fromTo(
           kinetic,
-          { xPercent: 4 },
+          { xPercent: 4, color: "rgba(239, 233, 222, 0.24)" },
           {
             xPercent: -18,
+            color: "#e06d60",
             ease: "none",
             scrollTrigger: {
               trigger: kinetic,
               start: "top bottom",
               end: "bottom top",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+      const bridgeCurve = section.querySelector<HTMLElement>("[data-craft-curve]");
+      if (bridgeCurve) {
+        gsap.fromTo(
+          bridgeCurve,
+          { scaleY: 0.35 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: bridgeCurve,
+              start: "top bottom",
+              end: "bottom 65%",
               scrub: 0.5,
             },
           }
@@ -379,17 +397,25 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </div>
       </div>
 
-      {/* Baris teks kinetik berbasis scroll (bukan marquee loop) menuju #ruang-kami */}
+      {/* Baris teks kinetik + lengkung krem yang naik halus menuju #ruang-kami */}
       <div
         aria-hidden="true"
-        className="overflow-hidden border-t border-[rgba(239,233,222,0.08)] py-8 md:py-10"
+        className="relative overflow-hidden border-t border-[rgba(239,233,222,0.08)] pt-10 md:pt-14"
       >
         <p
           data-kinetic-strip
-          className="font-display select-none whitespace-nowrap text-[clamp(2rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.22)] will-change-transform"
+          className="font-display select-none whitespace-nowrap pb-10 text-[clamp(2rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.24)] will-change-transform md:pb-14"
         >
           Seduh hangat · Teras sore · Kopi sedulur · Ambil tanpa antre · Seduh hangat · Teras sore
         </p>
+        <svg
+          data-craft-curve
+          viewBox="0 0 1440 96"
+          preserveAspectRatio="none"
+          className="relative -mb-[2px] block h-14 w-full origin-bottom fill-[var(--color-light-page)] will-change-transform md:h-24"
+        >
+          <path d="M0,78 Q720,0 1440,78 L1440,98 L0,98 Z" />
+        </svg>
       </div>
     </section>
   );

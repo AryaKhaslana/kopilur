@@ -180,7 +180,6 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       <HomeMenuSection />
       <FlavorPickerSection />
       <JournalPreviewSection />
-      <QuoteBandSection />
 
       <div
         data-space-cta-wrap
@@ -190,7 +189,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="relative -mt-[2px] block h-10 w-full fill-[#2b1e16] md:h-16"
+          className="relative -mt-[2px] block h-10 w-full fill-[var(--color-light-page)] md:h-16"
         >
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
@@ -289,16 +288,19 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           </div>
         </div>
 
-        {/* Overlap -mb-[2px] mencegah celah sub-pixel di zoom non-100% (mis. 90%) */}
+        {/* Overlap -mb-[2px] mencegah celah sub-pixel menuju pita espresso */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="relative z-10 -mb-[2px] block h-10 w-full fill-[var(--color-dark-deepest)] md:h-16"
+          className="relative z-10 -mb-[2px] block h-10 w-full fill-[#2b1e16] md:h-16"
         >
           <path d="M0,44 Q720,0 1440,44 L1440,66 L0,66 Z" />
         </svg>
       </div>
+
+      {/* Pita espresso di atas Footer agar alur warna satu arah: Gelap -> Krem -> Coklat -> Hitam */}
+      <QuoteBandSection />
     </section>
   );
 }

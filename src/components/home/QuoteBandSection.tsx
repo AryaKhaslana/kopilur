@@ -146,6 +146,16 @@ export function QuoteBandSection() {
           ))}
         </dl>
       </div>
+
+      {/* Overlap -mb-[2px] mencegah celah sub-pixel menuju Footer */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 64"
+        preserveAspectRatio="none"
+        className="relative z-10 -mb-[2px] block h-10 w-full fill-[var(--color-dark-deepest)] md:h-16"
+      >
+        <path d="M0,44 Q720,0 1440,44 L1440,66 L0,66 Z" />
+      </svg>
     </section>
   );
 }
