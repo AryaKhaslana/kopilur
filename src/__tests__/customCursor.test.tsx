@@ -102,4 +102,57 @@ describe("CustomCursor", () => {
       "rgb(253, 251, 247)"
     );
   });
+
+  it("shows contextual label over data-cursor interactive elements and hides dot/ring", () => {
+    mockMatchMedia({ finePointer: true, reducedMotion: false });
+    const { getByTestId, getByRole } = render(
+      <>
+        <a href="/menu/kopi-susu-sedulur" data-cursor="Lihat">
+          <img alt="Kopi" src="/images/menu/kopi-susu-sedulur.webp" />
+        </a>
+        <CustomCursor />
+      </>
+    );
+
+    const img = getByRole("img", { name: "Kopi" });
+    fireEvent.pointerMove(img, {
+      clientX: 60,
+      clientY: 60,
+      pointerType: "mouse",
+    });
+
+    const label = getByTestId("custom-cursor-label");
+    expect(label.textContent).toBe("Lihat");
+    expect(label.style.opacity).toBe("1");
+    expect(getByTestId("custom-cursor-dot").style.opacity).toBe("0");
+    expect(getByTestId("custom-cursor-ring").style.opacity).toBe("0");
+  });
+
+  it("shows container data-cursor label on open areas but not on nested buttons", () => {
+    mockMatchMedia({ finePointer: true, reducedMotion: false });
+    const { getByTestId, getByRole } = render(
+      <>
+        <section data-testid="stage" data-theme="dark" data-cursor="Putar">
+          <button type="button">Racik</button>
+        </section>
+        <CustomCursor />
+      </>
+    );
+
+    fireEvent.pointerMove(getByTestId("stage"), {
+      clientX: 80,
+      clientY: 80,
+      pointerType: "mouse",
+    });
+    expect(getByTestId("custom-cursor-label").textContent).toBe("Putar");
+    expect(getByTestId("custom-cursor-label").style.opacity).toBe("1");
+
+    fireEvent.pointerMove(getByRole("button", { name: "Racik" }), {
+      clientX: 90,
+      clientY: 90,
+      pointerType: "mouse",
+    });
+    expect(getByTestId("custom-cursor-label").style.opacity).toBe("0");
+    expect(getByTestId("custom-cursor-ring").style.opacity).toBe("1");
+  });
 });

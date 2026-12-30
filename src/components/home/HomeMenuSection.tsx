@@ -91,6 +91,7 @@ export function HomeMenuSection() {
               key={item.id}
               to={`/menu/${item.slug}`}
               data-home-menu-item
+              data-cursor="Lihat"
               className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-3 transition-colors duration-[180ms] ease-[var(--ease-kopilur)] hover:border-[rgba(31,27,22,0.2)]"
             >
               <div className="aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-[var(--color-light-raised)]">

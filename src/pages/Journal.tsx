@@ -112,6 +112,7 @@ export function Journal() {
             <Link
               to={`/kabar/${lead.slug}`}
               data-journal-card
+              data-cursor="Baca"
               className="group grid gap-6 overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-4 transition-colors duration-[180ms] hover:border-[rgba(31,27,22,0.2)] md:grid-cols-12 md:items-center md:gap-8 md:p-5"
             >
               <div className="overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] aspect-[16/10] md:col-span-6">
@@ -150,6 +151,7 @@ export function Journal() {
                   key={entry.slug}
                   to={`/kabar/${entry.slug}`}
                   data-journal-card
+                  data-cursor="Baca"
                   className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-3 transition-colors duration-[180ms] hover:border-[rgba(31,27,22,0.2)]"
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-[var(--color-light-raised)]">
