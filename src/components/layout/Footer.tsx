@@ -33,7 +33,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Beranda
                 </Link>
@@ -41,7 +41,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/menu"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Menu
                 </Link>
@@ -49,7 +49,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/suasana"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Suasana
                 </Link>
@@ -57,7 +57,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/kabar"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Kabar
                 </Link>
@@ -65,7 +65,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/tentang"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Tentang
                 </Link>
@@ -84,7 +84,7 @@ export function Footer() {
                   href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors duration-[160ms] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] hover:text-[var(--color-dark-text)]"
                 >
                   WhatsApp +{STORE_CONFIG.whatsappNumber}
                 </a>

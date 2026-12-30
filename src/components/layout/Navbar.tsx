@@ -88,7 +88,7 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `relative py-1 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
+                  `kopilur-link py-1 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
                     isActive
                       ? isDark
                         ? "text-[var(--color-dark-text)] underline decoration-[var(--color-terracotta-ink-dark)] decoration-1 underline-offset-8"
