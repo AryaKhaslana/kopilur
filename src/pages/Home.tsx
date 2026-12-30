@@ -48,25 +48,45 @@ const SHOWCASE_POSE = {
   lineupMix: 1,
   explodeMix: 0,
 };
-const CRAFT_POSE_START = {
+const CRAFT_BEAT0_ENTER = {
   xPercent: 0,
-  yVh: 10,
-  rotX: 0.16,
+  yVh: 8,
+  rotX: 0.14,
+  rotY: 0.18,
+  rotZ: 0,
+  scale: 0.84,
+  lineupMix: 0,
+  explodeMix: 0,
+};
+const CRAFT_BEAT0_EXPLODE = {
+  xPercent: 0,
+  yVh: 8,
+  rotX: 0.18,
   rotY: 0.45,
   rotZ: 0,
   scale: 0.78,
   lineupMix: 0,
   explodeMix: 1,
 };
-const CRAFT_POSE_EXPLODE_SPIN = {
+const CRAFT_BEAT0_HOLD = {
   xPercent: 0,
-  yVh: 10,
+  yVh: 8,
   rotX: 0.18,
-  rotY: Math.PI * 1.15,
-  rotZ: 0.04,
+  rotY: 0.92,
+  rotZ: 0.03,
   scale: 0.78,
   lineupMix: 0,
   explodeMix: 1,
+};
+const CRAFT_BEAT0_EXIT = {
+  xPercent: 0,
+  yVh: 6,
+  rotX: 0.14,
+  rotY: Math.PI * 2 - 0.12,
+  rotZ: 0,
+  scale: 0.88,
+  lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_STEP_1 = {
   xPercent: 25,
@@ -264,52 +284,88 @@ export function Home({ onThemeChange }: HomeProps) {
 
       if (craftRef.current) {
         if (!reduceMotion) {
-          const craftTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: craftRef.current,
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: 0.55,
-            },
-          });
+          const beat0El = craftRef.current.querySelector<HTMLElement>("[data-craft-beat='0']");
+          const beat1El = craftRef.current.querySelector<HTMLElement>("[data-craft-beat='1']");
 
-          craftTl
-            .fromTo(
-              cupStateRef.current,
-              { ...SHOWCASE_POSE, yVh: 0 },
-              {
-                ...CRAFT_POSE_START,
-                ease: "power1.out",
-                duration: 0.15,
-                immediateRender: false,
+          if (beat0El) {
+            // Sticky pin Beat 0: cup diam di tengah, meledak kiri/kanan, tahan untuk baca penjelasan, lalu menyatu.
+            const beat0Tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: beat0El,
+                start: "top bottom",
+                end: "bottom bottom",
+                scrub: 0.45,
               },
-              0
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_EXPLODE_SPIN, ease: "none", duration: 0.12 },
-              0.15
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_STEP_1, ease: "power1.inOut", duration: 0.15 },
-              0.27
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.15 },
-              0.42
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.16 },
-              0.57
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_STEP_3, ease: "power1.inOut", duration: 0.27 },
-              0.73
-            );
+            });
+
+            beat0Tl
+              .fromTo(
+                cupStateRef.current,
+                { ...SHOWCASE_POSE, yVh: 0 },
+                {
+                  ...CRAFT_BEAT0_ENTER,
+                  ease: "power1.out",
+                  duration: 0.2,
+                  immediateRender: false,
+                },
+                0
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_EXPLODE, ease: "power2.out", duration: 0.2 },
+                0.2
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_HOLD, ease: "none", duration: 0.34 },
+                0.4
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_EXIT, ease: "power2.inOut", duration: 0.26 },
+                0.74
+              );
+          }
+
+          if (beat1El) {
+            const craftFlowTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: beat1El,
+                start: "top bottom",
+                endTrigger: craftRef.current,
+                end: "bottom bottom",
+                scrub: 0.55,
+              },
+            });
+
+            craftFlowTl
+              .fromTo(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_EXIT },
+                {
+                  ...CRAFT_POSE_STEP_1,
+                  ease: "power1.inOut",
+                  duration: 0.26,
+                  immediateRender: false,
+                },
+                0
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.2 },
+                0.26
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.22 },
+                0.46
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_POSE_STEP_3, ease: "power1.inOut", duration: 0.32 },
+                0.68
+              );
+          }
         }
 
         ScrollTrigger.create({

@@ -117,63 +117,71 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         );
       }
 
-      if (words.length > 0) {
-        gsap.fromTo(
+      const beat0 = section.querySelector<HTMLElement>("[data-craft-beat='0']");
+      if (beat0 && words.length > 0) {
+        const beat0CopyTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: beat0,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.45,
+          },
+        });
+
+        beat0CopyTl.fromTo(
           words,
-          { opacity: 0.2 },
+          { opacity: 0.22 },
           {
             opacity: 1,
-            stagger: 0.08,
+            stagger: 0.015,
             ease: "none",
-            scrollTrigger: {
-              trigger: section.querySelector("[data-craft-beat='0']"),
-              start: "top 75%",
-              end: "bottom 45%",
-              scrub: 0.45,
-            },
-          }
+            duration: 0.24,
+          },
+          0
         );
-      }
 
-      const anatomyItems = section.querySelectorAll<HTMLElement>("[data-anatomy-item]");
-      if (anatomyItems.length > 0) {
-        gsap.fromTo(
-          anatomyItems,
-          { y: 16, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.08,
-            ease: "power2.out",
-            duration: 0.65,
-            scrollTrigger: {
-              trigger: section.querySelector("[data-craft-beat='0']"),
-              start: "top 62%",
-              end: "center 52%",
-              scrub: 0.5,
-            },
-          }
-        );
-      }
+        const anatomyItems = section.querySelectorAll<HTMLElement>("[data-anatomy-item]");
+        const anatomyLines = section.querySelectorAll<HTMLElement>("[data-anatomy-line]");
 
-      const anatomyLines = section.querySelectorAll<HTMLElement>("[data-anatomy-line]");
-      if (anatomyLines.length > 0) {
-        gsap.fromTo(
-          anatomyLines,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            stagger: 0.08,
-            ease: "none",
-            duration: 0.55,
-            scrollTrigger: {
-              trigger: section.querySelector("[data-craft-beat='0']"),
-              start: "top 60%",
-              end: "center 50%",
-              scrub: 0.5,
+        if (anatomyLines.length > 0) {
+          beat0CopyTl.fromTo(
+            anatomyLines,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              stagger: 0.025,
+              ease: "none",
+              duration: 0.14,
             },
-          }
-        );
+            0.22
+          );
+        }
+        if (anatomyItems.length > 0) {
+          beat0CopyTl
+            .fromTo(
+              anatomyItems,
+              { y: 14, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                stagger: 0.03,
+                ease: "power2.out",
+                duration: 0.18,
+              },
+              0.24
+            )
+            .to(
+              anatomyItems,
+              {
+                y: -10,
+                opacity: 0,
+                stagger: 0.015,
+                ease: "power2.in",
+                duration: 0.14,
+              },
+              0.78
+            );
+        }
       }
 
       beats.forEach((beat, idx) => {
@@ -252,11 +260,12 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         />
       </div>
 
-      {/* Beat 0: Cup TENGAH dengan breakdown 3 komponen kiri + 3 kanan (tanpa berat 3D explode) */}
+      {/* Beat 0: Sticky/pinned agar pengguna berhenti melihat cup meledak kiri/kanan + baca 6 komponen, lalu menyatu */}
       <div
         data-craft-beat="0"
-        className="relative mx-auto flex min-h-[108svh] max-w-[1440px] flex-col justify-start px-4 pt-20 pb-20 sm:px-6 lg:px-8"
+        className="relative md:min-h-[260vh]"
       >
+        <div className="relative mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-start px-4 pt-20 pb-16 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:pb-12 lg:px-8">
         <span
           aria-hidden="true"
           data-beat-ghost
@@ -359,6 +368,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
             </li>
           ))}
         </ul>
+        </div>
       </div>
 
       {/* Beat 1: Langkah 01 (teks KIRI, angka ghost + gelas KANAN) */}

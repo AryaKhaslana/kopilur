@@ -15,13 +15,20 @@ export interface HeroCup3DProps {
 }
 
 const MAX_TILT_RAD = (6 * Math.PI) / 180;
-// Offset vertikal lokal (satuan Blender ~0.106 tinggi gelas) untuk efek exploded view 3D Beat 0.
-const EXPLODE_OFFSETS_Y: Readonly<Record<string, number>> = {
-  cup_rim: 0.042,
-  ice_layer: 0.02,
-  cup_label_uv: 0.005,
-  drink_surface: -0.012,
-  cup_body: -0.03,
+// Offset 3D lokal (satuan Blender ~0.106 tinggi gelas) agar 5 layer menyebar kiri/kanan/atas/bawah.
+interface ExplodeVector {
+  x: number;
+  y: number;
+  z: number;
+  rotZ: number;
+}
+
+const EXPLODE_VECTORS: Readonly<Record<string, ExplodeVector>> = {
+  cup_rim: { x: -0.044, y: 0.036, z: 0.015, rotZ: 0.16 },
+  ice_layer: { x: 0.046, y: 0.022, z: 0.02, rotZ: -0.14 },
+  cup_label_uv: { x: -0.048, y: 0.002, z: 0.024, rotZ: 0.08 },
+  drink_surface: { x: 0.038, y: -0.014, z: 0.01, rotZ: -0.06 },
+  cup_body: { x: 0, y: -0.03, z: -0.015, rotZ: 0 },
 };
 const TEXTURE_KEYS = [
   "map",
@@ -80,8 +87,13 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
 
   gltfScene.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
-    if (typeof obj.userData.baseY !== "number") {
-      obj.userData.baseY = obj.position.y;
+    if (!obj.userData.baseTransform) {
+      obj.userData.baseTransform = {
+        x: obj.position.x,
+        y: obj.position.y,
+        z: obj.position.z,
+        rotZ: obj.rotation.z,
+      };
     }
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     for (const mat of mats) {
@@ -219,16 +231,18 @@ export default function HeroCup3D({
       const applyExplode = (group: THREE.Group, amount: number) => {
         group.traverse((obj) => {
           if (!(obj instanceof THREE.Mesh)) return;
-          const baseY =
-            typeof obj.userData.baseY === "number"
-              ? obj.userData.baseY
-              : obj.position.y;
+          const base = obj.userData.baseTransform as ExplodeVector | undefined;
+          if (!base) return;
           const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
           const key = obj.name || mat?.name || "";
-          const offset = EXPLODE_OFFSETS_Y[key] ?? 0;
-          if (offset !== 0) {
-            obj.position.y = baseY + offset * amount;
-          }
+          const vec = EXPLODE_VECTORS[key];
+          if (!vec) return;
+          obj.position.set(
+            base.x + vec.x * amount,
+            base.y + vec.y * amount,
+            base.z + vec.z * amount
+          );
+          obj.rotation.z = base.rotZ + vec.rotZ * amount;
         });
       };
 
