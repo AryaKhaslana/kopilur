@@ -15,21 +15,21 @@ export interface HeroCup3DProps {
 }
 
 const MAX_TILT_RAD = (6 * Math.PI) / 180;
-// Posisi horizontal relatif terhadap visibleWidth (grid 5 kolom: 10%, 30%, 50%, 70%, 90%) untuk exploded view Beat 0.
+// Posisi horizontal relatif terhadap visibleWidth (sejajar 5 kolom grid-cols-5 di Beat 0).
 const EXPLODE_SLOT_FRACTION_X: Readonly<Record<string, number>> = {
-  cup_rim: -0.36,
-  cup_label_uv: -0.18,
+  cup_rim: -0.37,
+  cup_label_uv: -0.185,
   drink_surface: 0,
-  ice_layer: 0.18,
-  cup_body: 0.36,
+  ice_layer: 0.185,
+  cup_body: 0.37,
 };
 
-// Geser sedikit sumbu Y lokal agar tiap bagian melayang rata di satu baris pameran.
+// Geser sumbu Y lokal agar titik tengah tiap bagian sejajar di satu baris pameran.
 const EXPLODE_SHIFT_Y: Readonly<Record<string, number>> = {
-  cup_rim: -0.044,
+  cup_rim: -0.05,
   cup_label_uv: -0.01,
   drink_surface: 0.004,
-  ice_layer: -0.022,
+  ice_layer: -0.026,
   cup_body: 0.002,
 };
 
@@ -247,25 +247,41 @@ export default function HeroCup3D({
             : 16.2;
         const unitPerWorldX = 1 / Math.max(normScale * s.scale, 0.001);
 
-        group.traverse((obj) => {
-          if (!(obj instanceof THREE.Mesh)) return;
-          const base = obj.userData.baseTransform as BaseTransform | undefined;
-          if (!base) return;
-          const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-          const key = obj.name || mat?.name || "";
-          const slotFrac = EXPLODE_SLOT_FRACTION_X[key];
-          if (slotFrac === undefined) return;
+        // Di GLB, cup_body adalah parent dari 4 mesh lain; kurangi offset parent agar posisi dunia tiap komponen presisi.
+        const visit = (
+          obj: THREE.Object3D,
+          parentFracX: number,
+          parentShiftY: number
+        ) => {
+          let curFracX = parentFracX;
+          let curShiftY = parentShiftY;
 
-          const shiftX = slotFrac * visibleWidth * unitPerWorldX;
-          const shiftY = EXPLODE_SHIFT_Y[key] ?? 0;
+          if (obj instanceof THREE.Mesh) {
+            const base = obj.userData?.baseTransform as BaseTransform | undefined;
+            const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+            const key = obj.name || mat?.name || "";
+            const targetFracX = EXPLODE_SLOT_FRACTION_X[key];
+            if (base && targetFracX !== undefined) {
+              curFracX = targetFracX;
+              curShiftY = EXPLODE_SHIFT_Y[key] ?? 0;
+              const localShiftX =
+                (curFracX - parentFracX) * visibleWidth * unitPerWorldX;
+              const localShiftY = curShiftY - parentShiftY;
+              obj.position.set(
+                base.x + localShiftX * amount,
+                base.y + localShiftY * amount,
+                base.z
+              );
+              obj.rotation.z = base.rotZ;
+            }
+          }
 
-          obj.position.set(
-            base.x + shiftX * amount,
-            base.y + shiftY * amount,
-            base.z
-          );
-          obj.rotation.z = base.rotZ;
-        });
+          for (const child of obj.children ?? []) {
+            visit(child, curFracX, curShiftY);
+          }
+        };
+
+        visit(group, 0, 0);
       };
 
       if (mix <= 0.01) {
