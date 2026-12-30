@@ -161,7 +161,7 @@ export default function Menu() {
 
         <section
           aria-label="Filter, pencarian, dan urutan menu"
-          className="mt-8 flex flex-col gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-page)]/95 py-4 lg:sticky lg:top-16 lg:z-30 lg:flex-row lg:items-center lg:justify-between lg:backdrop-blur-sm"
+          className="mt-8 flex flex-col gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] py-4 lg:sticky lg:top-16 lg:z-30 lg:flex-row lg:items-center lg:justify-between"
         >
           <div
             role="tablist"
