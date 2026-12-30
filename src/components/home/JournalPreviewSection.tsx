@@ -24,6 +24,24 @@ export function JournalPreviewSection() {
     if (!root) return;
 
     const ctx = gsap.context(() => {
+      const rule = root.querySelector<HTMLElement>("[data-journal-rule]");
+      if (rule) {
+        gsap.fromTo(
+          rule,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: root,
+              start: "top 84%",
+              once: true,
+            },
+          }
+        );
+      }
+
       const cards = root.querySelectorAll<HTMLElement>("[data-journal-preview]");
       if (cards.length === 0) return;
       gsap.fromTo(
@@ -53,7 +71,12 @@ export function JournalPreviewSection() {
       ref={sectionRef}
       className="bg-[var(--color-light-page)] text-[var(--color-light-text)]"
     >
-      <div className="mx-auto max-w-[1440px] border-t border-[rgba(31,27,22,0.08)] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <div className="relative mx-auto max-w-[1440px] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+        <span
+          aria-hidden="true"
+          data-journal-rule
+          className="absolute inset-x-4 top-0 h-px origin-left bg-[rgba(31,27,22,0.12)] sm:inset-x-6 lg:inset-x-8"
+        />
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[48ch]">
             <p className="text-[13px] font-medium text-[var(--color-light-text-muted)]">

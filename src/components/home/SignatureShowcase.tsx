@@ -46,19 +46,38 @@ export function SignatureShowcase({
       data-theme="dark"
       data-cursor="Putar"
       aria-label="Menu signature KOPILUR"
-      className="relative bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[520vh]"
+      style={{ backgroundColor: variant.stageBg }}
+      className="relative text-[var(--color-dark-text)] transition-colors duration-[520ms] ease-[var(--ease-kopilur)] md:min-h-[520vh]"
     >
       <div className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip px-4 pt-14 pb-8 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:min-h-0 lg:px-8">
-        {/* Latar lengkung editorial tenang di belakang barisan 6 cangkir 3D */}
+        {/* Latar lengkung editorial tenang yang berganti tone sangrai sesuai varian cup 3D */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
-          <div className="absolute top-[22%] left-1/2 h-[78vh] w-[min(120vw,1080px)] -translate-x-1/2 rounded-t-[999px] border-t border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]" />
-          <div className="absolute inset-x-0 top-[14%] flex justify-center px-4">
-            <p className="font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.12)]">
+          <div
+            style={{ backgroundColor: variant.archBg }}
+            className="absolute top-[22%] left-1/2 h-[78vh] w-[min(120vw,1080px)] -translate-x-1/2 rounded-t-[999px] border-t border-[rgba(239,233,222,0.1)] transition-colors duration-[520ms] ease-[var(--ease-kopilur)]"
+          />
+          <div className="absolute inset-x-0 top-[14%] flex flex-col items-center gap-2 overflow-hidden px-4 py-1">
+            <p
+              key={variant.slug}
+              className="kopilur-watermark-enter font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.13)]"
+            >
               {variant.name}
             </p>
+            {variant.tastingNotes.length > 0 && (
+              <p
+                key={`notes-${variant.slug}`}
+                className="kopilur-watermark-enter hidden items-center gap-2 text-[12px] font-medium tracking-[0.02em] text-[rgba(239,233,222,0.62)] md:inline-flex"
+              >
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-[360ms]"
+                  style={{ backgroundColor: variant.accentIndicator }}
+                />
+                <span>{variant.tastingNotes.slice(0, 3).join(" · ")}</span>
+              </p>
+            )}
           </div>
         </div>
 

@@ -210,6 +210,21 @@ a:focus-visible .kopilur-roll-clone {
   transform: translateY(0);
 }
 
+@keyframes kopilur-watermark-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kopilur-watermark-enter {
+  animation: kopilur-watermark-enter 340ms var(--ease-kopilur) both;
+}
+
 /* Smooth scrolling Lenis */
 html.lenis,
 html.lenis body {

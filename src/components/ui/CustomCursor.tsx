@@ -196,6 +196,12 @@ export function CustomCursor() {
       applyVisualState();
     };
 
+    const handleScroll = () => {
+      if (!isVisible) return;
+      const el = document.elementFromPoint(pointerX, pointerY);
+      inspectTarget(el);
+    };
+
     const tick = () => {
       ringX += (pointerX - ringX) * RING_LERP;
       ringY += (pointerY - ringY) * RING_LERP;
@@ -218,6 +224,7 @@ export function CustomCursor() {
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("blur", handleMouseLeave);
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
 
@@ -226,6 +233,7 @@ export function CustomCursor() {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("blur", handleMouseLeave);
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
       document.documentElement.classList.remove("has-custom-cursor");

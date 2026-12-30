@@ -6,9 +6,32 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const STATEMENT_WORDS =
-  "Setiap cangkir di KOPILUR diracik saat dipesan agar keseimbangan rasa kopi, susu, dan gula aren tetap terjaga sampai tegukan terakhir.".split(
+  "Setiap cangkir di KOPILUR diracik saat dipesan agar keseimbangan kopi, susu, dan gula aren tetap terjaga.".split(
     " "
   );
+
+const CUP_PARTS = [
+  {
+    title: "Bibir gelas",
+    desc: "Tepian tipis melengkung agar nyaman saat diteguk langsung.",
+  },
+  {
+    title: "Sablon Kopilur",
+    desc: "Identitas racikan lokal di badan gelas tanpa kertas selongsong.",
+  },
+  {
+    title: "Kopi & susu",
+    desc: "Espresso harian, susu segar dingin, dan lapisan gula aren asli.",
+  },
+  {
+    title: "Es batu bening",
+    desc: "Menjaga suhu dingin lebih lama tanpa cepat mengencerkan rasa.",
+  },
+  {
+    title: "Gelas bening",
+    desc: "Menampilkan warna kopi, susu, dan gula aren secara utuh.",
+  },
+] as const;
 
 export interface CraftStorySectionProps {
   sectionRef?: RefObject<HTMLElement | null>;
@@ -56,9 +79,10 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       if (kinetic) {
         gsap.fromTo(
           kinetic,
-          { xPercent: 4 },
+          { xPercent: 4, color: "rgba(239, 233, 222, 0.24)" },
           {
             xPercent: -18,
+            color: "#e06d60",
             ease: "none",
             scrollTrigger: {
               trigger: kinetic,
@@ -86,22 +110,71 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         );
       }
 
-      if (words.length > 0) {
-        gsap.fromTo(
+      const beat0 = section.querySelector<HTMLElement>("[data-craft-beat='0']");
+      if (beat0 && words.length > 0) {
+        const beat0CopyTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: beat0,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.45,
+          },
+        });
+
+        beat0CopyTl.fromTo(
           words,
-          { opacity: 0.2 },
+          { opacity: 0.22 },
           {
             opacity: 1,
-            stagger: 0.08,
+            stagger: 0.015,
             ease: "none",
-            scrollTrigger: {
-              trigger: section.querySelector("[data-craft-beat='0']"),
-              start: "top 75%",
-              end: "bottom 45%",
-              scrub: 0.45,
-            },
-          }
+            duration: 0.24,
+          },
+          0
         );
+
+        const anatomyItems = section.querySelectorAll<HTMLElement>("[data-anatomy-item]");
+        const anatomyLines = section.querySelectorAll<HTMLElement>("[data-anatomy-line]");
+
+        if (anatomyLines.length > 0) {
+          beat0CopyTl.fromTo(
+            anatomyLines,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              stagger: 0.02,
+              ease: "none",
+              duration: 0.14,
+            },
+            0.16
+          );
+        }
+        if (anatomyItems.length > 0) {
+          beat0CopyTl
+            .fromTo(
+              anatomyItems,
+              { y: 16, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                stagger: 0.025,
+                ease: "power2.out",
+                duration: 0.16,
+              },
+              0.18
+            )
+            .to(
+              anatomyItems,
+              {
+                y: -8,
+                opacity: 0,
+                stagger: 0.015,
+                ease: "power2.in",
+                duration: 0.12,
+              },
+              0.74
+            );
+        }
       }
 
       beats.forEach((beat, idx) => {
@@ -180,38 +253,79 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         />
       </div>
 
-      {/* Beat 0: Paragraf highlight kata demi kata (teks KIRI, gelas KANAN) */}
+      {/* Beat 0: Sticky/pinned agar pengguna berhenti melihat cup meledak kiri/kanan + baca 6 komponen, lalu menyatu */}
       <div
         data-craft-beat="0"
-        className="relative mx-auto flex min-h-[100svh] max-w-[1440px] items-center px-4 py-24 sm:px-6 lg:px-8"
+        className="relative md:min-h-[260vh]"
       >
+        <div className="relative mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-start px-4 pt-20 pb-16 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:pb-12 lg:px-8">
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display pointer-events-none absolute top-1/2 right-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(8rem,18vw,17rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.035)] md:block"
+          className="font-display pointer-events-none absolute top-[62%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(8rem,18vw,16rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.03)] md:block"
         >
           Seduh
         </span>
 
-        <div className="grid w-full items-center gap-10 md:grid-cols-12">
-          <div className="relative z-30 md:col-span-5">
-            <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
-              Karakter seduhan
-            </p>
-            <h2 className="font-display mt-5 text-[clamp(1.65rem,2.75vw,2.5rem)] leading-[1.24] font-normal tracking-[-0.02em]">
-              {STATEMENT_WORDS.map((word, idx) => (
+        <div className="relative z-30 mx-auto max-w-[58ch] text-center">
+          <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
+            Karakter seduhan
+          </p>
+          <h2 className="font-display mt-3 text-[clamp(1.35rem,2.1vw,1.9rem)] leading-[1.3] font-normal tracking-[-0.02em]">
+            {STATEMENT_WORDS.map((word, idx) => (
+              <span
+                key={`${word}-${idx}`}
+                data-craft-word
+                className="inline-block pr-[0.24em] text-[var(--color-dark-text)]"
+                style={{ opacity: 0.2 }}
+              >
+                {word}
+              </span>
+            ))}
+          </h2>
+        </div>
+
+        {/* Desktop: 5 kolom tepat di bawah masing-masing komponen 3D yang menyebar horizontal */}
+        <ul className="relative z-30 mt-auto mb-6 hidden grid-cols-5 gap-4 px-2 md:grid lg:mb-10 lg:gap-6">
+          {CUP_PARTS.map((part) => (
+            <li
+              key={part.title}
+              data-anatomy-item
+              className="flex flex-col items-center text-center"
+            >
+              <span
+                aria-hidden="true"
+                className="mb-3 flex flex-col items-center"
+              >
+                <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
                 <span
-                  key={`${word}-${idx}`}
-                  data-craft-word
-                  className="inline-block pr-[0.26em] text-[var(--color-dark-text)]"
-                  style={{ opacity: 0.2 }}
-                >
-                  {word}
-                </span>
-              ))}
-            </h2>
-          </div>
-          <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
+                  data-anatomy-line
+                  className="block h-7 w-px origin-top bg-[rgba(239,233,222,0.28)]"
+                />
+              </span>
+              <p className="font-display text-[17px] leading-snug font-normal text-[var(--color-dark-text)] lg:text-[18px]">
+                {part.title}
+              </p>
+              <p className="mt-1.5 max-w-[22ch] text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)] lg:text-[13px]">
+                {part.desc}
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        {/* Mobile: grid 2 kolom bersih tanpa garis penunjuk */}
+        <ul className="relative z-30 mt-10 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[rgba(239,233,222,0.1)] pt-8 md:hidden">
+          {CUP_PARTS.map((part) => (
+            <li key={part.title} className="space-y-1">
+              <p className="font-display text-[16px] leading-snug font-normal text-[var(--color-dark-text)]">
+                {part.title}
+              </p>
+              <p className="text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+                {part.desc}
+              </p>
+            </li>
+          ))}
+        </ul>
         </div>
       </div>
 
@@ -379,18 +493,26 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </div>
       </div>
 
-      {/* Baris teks kinetik berbasis scroll (bukan marquee loop) menuju #ruang-kami */}
+      {/* Baris teks kinetik + lengkung krem menuju #ruang-kami (overflow-x-clip agar tak bisa ter-scroll horizontal) */}
       <div
         aria-hidden="true"
-        className="overflow-hidden border-t border-[rgba(239,233,222,0.08)] py-8 md:py-10"
+        className="relative overflow-x-clip border-t border-[rgba(239,233,222,0.08)] pt-10 md:pt-14"
       >
         <p
           data-kinetic-strip
-          className="font-display select-none whitespace-nowrap text-[clamp(2rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.22)] will-change-transform"
+          className="font-display select-none whitespace-nowrap pb-10 text-[clamp(2rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.24)] will-change-transform md:pb-14"
         >
           Seduh hangat · Teras sore · Kopi sedulur · Ambil tanpa antre · Seduh hangat · Teras sore
         </p>
       </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 96"
+        preserveAspectRatio="none"
+        className="relative -mb-[2px] block h-14 w-full fill-[var(--color-light-page)] md:h-24"
+      >
+        <path d="M0,78 Q720,0 1440,78 L1440,98 L0,98 Z" />
+      </svg>
     </section>
   );
 }

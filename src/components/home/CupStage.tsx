@@ -24,6 +24,7 @@ export interface CupTransformState {
   isStopped: boolean;
   lineupMix?: number;
   lineupProgress?: number;
+  explodeMix?: number;
 }
 
 export interface CupStageProps {

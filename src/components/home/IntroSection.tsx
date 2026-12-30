@@ -48,25 +48,87 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      const items = section.querySelectorAll<HTMLElement>("[data-intro-reveal]");
-      if (items.length === 0) return;
+      const headlineInner = section.querySelector<HTMLElement>("[data-intro-headline]");
+      if (headlineInner) {
+        gsap.fromTo(
+          headlineInner,
+          { yPercent: 105, opacity: 0.2 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.78,
+            ease: "power4.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 78%",
+              once: true,
+            },
+          }
+        );
+      }
 
-      gsap.fromTo(
-        items,
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 78%",
-            once: true,
+      const items = section.querySelectorAll<HTMLElement>("[data-intro-reveal]");
+      if (items.length > 0) {
+        gsap.fromTo(
+          items,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 76%",
+              once: true,
+            },
+          }
+        );
+      }
+
+      const countTarget = section.querySelector<HTMLElement>("[data-intro-count]");
+      if (countTarget) {
+        const finalValue = Number(countTarget.dataset.introCount ?? "14");
+        ScrollTrigger.create({
+          trigger: countTarget,
+          start: "top 88%",
+          once: true,
+          onEnter: () => {
+            const counter = { val: 0 };
+            gsap.to(counter, {
+              val: finalValue,
+              duration: 0.9,
+              ease: "power2.out",
+              onUpdate: () => {
+                countTarget.textContent = String(Math.round(counter.val));
+              },
+              onComplete: () => {
+                countTarget.textContent = String(finalValue);
+              },
+            });
           },
-        }
-      );
+        });
+      }
+
+      const rules = section.querySelectorAll<HTMLElement>("[data-intro-rule]");
+      if (rules.length > 0) {
+        gsap.fromTo(
+          rules,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: rules[0],
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+      }
 
       const accentBar = section.querySelector<HTMLElement>("[data-intro-progress]");
       if (accentBar) {
@@ -119,12 +181,14 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
         <div className="mx-auto w-full max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
           <div className="grid gap-12 md:grid-cols-12 md:items-stretch">
           <div className="relative z-30 max-w-[540px] md:col-span-6">
-            <h2
-              data-intro-reveal
-              className="font-display text-[clamp(2.25rem,4vw,3rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
-            >
-              Seduhan jujur untuk hari yang panjang
-            </h2>
+            <div className="overflow-hidden">
+              <h2
+                data-intro-headline
+                className="font-display text-[clamp(2.25rem,4vw,3rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)] will-change-transform"
+              >
+                Seduhan jujur untuk hari yang panjang
+              </h2>
+            </div>
             <p
               data-intro-reveal
               className="mt-5 text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
@@ -147,7 +211,10 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
                   <dt className="mt-1.5 text-[12px] leading-snug text-[var(--color-dark-text-secondary)]">
                     {fact.label}
                   </dt>
-                  <dd className="font-display tabular-nums whitespace-nowrap text-[clamp(1.25rem,1.6vw,1.5rem)] leading-tight font-normal text-[var(--color-dark-text)]">
+                  <dd
+                    data-intro-count={fact.value === "14" ? "14" : undefined}
+                    className="font-display tabular-nums whitespace-nowrap text-[clamp(1.25rem,1.6vw,1.5rem)] leading-tight font-normal text-[var(--color-dark-text)]"
+                  >
                     {fact.value}
                   </dd>
                 </div>
@@ -156,10 +223,15 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
 
             <ul
               data-intro-reveal
-              className="mt-8 divide-y divide-[rgba(239,233,222,0.08)] border-y border-[rgba(239,233,222,0.08)]"
+              className="mt-8"
             >
               {INTRO_HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
-                <li key={title} className="flex items-start gap-3 py-4">
+                <li key={title} className="relative flex items-start gap-3 py-4">
+                  <span
+                    aria-hidden="true"
+                    data-intro-rule
+                    className="absolute inset-x-0 top-0 h-px origin-left bg-[rgba(239,233,222,0.12)]"
+                  />
                   <Icon
                     className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-terracotta-ink-dark)]"
                     strokeWidth={1.5}
@@ -175,6 +247,12 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
                   </div>
                 </li>
               ))}
+              <li aria-hidden="true" className="relative h-px">
+                <span
+                  data-intro-rule
+                  className="absolute inset-x-0 top-0 h-px origin-left bg-[rgba(239,233,222,0.12)]"
+                />
+              </li>
             </ul>
 
             <div data-intro-reveal className="mt-6">

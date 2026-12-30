@@ -58,8 +58,7 @@ export function Journal() {
     return () => ctx.revert();
   }, [activeFilter]);
 
-  const lead = activeFilter === "Semua" ? filtered[0] : null;
-  const rest = lead ? filtered.slice(1) : filtered;
+  const isAsymmetricGrid = activeFilter === "Semua" && filtered.length >= 4;
 
   return (
     <main className="min-h-[100svh] bg-[var(--color-light-page)] pt-14 pb-20 text-[var(--color-light-text)] sm:pt-20 md:pb-28">
@@ -107,46 +106,66 @@ export function Journal() {
           })}
         </div>
 
-        <div ref={gridRef} className="mt-8 space-y-10">
-          {lead && (
-            <Link
-              to={`/kabar/${lead.slug}`}
-              data-journal-card
-              data-cursor="Baca"
-              className="group grid gap-6 overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-4 transition-colors duration-[180ms] hover:border-[rgba(31,27,22,0.2)] md:grid-cols-12 md:items-center md:gap-8 md:p-5"
-            >
-              <div className="overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] aspect-[16/10] md:col-span-6">
-                <SafeImage
-                  src={lead.coverImage}
-                  alt={lead.coverAlt}
-                  fallbackLabel={lead.title}
-                  accentColor="#dfd5c7"
-                  width={800}
-                  height={500}
-                  priority
-                  className="h-full w-full object-cover object-center transition-transform duration-[380ms] ease-[var(--ease-kopilur)] group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="space-y-3 p-1 md:col-span-6 md:p-3">
-                <p className="text-[12px] font-medium text-[var(--color-terracotta)]">
-                  {lead.category} · {lead.readTime}
-                </p>
-                <h2 className="font-display text-[clamp(1.75rem,3vw,2.65rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--color-light-text)] transition-colors duration-[160ms] group-hover:text-[var(--color-terracotta)]">
-                  {lead.title}
-                </h2>
-                <p className="max-w-[50ch] text-[15px] leading-relaxed text-[var(--color-light-text-secondary)]">
-                  {lead.excerpt}
-                </p>
-                <p className="pt-2 text-[13px] text-[var(--color-light-text-muted)]">
-                  {lead.dateLabel}
-                </p>
-              </div>
-            </Link>
-          )}
-
-          {rest.length > 0 && (
+        <div ref={gridRef} className="mt-8">
+          {isAsymmetricGrid ? (
+            <div className="grid gap-6 md:grid-cols-12">
+              {filtered.map((entry, idx) => {
+                const isWide = idx === 0 || idx === 3;
+                return (
+                  <Link
+                    key={entry.slug}
+                    to={`/kabar/${entry.slug}`}
+                    data-journal-card
+                    data-cursor="Baca"
+                    className={`group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-3.5 transition-colors duration-[180ms] hover:border-[rgba(31,27,22,0.22)] sm:p-4 ${
+                      isWide ? "md:col-span-7" : "md:col-span-5"
+                    }`}
+                  >
+                    <div
+                      className={`w-full overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] ${
+                        isWide ? "aspect-[16/10]" : "aspect-[4/3] md:aspect-[16/14]"
+                      }`}
+                    >
+                      <SafeImage
+                        src={entry.coverImage}
+                        alt={entry.coverAlt}
+                        fallbackLabel={entry.title}
+                        accentColor="#dfd5c7"
+                        width={isWide ? 900 : 640}
+                        height={isWide ? 560 : 540}
+                        priority={idx < 2}
+                        className="h-full w-full object-cover object-center transition-transform duration-[380ms] ease-[var(--ease-kopilur)] group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between gap-4 px-1 pt-4 pb-1">
+                      <div className="space-y-2">
+                        <p className="text-[12px] font-medium text-[var(--color-terracotta)]">
+                          {entry.category} · {entry.readTime}
+                        </p>
+                        <h2
+                          className={`font-display font-normal tracking-[-0.015em] text-[var(--color-light-text)] transition-colors duration-[160ms] group-hover:text-[var(--color-terracotta)] ${
+                            isWide
+                              ? "text-[clamp(1.5rem,2.4vw,2.15rem)] leading-[1.12]"
+                              : "text-[22px] leading-[1.2]"
+                          }`}
+                        >
+                          {entry.title}
+                        </h2>
+                        <p className="max-w-[56ch] text-[14px] leading-relaxed text-[var(--color-light-text-secondary)]">
+                          {entry.excerpt}
+                        </p>
+                      </div>
+                      <p className="text-[12px] text-[var(--color-light-text-muted)]">
+                        {entry.dateLabel}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((entry) => (
+              {filtered.map((entry) => (
                 <Link
                   key={entry.slug}
                   to={`/kabar/${entry.slug}`}
