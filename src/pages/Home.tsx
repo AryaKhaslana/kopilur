@@ -46,51 +46,67 @@ const SHOWCASE_POSE = {
   rotZ: 0,
   scale: 1,
   lineupMix: 1,
+  explodeMix: 0,
 };
 const CRAFT_POSE_START = {
   xPercent: 0,
   yVh: 10,
-  rotX: 0.14,
-  rotY: -0.18,
+  rotX: 0.16,
+  rotY: 0.45,
   rotZ: 0,
-  scale: 0.84,
+  scale: 0.78,
   lineupMix: 0,
+  explodeMix: 1,
+};
+const CRAFT_POSE_EXPLODE_SPIN = {
+  xPercent: 0,
+  yVh: 10,
+  rotX: 0.18,
+  rotY: Math.PI * 1.15,
+  rotZ: 0.04,
+  scale: 0.78,
+  lineupMix: 0,
+  explodeMix: 1,
 };
 const CRAFT_POSE_STEP_1 = {
   xPercent: 25,
   yVh: 2,
   rotX: 0.22,
-  rotY: 0.85,
+  rotY: Math.PI * 2 + 0.15,
   rotZ: -0.04,
   scale: 0.96,
   lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_ARC_MID = {
   xPercent: 0,
   yVh: 5,
   rotX: 0.24,
-  rotY: 1.75,
+  rotY: Math.PI * 2 + 1.45,
   rotZ: 0.14,
   scale: 0.84,
   lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_STEP_2 = {
   xPercent: -25,
   yVh: 0,
   rotX: 0.14,
-  rotY: 2.65,
+  rotY: Math.PI * 2 + 2.65,
   rotZ: -0.05,
   scale: 0.96,
   lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_STEP_3 = {
   xPercent: 0,
   yVh: -16,
   rotX: 0.12,
-  rotY: Math.PI * 2 - 0.24,
+  rotY: Math.PI * 4 - 0.24,
   rotZ: 0,
   scale: 0.72,
   lineupMix: 0,
+  explodeMix: 0,
 };
 
 export function Home({ onThemeChange }: HomeProps) {
@@ -116,6 +132,7 @@ export function Home({ onThemeChange }: HomeProps) {
     activeVariantIndex: 0,
     isStopped: false,
     lineupProgress: 0,
+    explodeMix: 0,
   });
 
   useEffect(() => {
@@ -263,25 +280,30 @@ export function Home({ onThemeChange }: HomeProps) {
               {
                 ...CRAFT_POSE_START,
                 ease: "power1.out",
-                duration: 0.18,
+                duration: 0.15,
                 immediateRender: false,
               },
               0
             )
             .to(
               cupStateRef.current,
-              { ...CRAFT_POSE_STEP_1, ease: "none", duration: 0.22 },
-              0.18
+              { ...CRAFT_POSE_EXPLODE_SPIN, ease: "none", duration: 0.12 },
+              0.15
             )
             .to(
               cupStateRef.current,
-              { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.16 },
-              0.4
+              { ...CRAFT_POSE_STEP_1, ease: "power1.inOut", duration: 0.15 },
+              0.27
             )
             .to(
               cupStateRef.current,
-              { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.17 },
-              0.56
+              { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.15 },
+              0.42
+            )
+            .to(
+              cupStateRef.current,
+              { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.16 },
+              0.57
             )
             .to(
               cupStateRef.current,

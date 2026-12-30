@@ -15,6 +15,14 @@ export interface HeroCup3DProps {
 }
 
 const MAX_TILT_RAD = (6 * Math.PI) / 180;
+// Offset vertikal lokal (satuan Blender ~0.106 tinggi gelas) untuk efek exploded view 3D Beat 0.
+const EXPLODE_OFFSETS_Y: Readonly<Record<string, number>> = {
+  cup_rim: 0.042,
+  ice_layer: 0.02,
+  cup_label_uv: 0.005,
+  drink_surface: -0.012,
+  cup_body: -0.03,
+};
 const TEXTURE_KEYS = [
   "map",
   "normalMap",
@@ -72,6 +80,9 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
 
   gltfScene.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
+    if (typeof obj.userData.baseY !== "number") {
+      obj.userData.baseY = obj.position.y;
+    }
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     for (const mat of mats) {
       if (!mat) continue;
@@ -203,6 +214,23 @@ export default function HeroCup3D({
 
       const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
       const cursor = s.lineupProgress ?? s.activeVariantIndex;
+      const explode = Math.min(1, Math.max(0, s.explodeMix ?? 0));
+
+      const applyExplode = (group: THREE.Group, amount: number) => {
+        group.traverse((obj) => {
+          if (!(obj instanceof THREE.Mesh)) return;
+          const baseY =
+            typeof obj.userData.baseY === "number"
+              ? obj.userData.baseY
+              : obj.position.y;
+          const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          const key = obj.name || mat?.name || "";
+          const offset = EXPLODE_OFFSETS_Y[key] ?? 0;
+          if (offset !== 0) {
+            obj.position.y = baseY + offset * amount;
+          }
+        });
+      };
 
       if (mix <= 0.01) {
         const activeIdx =
@@ -212,6 +240,7 @@ export default function HeroCup3D({
           group.position.set(0, 0, 0);
           group.rotation.set(0, 0, 0);
           group.scale.setScalar(1);
+          applyExplode(group, idx === activeIdx ? explode : 0);
         }
         return;
       }
@@ -233,6 +262,7 @@ export default function HeroCup3D({
         group.position.set(targetX * mix, targetY * mix, targetZ * mix);
         group.rotation.set(0, targetRotY * mix, targetRotZ * mix);
         group.scale.setScalar(1 + (targetScale - 1) * mix);
+        applyExplode(group, 0);
       }
     };
 
@@ -414,7 +444,7 @@ export default function HeroCup3D({
         Math.abs(dragVelocityY) > 0 ||
         Math.abs(dragOffsetY) > 0;
 
-      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
+      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${(s.explodeMix ?? 0).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
 
       if (needsRender || tiltMoving || signature !== lastRenderedSignature) {
         applyPose();
