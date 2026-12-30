@@ -59,14 +59,14 @@ export function HeroSection({
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
               to="/menu"
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+              className="kopilur-btn inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7]"
             >
               Lihat menu
             </Link>
             <button
               type="button"
               onClick={onExploreSpace}
-              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-[var(--radius-control-lg)] border border-[rgba(239,233,222,0.16)] bg-transparent px-6 text-[14px] font-medium text-[var(--color-dark-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-dark-raised)]"
+              className="kopilur-btn kopilur-btn--dark inline-flex h-12 cursor-pointer items-center justify-center rounded-[var(--radius-control-lg)] border border-[rgba(239,233,222,0.16)] bg-transparent px-6 text-[14px] font-medium text-[var(--color-dark-text)]"
             >
               Jelajahi suasana
             </button>

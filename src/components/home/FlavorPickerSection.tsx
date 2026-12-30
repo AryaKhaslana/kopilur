@@ -92,7 +92,7 @@ const MATCH_MAP: Record<
 export function FlavorPickerSection() {
   const [taste, setTaste] = useState<TasteKey>("creamy");
   const [moment, setMoment] = useState<MomentKey>("sore");
-  const [added, setAdded] = useState(false);
+  const [addedMode, setAddedMode] = useState<"drink" | "duet" | null>(null);
   const { addItem } = useCart();
   const resultRef = useRef<HTMLDivElement | null>(null);
 
@@ -104,11 +104,12 @@ export function FlavorPickerSection() {
       MENU_ITEMS.find((item) => item.slug === spec.snack) ??
       MENU_ITEMS.find((item) => item.category === "Camilan") ??
       null;
-    return { drink, snack, reason: spec.reason };
+    const duetTotal = drink.basePrice + (snack?.basePrice ?? 0);
+    return { drink, snack, duetTotal, reason: spec.reason };
   }, [taste, moment]);
 
   useEffect(() => {
-    setAdded(false);
+    setAddedMode(null);
     if (
       typeof window === "undefined" ||
       typeof window.matchMedia !== "function" ||
@@ -125,10 +126,10 @@ export function FlavorPickerSection() {
   }, [taste, moment]);
 
   useEffect(() => {
-    if (!added) return;
-    const timer = window.setTimeout(() => setAdded(false), 1500);
+    if (!addedMode) return;
+    const timer = window.setTimeout(() => setAddedMode(null), 1500);
     return () => window.clearTimeout(timer);
-  }, [added]);
+  }, [addedMode]);
 
   return (
     <section
@@ -137,7 +138,7 @@ export function FlavorPickerSection() {
     >
       <div className="mx-auto max-w-[1440px] border-t border-[rgba(31,27,22,0.08)] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <div className="space-y-6 lg:col-span-6">
+          <div className="space-y-6 lg:col-span-5">
             <div>
               <p className="text-[13px] font-medium text-[var(--color-light-text-muted)]">
                 Bingung pilih?
@@ -205,76 +206,110 @@ export function FlavorPickerSection() {
 
           <div
             ref={resultRef}
-            className="rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-5 sm:p-7 lg:col-span-6"
+            className="rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-5 sm:p-7 lg:col-span-7"
           >
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <Link
-                to={`/menu/${match.drink.slug}`}
-                className="aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] sm:w-44"
-              >
-                <SafeImage
-                  src={match.drink.image}
-                  alt={match.drink.name}
-                  fallbackLabel={match.drink.name}
-                  accentColor={match.drink.accentColor}
-                  width={240}
-                  height={300}
-                  className="h-full w-full object-cover"
-                />
-              </Link>
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              {/* Foto duet minuman + camilan pasangan */}
+              <div className="flex shrink-0 items-center justify-center gap-2.5">
+                <Link
+                  to={`/menu/${match.drink.slug}`}
+                  className="aspect-[4/5] w-32 overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] sm:w-36"
+                >
+                  <SafeImage
+                    src={match.drink.image}
+                    alt={match.drink.name}
+                    fallbackLabel={match.drink.name}
+                    accentColor={match.drink.accentColor}
+                    width={220}
+                    height={275}
+                    className="h-full w-full object-cover transition-transform duration-[300ms] ease-[var(--ease-kopilur)] hover:scale-[1.04]"
+                  />
+                </Link>
+                {match.snack && (
+                  <>
+                    <span
+                      className="text-[14px] font-medium text-[var(--color-light-text-muted)]"
+                      aria-hidden="true"
+                    >
+                      +
+                    </span>
+                    <Link
+                      to={`/menu/${match.snack.slug}`}
+                      className="aspect-[4/5] w-28 overflow-hidden rounded-[12px] bg-[var(--color-light-raised)] sm:w-32"
+                    >
+                      <SafeImage
+                        src={match.snack.image}
+                        alt={match.snack.name}
+                        fallbackLabel={match.snack.name}
+                        accentColor={match.snack.accentColor}
+                        width={200}
+                        height={250}
+                        className="h-full w-full object-cover transition-transform duration-[300ms] ease-[var(--ease-kopilur)] hover:scale-[1.04]"
+                      />
+                    </Link>
+                  </>
+                )}
+              </div>
 
               <div className="flex flex-1 flex-col justify-between gap-4">
                 <div>
                   <p className="text-[12px] font-medium text-[var(--color-terracotta)]">
-                    Rekomendasi buat kamu
+                    Rekomendasi duet buat kamu
                   </p>
-                  <h3 className="font-display mt-1 text-[clamp(1.6rem,2.6vw,2.15rem)] leading-[1.1] font-normal text-[var(--color-light-text)]">
+                  <h3 className="font-display mt-1 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.12] font-normal text-[var(--color-light-text)]">
                     {match.drink.name}
+                    {match.snack ? ` + ${match.snack.name}` : ""}
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-light-text-secondary)]">
                     {match.reason}
                   </p>
-                  {match.snack && (
-                    <p className="mt-3 text-[13px] text-[var(--color-light-text-muted)]">
-                      Pas bareng{" "}
-                      <Link
-                        to={`/menu/${match.snack.slug}`}
-                        className="font-medium text-[var(--color-light-text)] underline underline-offset-4 hover:text-[var(--color-terracotta)]"
-                      >
-                        {match.snack.name}
-                      </Link>
-                    </p>
-                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(31,27,22,0.08)] pt-4">
-                  <span className="tabular-nums text-[18px] font-medium text-[var(--color-light-text)]">
-                    {formatRupiah(match.drink.basePrice)}
-                  </span>
+                  <div>
+                    <p className="tabular-nums text-[18px] font-medium text-[var(--color-light-text)]">
+                      {formatRupiah(match.duetTotal)}
+                    </p>
+                    <p className="tabular-nums text-[12px] text-[var(--color-light-text-muted)]">
+                      Minuman saja {formatRupiah(match.drink.basePrice)}
+                    </p>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      to={`/menu/${match.drink.slug}`}
-                      className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-page)] px-4 text-[13px] font-medium text-[var(--color-light-text)] hover:bg-[var(--color-light-raised)]"
-                    >
-                      Atur racikan
-                    </Link>
                     <button
                       type="button"
                       onClick={() => {
                         addItem(match.drink);
-                        setAdded(true);
+                        setAddedMode("drink");
                       }}
-                      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-4 text-[13px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)]"
+                      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-page)] px-3.5 text-[13px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)]"
                     >
-                      {added ? (
+                      {addedMode === "drink" ? (
+                        <>
+                          <Check className="h-4 w-4 text-[var(--color-positive-light)]" aria-hidden="true" />
+                          <span>Masuk</span>
+                        </>
+                      ) : (
+                        <span>Minuman saja</span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addItem(match.drink);
+                        if (match.snack) addItem(match.snack);
+                        setAddedMode("duet");
+                      }}
+                      className="kopilur-btn inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-4 text-[13px] font-medium text-[#fdfbf7]"
+                    >
+                      {addedMode === "duet" ? (
                         <>
                           <Check className="h-4 w-4" aria-hidden="true" />
-                          <span>Masuk</span>
+                          <span>Masuk duet</span>
                         </>
                       ) : (
                         <>
                           <Plus className="h-4 w-4" aria-hidden="true" />
-                          <span>Tambah</span>
+                          <span>Tambah duet</span>
                         </>
                       )}
                     </button>

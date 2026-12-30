@@ -8,6 +8,7 @@ import { SafeImage } from "../ui/SafeImage";
 import { HomeMenuSection } from "./HomeMenuSection";
 import { FlavorPickerSection } from "./FlavorPickerSection";
 import { JournalPreviewSection } from "./JournalPreviewSection";
+import { QuoteBandSection } from "./QuoteBandSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -179,6 +180,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       <HomeMenuSection />
       <FlavorPickerSection />
       <JournalPreviewSection />
+      <QuoteBandSection />
 
       <div
         data-space-cta-wrap
@@ -188,7 +190,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="relative -mt-[2px] block h-10 w-full fill-[var(--color-light-page)] md:h-16"
+          className="relative -mt-[2px] block h-10 w-full fill-[#2b1e16] md:h-16"
         >
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
@@ -265,13 +267,13 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/menu"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                className="kopilur-btn inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7]"
               >
                 Lihat semua menu
               </Link>
               <Link
                 to="/tentang"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-page)]"
+                className="kopilur-btn kopilur-btn--light inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)]"
               >
                 Cerita & lokasi
               </Link>

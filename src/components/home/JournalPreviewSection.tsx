@@ -77,6 +77,7 @@ export function JournalPreviewSection() {
               key={entry.slug}
               to={`/kabar/${entry.slug}`}
               data-journal-preview
+              data-cursor="Baca"
               className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-card)] p-3 transition-colors duration-[180ms] hover:border-[rgba(31,27,22,0.2)]"
             >
               <div className="aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[var(--color-light-raised)]">

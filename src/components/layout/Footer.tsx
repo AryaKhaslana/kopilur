@@ -33,7 +33,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Beranda
                 </Link>
@@ -41,7 +41,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/menu"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Menu
                 </Link>
@@ -49,7 +49,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/suasana"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Suasana
                 </Link>
@@ -57,7 +57,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/kabar"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Kabar
                 </Link>
@@ -65,7 +65,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/tentang"
-                  className="transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:text-[var(--color-dark-text)]"
                 >
                   Tentang
                 </Link>
@@ -84,7 +84,7 @@ export function Footer() {
                   href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors duration-[160ms] hover:text-[var(--color-dark-text)]"
+                  className="kopilur-link transition-colors duration-[160ms] hover:text-[var(--color-dark-text)]"
                 >
                   WhatsApp +{STORE_CONFIG.whatsappNumber}
                 </a>
@@ -95,7 +95,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-[rgba(239,233,222,0.08)] pt-6 text-[13px] text-[var(--color-dark-text-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p className="tabular-nums">&copy; 2026 KOPILUR — Kopi Sedulur</p>
+          <p className="tabular-nums">&copy; 2026 KOPILUR · Kopi Sedulur</p>
           <p>Sidoarjo, Jawa Timur</p>
         </div>
       </div>

@@ -223,16 +223,16 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display tabular-nums pointer-events-none absolute top-1/2 right-[10%] z-10 hidden -translate-y-1/2 select-none text-[clamp(10rem,22vw,20rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
+          className="font-display pointer-events-none absolute top-1/2 right-[10%] z-10 hidden -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
         >
-          01
+          Pilih
         </span>
 
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
           <div className="relative z-30 space-y-5 md:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
-                01
+              <span className="text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+                Pertama
               </span>
               <span
                 aria-hidden="true"
@@ -276,17 +276,17 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display tabular-nums pointer-events-none absolute top-1/2 left-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(10rem,22vw,20rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
+          className="font-display pointer-events-none absolute top-1/2 left-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
         >
-          02
+          Atur
         </span>
 
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
           <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
           <div className="relative z-30 space-y-5 md:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
-                02
+              <span className="text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+                Kedua
               </span>
               <span
                 aria-hidden="true"
@@ -329,15 +329,15 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display tabular-nums pointer-events-none absolute top-[26%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(10rem,22vw,20rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.04)] md:block"
+          className="font-display pointer-events-none absolute top-[26%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.04)] md:block"
         >
-          03
+          Kirim
         </span>
 
         <div className="relative z-30 mx-auto max-w-[560px] space-y-5">
           <div className="mx-auto flex max-w-[260px] items-center gap-3">
-            <span className="tabular-nums text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
-              03
+            <span className="text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+              Ketiga
             </span>
             <span
               aria-hidden="true"
@@ -371,7 +371,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
           <div data-beat-reveal className="pt-2">
             <Link
               to="/menu"
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-7 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+              className="kopilur-btn inline-flex h-12 items-center justify-center rounded-[var(--radius-control-lg)] bg-[var(--color-terracotta)] px-7 text-[14px] font-medium text-[#fdfbf7]"
             >
               Mulai pilih menu
             </Link>

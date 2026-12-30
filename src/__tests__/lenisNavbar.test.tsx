@@ -142,14 +142,14 @@ describe("NotFound", () => {
   });
 
   it("sets 404 document title while mounted and restores previous title on unmount", () => {
-    document.title = "KOPILUR — Kopi Sedulur";
+    document.title = "KOPILUR | Kopi Sedulur";
     const { unmount } = render(
       <MemoryRouter>
         <NotFound />
       </MemoryRouter>
     );
-    expect(document.title).toBe("404 — Halaman tidak ditemukan | KOPILUR");
+    expect(document.title).toBe("404 · Halaman tidak ditemukan | KOPILUR");
     unmount();
-    expect(document.title).toBe("KOPILUR — Kopi Sedulur");
+    expect(document.title).toBe("KOPILUR | Kopi Sedulur");
   });
 });

@@ -166,10 +166,14 @@ export function Cart() {
             </p>
             <Link
               to="/menu"
-              className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)]"
+              className="kopilur-btn group mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7]"
             >
               <span>Jelajahi menu</span>
-              <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-[180ms] ease-[var(--ease-kopilur)] group-hover:translate-x-0.5"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </Link>
           </section>
         ) : (
@@ -492,7 +496,7 @@ export function Cart() {
               <button
                 type="button"
                 onClick={handleCheckout}
-                className="mt-5 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                className="kopilur-btn mt-5 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
               >
                 Pratinjau pesan WhatsApp
               </button>
