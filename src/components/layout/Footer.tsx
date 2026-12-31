@@ -138,7 +138,10 @@ export function Footer() {
                   className="kopilur-link transition-colors duration-[160ms] hover:text-[var(--color-dark-text)]"
                 >
                   WhatsApp +{STORE_CONFIG.whatsappNumber}
-                </a>
+                </a>{" "}
+                <span className="text-[12px] text-[var(--color-dark-text-muted)]">
+                  (simulasi)
+                </span>
               </p>
               <p>
                 <a

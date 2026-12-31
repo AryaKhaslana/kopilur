@@ -76,7 +76,7 @@ export function MenuCard({
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           <Link
             to={`/menu/${item.slug}`}
-            className="kopilur-link py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-[160ms] hover:text-[var(--text-primary)]"
+            className="kopilur-link py-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-[160ms] hover:text-[var(--text-primary)] sm:py-2"
           >
             Pilih racikan
           </Link>
