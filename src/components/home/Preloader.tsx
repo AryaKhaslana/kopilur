@@ -124,21 +124,27 @@ export function Preloader({
   if (isDone) return null;
 
   const counterText = `${String(progress).padStart(3, "0")}%`;
+  const stageCaption =
+    progress < 45
+      ? "Menyiapkan seduhan..."
+      : progress < 92
+        ? "Menata cangkir..."
+        : "Siap dinikmati";
 
   return (
     <div
       role="status"
       aria-label="Memuat KOPILUR"
-      className={`fixed inset-0 z-[100] flex h-[100svh] items-center justify-center bg-[var(--color-dark-deepest)] transition-[opacity,transform] duration-[400ms] ease-[var(--ease-kopilur)] ${
-        isExiting
-          ? "pointer-events-none -translate-y-6 opacity-0"
-          : "translate-y-0 opacity-100"
-      }`}
+      className="fixed inset-0 z-[100] flex h-[100svh] items-center justify-center overflow-hidden bg-[var(--color-dark-deepest)] transition-[clip-path,opacity] duration-[400ms] ease-[var(--ease-kopilur)]"
+      style={{
+        clipPath: isExiting ? "inset(0 0 100% 0)" : "inset(0 0 0% 0)",
+        pointerEvents: isExiting ? "none" : "auto",
+      }}
     >
       <div className="relative select-none px-4">
         <span
           className="font-display block text-[clamp(3.25rem,14vw,11rem)] leading-none font-medium tracking-[-0.03em] text-transparent"
-          style={{ WebkitTextStroke: "1px rgba(239, 233, 222, 0.28)" }}
+          style={{ WebkitTextStroke: "1px rgba(239, 233, 222, 0.24)" }}
         >
           KOPILUR
         </span>
@@ -151,9 +157,23 @@ export function Preloader({
         </span>
       </div>
 
-      <span className="tabular-nums absolute right-4 bottom-6 text-[14px] font-normal text-[var(--color-dark-text-secondary)] sm:right-8">
+      <span className="absolute bottom-6 left-4 text-[13px] font-normal tracking-[0.01em] text-[var(--color-dark-text-secondary)] sm:bottom-8 sm:left-8">
+        {stageCaption}
+      </span>
+
+      <span className="font-display tabular-nums absolute right-4 bottom-5 text-[clamp(2.5rem,7.2vw,5.5rem)] leading-[0.88] font-normal tracking-[-0.03em] text-[var(--color-dark-text)] sm:right-8 sm:bottom-7">
         {counterText}
       </span>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[rgba(239,233,222,0.08)]"
+      >
+        <div
+          className="h-full w-full origin-left bg-[var(--color-terracotta-ink-dark)]"
+          style={{ transform: `scaleX(${progress / 100})` }}
+        />
+      </div>
     </div>
   );
 }

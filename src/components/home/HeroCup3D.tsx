@@ -227,17 +227,18 @@ export default function HeroCup3D({
       const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
       const visibleWidth = visibleHeight * camera.aspect;
 
-      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
-      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
-      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
-      cupPivot.rotation.x = s.rotX + currentTiltX;
-      cupPivot.rotation.y = s.rotY + currentTiltY + dragOffsetY;
-      cupPivot.rotation.z = s.rotZ ?? 0;
-      cupPivot.scale.setScalar(s.scale);
-
       const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
       const cursor = s.lineupProgress ?? s.activeVariantIndex;
       const explode = Math.min(1, Math.max(0, s.explodeMix ?? 0));
+      const lockSingleRotation = explode > 0.05;
+
+      // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
+      cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
+      cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
+      cupPivot.rotation.x = s.rotX + (mix > 0.01 || lockSingleRotation ? 0 : currentTiltX);
+      cupPivot.rotation.y = s.rotY + (mix > 0.01 || lockSingleRotation ? 0 : currentTiltY + dragOffsetY);
+      cupPivot.rotation.z = s.rotZ ?? 0;
+      cupPivot.scale.setScalar(s.scale);
 
       const applyExplode = (group: THREE.Group, amount: number) => {
         const innerScene = group.children?.[0];
@@ -297,8 +298,9 @@ export default function HeroCup3D({
         return;
       }
 
-      // Tata 6 model 3D berdampingan di atas lengkungan halus seperti showcase referensi.
+      // Tata 6 model 3D berdampingan; drag hanya memutar cup aktif di tengah agar barisan tidak ikut berputar.
       const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
+      const centerIdx = Math.round(cursor);
       for (const [idx, group] of modelCache.entries()) {
         const offset = idx - cursor;
         const absOffset = Math.abs(offset);
@@ -310,9 +312,10 @@ export default function HeroCup3D({
         const targetRotZ = -offset * 0.11;
         const targetRotY = -offset * 0.22;
         const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+        const selfSpin = idx === centerIdx ? dragOffsetY + currentTiltY * 0.6 : 0;
 
         group.position.set(targetX * mix, targetY * mix, targetZ * mix);
-        group.rotation.set(0, targetRotY * mix, targetRotZ * mix);
+        group.rotation.set(0, targetRotY * mix + selfSpin, targetRotZ * mix);
         group.scale.setScalar(1 + (targetScale - 1) * mix);
         applyExplode(group, 0);
       }
@@ -430,6 +433,8 @@ export default function HeroCup3D({
       isDragging = true;
       lastDragX = event.clientX;
       dragVelocityY = 0;
+      document.body.style.userSelect = "none";
+      window.getSelection()?.removeAllRanges();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -450,6 +455,7 @@ export default function HeroCup3D({
 
     const handlePointerUp = () => {
       isDragging = false;
+      document.body.style.userSelect = "";
     };
 
     const handleContextLost = (event: Event) => {
@@ -534,6 +540,7 @@ export default function HeroCup3D({
 
     return () => {
       disposed = true;
+      document.body.style.userSelect = "";
       syncVariantRef.current = null;
       setLoopRunningRef.current = null;
       stopLoop();

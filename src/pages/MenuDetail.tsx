@@ -74,7 +74,6 @@ export default function MenuDetail() {
   const [selectedSugar, setSelectedSugar] =
     useState<SugarLevel>("Normal Sugar");
   const [qty, setQty] = useState<number>(1);
-  const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
   useEffect(() => {
     document.title = item
@@ -89,7 +88,6 @@ export default function MenuDetail() {
     setSelectedIce("Normal Ice");
     setSelectedSugar("Normal Sugar");
     setQty(1);
-    setAddedFeedback(false);
   }, [item]);
 
   if (!item) {
@@ -129,7 +127,6 @@ export default function MenuDetail() {
       },
       qty
     );
-    setAddedFeedback(true);
     navigate("/keranjang");
   };
 
@@ -406,15 +403,6 @@ export default function MenuDetail() {
                   </button>
                 </div>
               </div>
-
-              {addedFeedback && (
-                <p
-                  role="status"
-                  className="mt-4 text-sm font-medium text-[var(--color-positive-light)]"
-                >
-                  Ditambahkan ke keranjang.
-                </p>
-              )}
             </section>
 
             {pairingItem && (

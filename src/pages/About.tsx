@@ -360,6 +360,9 @@ export function About() {
                   <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>Hubungi lewat WhatsApp</span>
                 </a>
+                <span className="text-[12px] text-[var(--color-light-text-muted)]">
+                  Nomor demo simulasi
+                </span>
               </div>
             </div>
 
