@@ -45,16 +45,49 @@ export interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+const PROMO_STORAGE_KEY = "kopilur_promo_v1";
+
+function loadStoredPromo(): string {
+  try {
+    const raw =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem(PROMO_STORAGE_KEY)
+        : null;
+    if (!raw) return "";
+    const normalized = raw.trim().toUpperCase();
+    return isValidPromoCode(normalized) ? normalized : "";
+  } catch {
+    return "";
+  }
+}
+
+function saveStoredPromo(code: string): void {
+  try {
+    if (typeof window === "undefined") return;
+    if (code) {
+      window.localStorage.setItem(PROMO_STORAGE_KEY, code);
+    } else {
+      window.localStorage.removeItem(PROMO_STORAGE_KEY);
+    }
+  } catch {
+    // Abaikan QuotaExceededError atau mode privasi.
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [storedItems, setStoredItems] = useState<StoredCartItem[]>(() =>
     loadStoredCart()
   );
-  const [promoInput, setPromoInput] = useState("");
+  const [promoInput, setPromoInput] = useState<string>(() => loadStoredPromo());
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     saveStoredCart(storedItems);
   }, [storedItems]);
+
+  useEffect(() => {
+    saveStoredPromo(promoInput);
+  }, [promoInput]);
 
   const items = useMemo(() => hydrateCart(storedItems), [storedItems]);
 
