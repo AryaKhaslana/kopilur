@@ -155,4 +155,192 @@ describe("CustomCursor", () => {
     expect(getByTestId("custom-cursor-label").style.opacity).toBe("0");
     expect(getByTestId("custom-cursor-ring").style.opacity).toBe("1");
   });
+
+  it("sleeps rAF loop when idle and applies scale transform on pointerdown/pointerup while stationary", () => {
+    mockMatchMedia({ finePointer: true, reducedMotion: false });
+    let nextId = 1;
+    const rafQueue = new Map<number, FrameRequestCallback>();
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextId++;
+      rafQueue.set(id, cb);
+      return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      rafQueue.delete(id);
+    });
+
+    const flushFrame = () => {
+      const batch = Array.from(rafQueue.entries());
+      rafQueue.clear();
+      for (const [, cb] of batch) cb(16);
+    };
+
+    const { getByTestId } = render(<CustomCursor />);
+    const dot = getByTestId("custom-cursor-dot");
+    const ring = getByTestId("custom-cursor-ring");
+
+    // Tidak menjalankan rAF saat kursor belum terlihat
+    expect(rafQueue.size).toBe(0);
+
+    fireEvent.pointerMove(document.body, {
+      clientX: 100,
+      clientY: 100,
+      pointerType: "mouse",
+    });
+    expect(rafQueue.size).toBe(1);
+    flushFrame();
+    expect(dot.style.transform).toContain("translate3d(96px, 96px, 0) scale(1)");
+    expect(rafQueue.size).toBe(0);
+
+    // Gerak jauh: lerp hingga konvergen lalu berhenti otomatis
+    fireEvent.pointerMove(document.body, {
+      clientX: 200,
+      clientY: 100,
+      pointerType: "mouse",
+    });
+    expect(rafQueue.size).toBe(1);
+    let frames = 0;
+    while (rafQueue.size > 0 && frames < 100) {
+      flushFrame();
+      frames += 1;
+    }
+    expect(frames).toBeGreaterThan(1);
+    expect(frames).toBeLessThan(100);
+    expect(rafQueue.size).toBe(0);
+    expect(ring.style.transform).toBe("translate3d(186px, 86px, 0) scale(1)");
+
+    // Klik saat diam: update scale ke DOM lalu tidur lagi
+    fireEvent.pointerDown(window);
+    expect(rafQueue.size).toBe(1);
+    flushFrame();
+    expect(dot.style.transform).toContain("scale(0.85)");
+    expect(rafQueue.size).toBe(0);
+
+    fireEvent.pointerUp(window);
+    expect(rafQueue.size).toBe(1);
+    flushFrame();
+    expect(dot.style.transform).toContain("scale(1)");
+    expect(rafQueue.size).toBe(0);
+  });
+
+  it("stops rAF loop when tab is hidden and resumes on visibilitychange", () => {
+    mockMatchMedia({ finePointer: true, reducedMotion: false });
+    let nextId = 1;
+    const rafQueue = new Map<number, FrameRequestCallback>();
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextId++;
+      rafQueue.set(id, cb);
+      return id;
+    });
+    const cancelSpy = vi
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation((id) => {
+        rafQueue.delete(id);
+      });
+
+    const hiddenDesc = Object.getOwnPropertyDescriptor(document, "hidden");
+    const setHidden = (value: boolean) => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => value,
+      });
+    };
+
+    try {
+      setHidden(false);
+      render(<CustomCursor />);
+
+      fireEvent.pointerMove(document.body, {
+        clientX: 100,
+        clientY: 100,
+        pointerType: "mouse",
+      });
+      fireEvent.pointerMove(document.body, {
+        clientX: 260,
+        clientY: 100,
+        pointerType: "mouse",
+      });
+      expect(rafQueue.size).toBe(1);
+
+      setHidden(true);
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(cancelSpy).toHaveBeenCalled();
+      expect(rafQueue.size).toBe(0);
+
+      setHidden(false);
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(rafQueue.size).toBe(1);
+    } finally {
+      if (hiddenDesc) {
+        Object.defineProperty(document, "hidden", hiddenDesc);
+      } else {
+        delete (document as unknown as Record<string, unknown>).hidden;
+      }
+    }
+  });
+
+  it("coalesces multiple scroll events into one elementFromPoint call per frame", () => {
+    mockMatchMedia({ finePointer: true, reducedMotion: false });
+    let nextId = 1;
+    const rafQueue = new Map<number, FrameRequestCallback>();
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextId++;
+      rafQueue.set(id, cb);
+      return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      rafQueue.delete(id);
+    });
+
+    const { getByRole } = render(
+      <>
+        <button type="button">Menu</button>
+        <CustomCursor />
+      </>
+    );
+    const btn = getByRole("button", { name: "Menu" });
+
+    const origElementFromPoint = document.elementFromPoint;
+    const elementFromPointMock = vi.fn().mockReturnValue(btn);
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      writable: true,
+      value: elementFromPointMock,
+    });
+
+    try {
+      fireEvent.pointerMove(document.body, {
+        clientX: 50,
+        clientY: 50,
+        pointerType: "mouse",
+      });
+      // Kosongkan tick awal
+      const initial = Array.from(rafQueue.entries());
+      rafQueue.clear();
+      for (const [, cb] of initial) cb(16);
+
+      for (let i = 0; i < 5; i += 1) {
+        window.dispatchEvent(new Event("scroll"));
+      }
+      expect(elementFromPointMock).not.toHaveBeenCalled();
+      expect(rafQueue.size).toBe(1);
+
+      const batch = Array.from(rafQueue.entries());
+      rafQueue.clear();
+      for (const [, cb] of batch) cb(32);
+
+      expect(elementFromPointMock).toHaveBeenCalledTimes(1);
+      expect(elementFromPointMock).toHaveBeenCalledWith(50, 50);
+    } finally {
+      if (origElementFromPoint) {
+        Object.defineProperty(document, "elementFromPoint", {
+          configurable: true,
+          writable: true,
+          value: origElementFromPoint,
+        });
+      } else {
+        delete (document as unknown as Record<string, unknown>).elementFromPoint;
+      }
+    }
+  });
 });
