@@ -321,13 +321,10 @@ export default function HeroCup3D({
       }
     };
 
-    const preloadNext = (startIndex: number) => {
+    const preloadRemaining = () => {
       if (disposed) return;
-      for (let i = startIndex; i < SIGNATURE_VARIANTS.length; i += 1) {
-        if (!modelCache.has(i) && !inFlight.has(i) && !failed.has(i)) {
-          loadVariant(i, () => preloadNext(i + 1));
-          return;
-        }
+      for (let i = 1; i < SIGNATURE_VARIANTS.length; i += 1) {
+        loadVariant(i);
       }
     };
 
@@ -367,8 +364,8 @@ export default function HeroCup3D({
             readyFired = true;
             needsRender = false;
             onReadyRef.current?.();
-            // Preload sisa 5 varian berurutan agar switch Act 3 instan 0ms.
-            preloadNext(1);
+            // Preload paralel varian 1..5 lewat HTTP/2 setelah gelas 0 siap agar barisan tidak bolong.
+            preloadRemaining();
           } else {
             needsRender = true;
           }

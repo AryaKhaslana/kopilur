@@ -149,6 +149,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
                     accentColor="#dfd5c7"
                     width={photo.width}
                     height={photo.height}
+                    priority={idx < 4}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -157,7 +158,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4">
-            {SPACE_PHOTOS.map((photo) => (
+            {SPACE_PHOTOS.map((photo, idx) => (
               <div
                 key={photo.id}
                 className={`overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${MOBILE_ASPECT_CLASS[photo.shape]}`}
@@ -169,6 +170,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
                   accentColor="#dfd5c7"
                   width={photo.width}
                   height={photo.height}
+                  priority={idx < 4}
                   className="h-full w-full object-cover"
                 />
               </div>
