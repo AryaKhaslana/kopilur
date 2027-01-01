@@ -71,7 +71,7 @@ export function JournalPreviewSection() {
       ref={sectionRef}
       className="bg-[var(--color-light-page)] text-[var(--color-light-text)]"
     >
-      <div className="relative mx-auto max-w-[1440px] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <div className="relative mx-auto max-w-[1440px] px-4 py-12 sm:px-6 md:py-24 lg:px-8">
         <span
           aria-hidden="true"
           data-journal-rule

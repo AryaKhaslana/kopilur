@@ -86,7 +86,7 @@ export function HomeMenuSection() {
       ref={sectionRef}
       className="relative bg-[var(--color-light-page)] text-[var(--color-light-text)]"
     >
-      <div className="mx-auto max-w-[1440px] border-t border-[rgba(31,27,22,0.08)] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <div className="mx-auto max-w-[1440px] border-t border-[rgba(31,27,22,0.08)] px-4 py-12 sm:px-6 md:py-24 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[50ch]">
             <p className="text-[13px] font-medium text-[var(--color-light-text-muted)]">

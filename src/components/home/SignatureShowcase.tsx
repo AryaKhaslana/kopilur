@@ -49,7 +49,7 @@ export function SignatureShowcase({
       style={{ backgroundColor: variant.stageBg }}
       className="relative text-[var(--color-dark-text)] transition-colors duration-[520ms] ease-[var(--ease-kopilur)] md:min-h-[520vh]"
     >
-      <div className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip px-4 pt-14 pb-8 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:min-h-0 lg:px-8">
+      <div className="relative flex flex-col justify-between gap-6 overflow-x-clip px-4 py-14 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:gap-0 md:pt-14 md:pb-8 lg:px-8">
         {/* Latar lengkung editorial tenang yang berganti tone sangrai sesuai varian cup 3D */}
         <div
           aria-hidden="true"
@@ -91,7 +91,7 @@ export function SignatureShowcase({
         </div>
 
         {/* Barisan produk berdampingan versi 2D untuk mobile (<768px) */}
-        <div className="relative z-30 my-6 flex gap-3 overflow-x-auto pb-2 md:hidden">
+        <div className="relative z-30 flex gap-3 overflow-x-auto pb-2 md:hidden">
           {SIGNATURE_VARIANTS.map((item) => {
             const isActive = item.index === safeIndex;
             return (
