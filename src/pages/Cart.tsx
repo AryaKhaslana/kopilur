@@ -43,8 +43,11 @@ export function Cart() {
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<CheckoutFieldErrorKey, string>>
   >({});
+  const [confirmClear, setConfirmClear] = useState(false);
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const addressInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     document.title = "Keranjang - KOPILUR";
@@ -113,6 +116,11 @@ export function Cart() {
 
     if (!result.ok) {
       setFieldErrors(result.errors);
+      if (result.errors.customerName) {
+        nameInputRef.current?.focus();
+      } else if (result.errors.address) {
+        addressInputRef.current?.focus();
+      }
       return;
     }
 
@@ -135,20 +143,43 @@ export function Cart() {
             </h1>
           </div>
           {items.length > 0 && (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <p className="tabular-nums text-[14px] text-[var(--color-light-text-secondary)]">
                 {totalCount} item dipilih
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  clearCart();
-                  setPromoError(null);
-                }}
-                className="min-h-[40px] cursor-pointer text-[13px] font-medium text-[var(--color-light-text-muted)] underline underline-offset-4 transition-colors duration-[160ms] hover:text-[var(--color-terracotta)]"
-              >
-                Kosongkan
-              </button>
+              {confirmClear ? (
+                <div className="inline-flex items-center gap-2 text-[13px]">
+                  <span className="text-[var(--color-light-text-secondary)]">
+                    Hapus semua?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearCart();
+                      setPromoError(null);
+                      setConfirmClear(false);
+                    }}
+                    className="min-h-[44px] cursor-pointer px-2 font-medium text-[var(--color-terracotta)] underline underline-offset-4"
+                  >
+                    Ya
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="min-h-[44px] cursor-pointer px-2 font-medium text-[var(--color-light-text-secondary)] hover:text-[var(--color-light-text)]"
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="min-h-[44px] cursor-pointer px-1 text-[13px] font-medium text-[var(--color-light-text-muted)] underline underline-offset-4 transition-colors duration-[160ms] hover:text-[var(--color-terracotta)]"
+                >
+                  Kosongkan
+                </button>
+              )}
             </div>
           )}
         </header>
@@ -166,10 +197,14 @@ export function Cart() {
             </p>
             <Link
               to="/menu"
-              className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)]"
+              className="kopilur-btn group mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7]"
             >
               <span>Jelajahi menu</span>
-              <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-[180ms] ease-[var(--ease-kopilur)] group-hover:translate-x-0.5"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </Link>
           </section>
         ) : (
@@ -183,79 +218,79 @@ export function Cart() {
                     <li
                       key={item.cartKey}
                       data-cart-row
-                      className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:gap-5"
+                      className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-5 sm:py-6"
                     >
-                      <Link
-                        to={`/menu/${item.menuItem.slug}`}
-                        className="h-28 w-24 shrink-0 overflow-hidden rounded-[12px] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-raised)]"
-                      >
-                        <SafeImage
-                          src={item.menuItem.image}
-                          alt={item.menuItem.name}
-                          fallbackLabel={item.menuItem.name}
-                          accentColor={item.menuItem.accentColor}
-                          width={192}
-                          height={240}
-                          className="h-full w-full object-cover object-center"
-                        />
-                      </Link>
+                      <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center sm:gap-5">
+                        <Link
+                          to={`/menu/${item.menuItem.slug}`}
+                          className="h-20 w-16 shrink-0 overflow-hidden rounded-[10px] border border-[rgba(31,27,22,0.08)] bg-[var(--color-light-raised)] sm:h-28 sm:w-24 sm:rounded-[12px]"
+                        >
+                          <SafeImage
+                            src={item.menuItem.image}
+                            alt={item.menuItem.name}
+                            fallbackLabel={item.menuItem.name}
+                            accentColor={item.menuItem.accentColor}
+                            width={192}
+                            height={240}
+                            className="h-full w-full object-cover object-center"
+                          />
+                        </Link>
 
-                      <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0 space-y-1">
+                        <div className="min-w-0 flex-1 space-y-1">
                           <p className="text-[12px] text-[var(--color-light-text-muted)]">
                             {item.menuItem.category}
                           </p>
                           <Link
                             to={`/menu/${item.menuItem.slug}`}
-                            className="font-display block text-[20px] leading-snug font-normal text-[var(--color-light-text)] hover:text-[var(--color-terracotta)]"
+                            className="font-display block text-[19px] leading-snug font-normal text-[var(--color-light-text)] hover:text-[var(--color-terracotta)] sm:text-[20px]"
                           >
                             {item.menuItem.name}
                           </Link>
                           {optionsLabel && (
-                            <p className="text-[13px] text-[var(--color-light-text-secondary)]">
+                            <p className="text-[13px] leading-snug text-[var(--color-light-text-secondary)]">
                               {optionsLabel}
                             </p>
                           )}
                         </div>
+                      </div>
 
-                        <div className="flex items-center justify-between gap-5 sm:flex-col sm:items-end sm:gap-3">
-                          <span className="tabular-nums text-[16px] font-medium text-[var(--color-light-text)]">
-                            {formatRupiah(item.lineTotal)}
-                          </span>
+                      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-3">
+                        <span className="tabular-nums text-[16px] font-medium text-[var(--color-light-text)]">
+                          {formatRupiah(item.lineTotal)}
+                        </span>
 
-                          <div className="flex items-center gap-2">
-                            <div className="inline-flex items-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.14)] bg-[var(--color-light-card)]">
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.cartKey, -1)}
-                                aria-label={`Kurangi jumlah ${item.menuItem.name}`}
-                                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[var(--color-light-text)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)]"
-                              >
-                                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                              <span className="tabular-nums min-w-[2rem] text-center text-[14px] font-medium text-[var(--color-light-text)]">
-                                {item.qty}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.cartKey, 1)}
-                                disabled={item.qty >= STORE_CONFIG.limits.maxQty}
-                                aria-label={`Tambah jumlah ${item.menuItem.name}`}
-                                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[var(--color-light-text)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)] disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            </div>
-
+                        <div className="flex items-center gap-2">
+                          <div className="inline-flex items-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.14)] bg-[var(--color-light-card)]">
                             <button
                               type="button"
-                              onClick={() => removeItem(item.cartKey)}
-                              aria-label={`Hapus ${item.menuItem.name}`}
-                              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.08)] text-[var(--color-light-text-muted)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)] hover:text-[var(--color-terracotta)]"
+                              onClick={() => updateQty(item.cartKey, -1)}
+                              aria-label={`Kurangi jumlah ${item.menuItem.name}`}
+                              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[var(--color-light-text)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)]"
                             >
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <span className="tabular-nums min-w-[2rem] text-center text-[14px] font-medium text-[var(--color-light-text)]">
+                              {item.qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.cartKey, 1)}
+                              disabled={item.qty >= STORE_CONFIG.limits.maxQty}
+                              aria-label={`Tambah jumlah ${item.menuItem.name}`}
+                              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center text-[var(--color-light-text)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)] disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           </div>
+
+                          <button
+                            type="button"
+                            onClick={() => removeItem(item.cartKey)}
+                            aria-label={`Hapus ${item.menuItem.name}`}
+                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.08)] text-[var(--color-light-text-muted)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)] hover:text-[var(--color-terracotta)]"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
                         </div>
                       </div>
                     </li>
@@ -280,7 +315,13 @@ export function Cart() {
               </h2>
 
               <div className="mt-5 space-y-4">
-                <div className="space-y-1.5">
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    handleApplyPromo();
+                  }}
+                  className="space-y-1.5"
+                >
                   <label
                     htmlFor="page-cart-promo"
                     className="block text-[13px] font-medium text-[var(--color-light-text-secondary)]"
@@ -318,8 +359,7 @@ export function Cart() {
                         className="min-h-[44px] flex-1 rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-page)] px-3 text-base text-[var(--color-light-text)] placeholder:text-[var(--color-light-text-muted)] sm:text-sm"
                       />
                       <button
-                        type="button"
-                        onClick={handleApplyPromo}
+                        type="submit"
                         className="min-h-[44px] cursor-pointer rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-page)] px-4 text-sm font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] hover:bg-[var(--color-light-raised)]"
                       >
                         Pakai
@@ -334,8 +374,16 @@ export function Cart() {
                       {promoError}
                     </p>
                   )}
-                </div>
+                </form>
 
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    handleCheckout();
+                  }}
+                  noValidate
+                  className="space-y-4"
+                >
                 <div className="space-y-1.5">
                   <span className="block text-[13px] font-medium text-[var(--color-light-text-secondary)]">
                     Metode pesanan
@@ -383,6 +431,7 @@ export function Cart() {
                     Nama pemesan
                   </label>
                   <input
+                    ref={nameInputRef}
                     id="page-cart-name"
                     type="text"
                     value={customerName}
@@ -418,6 +467,7 @@ export function Cart() {
                       Alamat antar
                     </label>
                     <textarea
+                      ref={addressInputRef}
                       id="page-cart-address"
                       rows={2}
                       value={address}
@@ -459,7 +509,6 @@ export function Cart() {
                     className="min-h-[44px] w-full rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-page)] px-3 text-base text-[var(--color-light-text)] placeholder:text-[var(--color-light-text-muted)] sm:text-sm"
                   />
                 </div>
-              </div>
 
               <dl className="mt-6 space-y-2 border-t border-[rgba(31,27,22,0.08)] pt-4 text-[14px]">
                 <div className="flex justify-between text-[var(--color-light-text-secondary)]">
@@ -490,12 +539,13 @@ export function Cart() {
               )}
 
               <button
-                type="button"
-                onClick={handleCheckout}
-                className="mt-5 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                type="submit"
+                className="kopilur-btn mt-5 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
               >
                 Pratinjau pesan WhatsApp
               </button>
+              </form>
+              </div>
             </aside>
           </div>
         )}

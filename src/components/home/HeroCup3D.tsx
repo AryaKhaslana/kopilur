@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { SIGNATURE_VARIANTS } from "../../data/signatureModels";
 import type { CupTransformState } from "./CupStage";
+import { isLowEndDevice } from "../../lib/webgl";
 
 export interface HeroCup3DProps {
   stateRef: MutableRefObject<CupTransformState>;
@@ -15,6 +16,30 @@ export interface HeroCup3DProps {
 }
 
 const MAX_TILT_RAD = (6 * Math.PI) / 180;
+// Posisi horizontal relatif terhadap visibleWidth (sejajar 5 kolom grid-cols-5 di Beat 0).
+const EXPLODE_SLOT_FRACTION_X: Readonly<Record<string, number>> = {
+  cup_rim: -0.37,
+  cup_label_uv: -0.185,
+  drink_surface: 0,
+  ice_layer: 0.185,
+  cup_body: 0.37,
+};
+
+// Geser sumbu Y lokal agar titik tengah tiap bagian sejajar di satu baris pameran.
+const EXPLODE_SHIFT_Y: Readonly<Record<string, number>> = {
+  cup_rim: -0.05,
+  cup_label_uv: -0.01,
+  drink_surface: 0.004,
+  ice_layer: -0.026,
+  cup_body: 0.002,
+};
+
+interface BaseTransform {
+  x: number;
+  y: number;
+  z: number;
+  rotZ: number;
+}
 const TEXTURE_KEYS = [
   "map",
   "normalMap",
@@ -63,6 +88,8 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
   const maxDim = Math.max(size.x, size.y, size.z, 0.001);
   // Proporsional ~52% tinggi viewport pada kamera FOV 34 dan jarak ~5.37.
   const normScale = 1.72 / maxDim;
+  if (!gltfScene.userData) gltfScene.userData = {};
+  gltfScene.userData.normScale = normScale;
   gltfScene.scale.setScalar(normScale);
   gltfScene.position.set(
     -center.x * normScale,
@@ -72,6 +99,14 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
 
   gltfScene.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
+    if (!obj.userData.baseTransform) {
+      obj.userData.baseTransform = {
+        x: obj.position.x,
+        y: obj.position.y,
+        z: obj.position.z,
+        rotZ: obj.rotation.z,
+      };
+    }
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     for (const mat of mats) {
       if (!mat) continue;
@@ -133,16 +168,37 @@ export default function HeroCup3D({
     const width = Math.max(container.clientWidth || window.innerWidth, 1);
     const height = Math.max(container.clientHeight || window.innerHeight, 1);
 
+    const lowEnd = isLowEndDevice();
+    const computeBaseDpr = () =>
+      lowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const buildDprLadder = (base: number) => {
+      const raw = [base, Math.min(base, 1), 0.75];
+      return raw.filter((v, idx) => idx === 0 || v < raw[idx - 1]);
+    };
+    let dprLadder = buildDprLadder(computeBaseDpr());
+    let dprIndex = 0;
+    let currentDpr = dprLadder[0];
+    let lastRenderTime: number | null = null;
+    let slowStreak = 0;
+    let fastStreak = 0;
+    let lastDprChangeTime = -Infinity;
+
+    const resetAdaptiveTiming = () => {
+      lastRenderTime = null;
+      slowStreak = 0;
+      fastStreak = 0;
+    };
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
+      antialias: !lowEnd,
+      powerPreference: lowEnd ? "low-power" : "high-performance",
     });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(currentDpr);
     renderer.setSize(width, height, false);
 
     const scene = new THREE.Scene();
@@ -193,56 +249,122 @@ export default function HeroCup3D({
       const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
       const visibleWidth = visibleHeight * camera.aspect;
 
+      const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
+      const cursor = s.lineupProgress ?? s.activeVariantIndex;
+      const explode = Math.min(1, Math.max(0, s.explodeMix ?? 0));
+      const lockSingleRotation = explode > 0.05;
+
       // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
       cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
       cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
-      cupPivot.rotation.x = s.rotX + currentTiltX;
-      cupPivot.rotation.y = s.rotY + currentTiltY + dragOffsetY;
+      cupPivot.rotation.x = s.rotX + (mix > 0.01 || lockSingleRotation ? 0 : currentTiltX);
+      cupPivot.rotation.y = s.rotY + (mix > 0.01 || lockSingleRotation ? 0 : currentTiltY + dragOffsetY);
       cupPivot.rotation.z = s.rotZ ?? 0;
       cupPivot.scale.setScalar(s.scale);
 
-      const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
-      const cursor = s.lineupProgress ?? s.activeVariantIndex;
+      const applyExplode = (group: THREE.Group, amount: number) => {
+        const innerScene = group.children?.[0];
+        const normScale =
+          typeof innerScene?.userData?.normScale === "number"
+            ? innerScene.userData.normScale
+            : 16.2;
+        const unitPerWorldX = 1 / Math.max(normScale * s.scale, 0.001);
+
+        // Di GLB, cup_body adalah parent dari 4 mesh lain; kurangi offset parent agar posisi dunia tiap komponen presisi.
+        const visit = (
+          obj: THREE.Object3D,
+          parentFracX: number,
+          parentShiftY: number
+        ) => {
+          let curFracX = parentFracX;
+          let curShiftY = parentShiftY;
+
+          if (obj instanceof THREE.Mesh) {
+            const base = obj.userData?.baseTransform as BaseTransform | undefined;
+            const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+            const key = obj.name || mat?.name || "";
+            const targetFracX = EXPLODE_SLOT_FRACTION_X[key];
+            if (base && targetFracX !== undefined) {
+              curFracX = targetFracX;
+              curShiftY = EXPLODE_SHIFT_Y[key] ?? 0;
+              const localShiftX =
+                (curFracX - parentFracX) * visibleWidth * unitPerWorldX;
+              const localShiftY = curShiftY - parentShiftY;
+              obj.position.set(
+                base.x + localShiftX * amount,
+                base.y + localShiftY * amount,
+                base.z
+              );
+              obj.rotation.z = base.rotZ;
+            }
+          }
+
+          for (const child of obj.children ?? []) {
+            visit(child, curFracX, curShiftY);
+          }
+        };
+
+        visit(group, 0, 0);
+      };
 
       if (mix <= 0.01) {
         const activeIdx =
           currentIndex >= 0 ? currentIndex : s.activeVariantIndex;
         for (const [idx, group] of modelCache.entries()) {
-          group.visible = idx === activeIdx;
+          const isVisible = idx === activeIdx;
+          group.visible = isVisible;
+          if (!isVisible) continue;
           group.position.set(0, 0, 0);
           group.rotation.set(0, 0, 0);
           group.scale.setScalar(1);
+          applyExplode(group, explode);
         }
         return;
       }
 
-      // Tata 6 model 3D berdampingan di atas lengkungan halus seperti showcase referensi.
+      // Tata 6 model 3D berdampingan; drag hanya memutar cup aktif di tengah agar barisan tidak ikut berputar.
       const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
+      const centerIdx = Math.round(cursor);
+      const halfVisibleWidth = visibleWidth * 0.5;
       for (const [idx, group] of modelCache.entries()) {
         const offset = idx - cursor;
         const absOffset = Math.abs(offset);
-        group.visible = absOffset < 3.4;
 
         const targetX = offset * spacing;
         const targetY = 0.08 - absOffset * absOffset * 0.13;
         const targetZ = 0.22 - absOffset * 0.55;
+        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+        const posX = targetX * mix;
+        const posZ = targetZ * mix;
+        const groupScale = 1 + (targetScale - 1) * mix;
+
+        const curHalfFrustum =
+          halfVisibleWidth * (Math.max(dist - posZ, 0.5) / dist);
+        const finalHalfFrustum =
+          halfVisibleWidth * (Math.max(dist - targetZ, 0.5) / dist);
+        // Radius gelas ternormalisasi (~0.55 world unit pada skala 1) + buffer rotasi & transisi agar tidak pop-in.
+        const cupHalfExtent = 0.65 * groupScale * s.scale + 0.2;
+        const isVisible =
+          Math.abs(cupPivot.position.x + posX) <= curHalfFrustum + cupHalfExtent &&
+          Math.abs(targetX) <= finalHalfFrustum + cupHalfExtent;
+        group.visible = isVisible;
+        if (!isVisible) continue;
+
         const targetRotZ = -offset * 0.11;
         const targetRotY = -offset * 0.22;
-        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+        const selfSpin = idx === centerIdx ? dragOffsetY + currentTiltY * 0.6 : 0;
 
-        group.position.set(targetX * mix, targetY * mix, targetZ * mix);
-        group.rotation.set(0, targetRotY * mix, targetRotZ * mix);
-        group.scale.setScalar(1 + (targetScale - 1) * mix);
+        group.position.set(posX, targetY * mix, posZ);
+        group.rotation.set(0, targetRotY * mix + selfSpin, targetRotZ * mix);
+        group.scale.setScalar(groupScale);
+        applyExplode(group, 0);
       }
     };
 
-    const preloadNext = (startIndex: number) => {
+    const preloadRemaining = () => {
       if (disposed) return;
-      for (let i = startIndex; i < SIGNATURE_VARIANTS.length; i += 1) {
-        if (!modelCache.has(i) && !inFlight.has(i) && !failed.has(i)) {
-          loadVariant(i, () => preloadNext(i + 1));
-          return;
-        }
+      for (let i = 1; i < SIGNATURE_VARIANTS.length; i += 1) {
+        loadVariant(i);
       }
     };
 
@@ -282,8 +404,8 @@ export default function HeroCup3D({
             readyFired = true;
             needsRender = false;
             onReadyRef.current?.();
-            // Preload sisa 5 varian berurutan agar switch Act 3 instan 0ms.
-            preloadNext(1);
+            // Preload paralel varian 1..5 lewat HTTP/2 setelah gelas 0 siap agar barisan tidak bolong.
+            preloadRemaining();
           } else {
             needsRender = true;
           }
@@ -333,7 +455,12 @@ export default function HeroCup3D({
       const nextHeight = Math.max(container.clientHeight || window.innerHeight, 1);
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      const nextBaseDpr = computeBaseDpr();
+      dprLadder = buildDprLadder(nextBaseDpr);
+      currentDpr = Math.min(currentDpr, nextBaseDpr);
+      const nextIdx = dprLadder.findIndex((v) => v <= currentDpr + 0.001);
+      dprIndex = nextIdx === -1 ? dprLadder.length - 1 : nextIdx;
+      renderer.setPixelRatio(currentDpr);
       renderer.setSize(nextWidth, nextHeight, false);
       needsRender = true;
     };
@@ -348,6 +475,8 @@ export default function HeroCup3D({
       isDragging = true;
       lastDragX = event.clientX;
       dragVelocityY = 0;
+      document.body.style.userSelect = "none";
+      window.getSelection()?.removeAllRanges();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -368,6 +497,7 @@ export default function HeroCup3D({
 
     const handlePointerUp = () => {
       isDragging = false;
+      document.body.style.userSelect = "";
     };
 
     const handleContextLost = (event: Event) => {
@@ -377,13 +507,14 @@ export default function HeroCup3D({
     };
 
     const stopLoop = () => {
+      resetAdaptiveTiming();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
     };
 
-    const renderFrame = () => {
+    const renderFrame = (now: number) => {
       if (disposed) return;
       const s = stateRef.current;
       if (isStoppedRef.current || s.isStopped) {
@@ -414,13 +545,59 @@ export default function HeroCup3D({
         Math.abs(dragVelocityY) > 0 ||
         Math.abs(dragOffsetY) > 0;
 
-      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
+      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${(s.explodeMix ?? 0).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
 
       if (needsRender || tiltMoving || signature !== lastRenderedSignature) {
         applyPose();
         renderer.render(scene, camera);
         lastRenderedSignature = signature;
         needsRender = false;
+
+        if (lastRenderTime !== null) {
+          const dt = now - lastRenderTime;
+          if (dt > 1000 || dt < 0) {
+            slowStreak = 0;
+            fastStreak = 0;
+          } else if (dt > 55) {
+            slowStreak += 1;
+            fastStreak = 0;
+            if (
+              slowStreak >= 6 &&
+              dprIndex < dprLadder.length - 1 &&
+              now - lastDprChangeTime >= 1500
+            ) {
+              dprIndex += 1;
+              currentDpr = dprLadder[dprIndex];
+              renderer.setPixelRatio(currentDpr);
+              lastDprChangeTime = now;
+              slowStreak = 0;
+              fastStreak = 0;
+              needsRender = true;
+            }
+          } else if (dt < 28) {
+            fastStreak += 1;
+            slowStreak = 0;
+            if (
+              fastStreak >= 45 &&
+              dprIndex > 0 &&
+              now - lastDprChangeTime >= 1500
+            ) {
+              dprIndex -= 1;
+              currentDpr = dprLadder[dprIndex];
+              renderer.setPixelRatio(currentDpr);
+              lastDprChangeTime = now;
+              slowStreak = 0;
+              fastStreak = 0;
+              needsRender = true;
+            }
+          } else {
+            slowStreak = 0;
+            fastStreak = 0;
+          }
+        }
+        lastRenderTime = now;
+      } else {
+        resetAdaptiveTiming();
       }
 
       rafId = window.requestAnimationFrame(renderFrame);
@@ -439,6 +616,15 @@ export default function HeroCup3D({
       }
     };
 
+    const handleVisibilityChange = () => {
+      resetAdaptiveTiming();
+      if (document.hidden) {
+        stopLoop();
+      } else if (!isStoppedRef.current && !stateRef.current.isStopped) {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("resize", handleResize);
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -452,6 +638,7 @@ export default function HeroCup3D({
 
     return () => {
       disposed = true;
+      document.body.style.userSelect = "";
       syncVariantRef.current = null;
       setLoopRunningRef.current = null;
       stopLoop();
@@ -461,6 +648,7 @@ export default function HeroCup3D({
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       for (const group of modelCache.values()) {
         disposeObjectResources(group);

@@ -44,20 +44,40 @@ export function SignatureShowcase({
       id="beranda-signature"
       ref={sectionRef}
       data-theme="dark"
+      data-cursor="Putar"
       aria-label="Menu signature KOPILUR"
-      className="relative bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[520vh]"
+      style={{ backgroundColor: variant.stageBg }}
+      className="relative text-[var(--color-dark-text)] transition-colors duration-[520ms] ease-[var(--ease-kopilur)] md:min-h-[520vh]"
     >
-      <div className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip px-4 pt-14 pb-8 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:min-h-0 lg:px-8">
-        {/* Latar lengkung editorial tenang di belakang barisan 6 cangkir 3D */}
+      <div className="relative flex flex-col justify-between gap-6 overflow-x-clip px-4 py-14 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:gap-0 md:pt-14 md:pb-8 lg:px-8">
+        {/* Latar lengkung editorial tenang yang berganti tone sangrai sesuai varian cup 3D */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
-          <div className="absolute top-[22%] left-1/2 h-[78vh] w-[min(120vw,1080px)] -translate-x-1/2 rounded-t-[999px] border-t border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]" />
-          <div className="absolute inset-x-0 top-[14%] flex justify-center px-4">
-            <p className="font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.12)]">
+          <div
+            style={{ backgroundColor: variant.archBg }}
+            className="absolute top-[22%] left-1/2 h-[78vh] w-[min(120vw,1080px)] -translate-x-1/2 rounded-t-[999px] border-t border-[rgba(239,233,222,0.1)] transition-colors duration-[520ms] ease-[var(--ease-kopilur)]"
+          />
+          <div className="absolute inset-x-0 top-[14%] flex flex-col items-center gap-2 overflow-hidden px-4 py-1">
+            <p
+              key={variant.slug}
+              className="kopilur-watermark-enter font-display select-none text-center text-[clamp(3rem,10vw,8.5rem)] leading-[0.9] font-normal tracking-[-0.03em] text-[rgba(239,233,222,0.13)]"
+            >
               {variant.name}
             </p>
+            {variant.tastingNotes.length > 0 && (
+              <p
+                key={`notes-${variant.slug}`}
+                className="kopilur-watermark-enter hidden items-center gap-2 text-[12px] font-medium tracking-[0.02em] text-[rgba(239,233,222,0.62)] md:inline-flex"
+              >
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-[360ms]"
+                  style={{ backgroundColor: variant.accentIndicator }}
+                />
+                <span>{variant.tastingNotes.slice(0, 3).join(" · ")}</span>
+              </p>
+            )}
           </div>
         </div>
 
@@ -71,7 +91,7 @@ export function SignatureShowcase({
         </div>
 
         {/* Barisan produk berdampingan versi 2D untuk mobile (<768px) */}
-        <div className="relative z-30 my-6 flex gap-3 overflow-x-auto pb-2 md:hidden">
+        <div className="relative z-30 flex gap-3 overflow-x-auto pb-2 md:hidden">
           {SIGNATURE_VARIANTS.map((item) => {
             const isActive = item.index === safeIndex;
             return (
@@ -124,11 +144,11 @@ export function SignatureShowcase({
               </p>
               <Link
                 to={`/menu/${variant.slug}`}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                className="kopilur-btn group inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
               >
                 <span>Racik & pesan</span>
                 <ArrowRight
-                  className="h-4 w-4 shrink-0"
+                  className="h-4 w-4 shrink-0 transition-transform duration-[180ms] ease-[var(--ease-kopilur)] group-hover:translate-x-0.5"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />

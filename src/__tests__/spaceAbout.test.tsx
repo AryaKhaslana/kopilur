@@ -190,7 +190,12 @@ describe("Home assembly", () => {
 
     const showcaseTrackerConfig = createSpy.mock.calls
       .map(([cfg]) => cfg as ScrollTrigger.Vars)
-      .find((cfg) => cfg.start === "top top" && cfg.end === "bottom bottom");
+      .find(
+        (cfg) =>
+          cfg.trigger === showcaseSt?.trigger &&
+          cfg.start === "top top" &&
+          cfg.end === "bottom bottom"
+      );
     expect(showcaseTrackerConfig).toBeDefined();
 
     act(() => {

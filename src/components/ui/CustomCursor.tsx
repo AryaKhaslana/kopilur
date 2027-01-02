@@ -40,6 +40,7 @@ export function CustomCursor() {
   const [enabled, setEnabled] = useState(() => canUseCustomCursor());
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const labelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -66,11 +67,13 @@ export function CustomCursor() {
 
     const dot = dotRef.current;
     const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const labelEl = labelRef.current;
+    if (!dot || !ring || !labelEl) return;
 
     document.documentElement.classList.add("has-custom-cursor");
 
     let rafId = 0;
+    let scrollRafId = 0;
     let pointerX = -100;
     let pointerY = -100;
     let ringX = -100;
@@ -81,15 +84,25 @@ export function CustomCursor() {
     let isPressed = false;
     let isDark = true;
     let isOnTerracotta = false;
+    let cursorLabel = "";
     let lastTarget: EventTarget | null = null;
 
     const applyVisualState = () => {
       const hidden = !isVisible || isTextInput;
-      const opacity = hidden ? "0" : "1";
-      dot.style.opacity = opacity;
-      ring.style.opacity = opacity;
+      const hasLabel = Boolean(cursorLabel) && !hidden;
+
+      dot.style.opacity = hidden || hasLabel ? "0" : "1";
+      ring.style.opacity = hidden || hasLabel ? "0" : "1";
+      labelEl.style.opacity = hasLabel ? "1" : "0";
+
+      if (labelEl.textContent !== cursorLabel) {
+        labelEl.textContent = cursorLabel;
+      }
 
       if (isOnTerracotta) {
+        labelEl.style.backgroundColor = "#fdfbf7";
+        labelEl.style.color = "#9e2c22";
+        labelEl.style.borderColor = "rgba(18, 17, 15, 0.16)";
         dot.style.backgroundColor = "#fdfbf7";
         dot.style.boxShadow = "0 0 0 1px rgba(18, 17, 15, 0.45)";
         ring.style.borderColor = "#fdfbf7";
@@ -98,6 +111,16 @@ export function CustomCursor() {
           : "transparent";
         ring.style.boxShadow = "0 0 0 1px rgba(18, 17, 15, 0.45)";
         return;
+      }
+
+      if (isDark) {
+        labelEl.style.backgroundColor = "#efe9de";
+        labelEl.style.color = "#12110f";
+        labelEl.style.borderColor = "rgba(18, 17, 15, 0.12)";
+      } else {
+        labelEl.style.backgroundColor = "#1f1b16";
+        labelEl.style.color = "#fdfbf7";
+        labelEl.style.borderColor = "rgba(247, 244, 238, 0.18)";
       }
 
       if (isHovering) {
@@ -126,6 +149,53 @@ export function CustomCursor() {
         : "0 0 0 1px rgba(247, 244, 238, 0.7)";
     };
 
+    const stopTick = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const cancelScrollCheck = () => {
+      if (scrollRafId !== 0) {
+        window.cancelAnimationFrame(scrollRafId);
+        scrollRafId = 0;
+      }
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (!isVisible || document.hidden) return;
+
+      ringX += (pointerX - ringX) * RING_LERP;
+      ringY += (pointerY - ringY) * RING_LERP;
+
+      const converged =
+        Math.abs(pointerX - ringX) <= 0.1 && Math.abs(pointerY - ringY) <= 0.1;
+      if (converged) {
+        ringX = pointerX;
+        ringY = pointerY;
+      }
+
+      const dotScale = isPressed ? 0.85 : 1;
+      const ringBaseScale = isHovering ? 1.5 : 1;
+      const ringScale = isPressed ? ringBaseScale * 0.85 : ringBaseScale;
+      const labelScale = cursorLabel ? (isPressed ? 0.94 : 1) : 0.85;
+
+      dot.style.transform = `translate3d(${pointerX - 4}px, ${pointerY - 4}px, 0) scale(${dotScale})`;
+      ring.style.transform = `translate3d(${ringX - 14}px, ${ringY - 14}px, 0) scale(${ringScale})`;
+      labelEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${labelScale})`;
+
+      if (!converged) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const startTick = () => {
+      if (rafId !== 0 || !isVisible || document.hidden) return;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
     const inspectTarget = (target: EventTarget | null) => {
       if (target === lastTarget) return;
       lastTarget = target;
@@ -135,7 +205,14 @@ export function CustomCursor() {
       isHovering = Boolean(interactiveEl);
       isDark = Boolean(el?.closest('[data-theme="dark"]'));
       isOnTerracotta = isTerracottaSurface(interactiveEl ?? el);
+      const containerCursorEl = !interactiveEl ? el?.closest("[data-cursor]") : null;
+      const rawLabel =
+        interactiveEl?.getAttribute("data-cursor") ??
+        containerCursorEl?.getAttribute("data-cursor") ??
+        "";
+      cursorLabel = isTextInput ? "" : rawLabel.trim();
       applyVisualState();
+      startTick();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -152,52 +229,66 @@ export function CustomCursor() {
       if (wasHidden) {
         applyVisualState();
       }
+      startTick();
     };
 
     const handlePointerDown = () => {
       isPressed = true;
+      startTick();
     };
 
     const handlePointerUp = () => {
       isPressed = false;
+      startTick();
     };
 
     const handleMouseLeave = () => {
       isVisible = false;
       isPressed = false;
+      stopTick();
+      cancelScrollCheck();
       applyVisualState();
     };
 
-    const tick = () => {
-      ringX += (pointerX - ringX) * RING_LERP;
-      ringY += (pointerY - ringY) * RING_LERP;
+    const handleScroll = () => {
+      if (!isVisible || document.hidden || scrollRafId !== 0) return;
+      scrollRafId = window.requestAnimationFrame(() => {
+        scrollRafId = 0;
+        if (!isVisible || document.hidden) return;
+        const el = document.elementFromPoint(pointerX, pointerY);
+        inspectTarget(el);
+      });
+    };
 
-      const dotScale = isPressed ? 0.85 : 1;
-      const ringBaseScale = isHovering ? 1.5 : 1;
-      const ringScale = isPressed ? ringBaseScale * 0.85 : ringBaseScale;
-
-      dot.style.transform = `translate3d(${pointerX - 4}px, ${pointerY - 4}px, 0) scale(${dotScale})`;
-      ring.style.transform = `translate3d(${ringX - 14}px, ${ringY - 14}px, 0) scale(${ringScale})`;
-
-      rafId = window.requestAnimationFrame(tick);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopTick();
+        cancelScrollCheck();
+      } else if (isVisible) {
+        startTick();
+      }
     };
 
     applyVisualState();
-    rafId = window.requestAnimationFrame(tick);
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("blur", handleMouseLeave);
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopTick();
+      cancelScrollCheck();
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("blur", handleMouseLeave);
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.documentElement.classList.remove("has-custom-cursor");
     };
   }, [enabled]);
@@ -217,6 +308,12 @@ export function CustomCursor() {
         data-testid="custom-cursor-dot"
         aria-hidden="true"
         className="pointer-events-none fixed top-0 left-0 z-[200] h-2 w-2 rounded-full opacity-0 transition-[opacity,background-color,box-shadow] duration-[160ms] ease-[var(--ease-kopilur)]"
+      />
+      <div
+        ref={labelRef}
+        data-testid="custom-cursor-label"
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-[200] rounded-full border px-3 py-1 text-[12px] leading-none font-medium tracking-[0.01em] whitespace-nowrap opacity-0 transition-[opacity,background-color,color,border-color] duration-[160ms] ease-[var(--ease-kopilur)]"
       />
     </>
   );

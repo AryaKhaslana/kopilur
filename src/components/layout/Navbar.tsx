@@ -23,25 +23,13 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
   const { pathname } = useLocation();
   const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
 
   const surfaceTheme = resolveNavbarTheme(pathname, homeTheme);
   const isDark = surfaceTheme === "dark";
-  const isHomeTop = pathname === "/" && !isScrolled && !menuOpen;
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 24);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -54,11 +42,11 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
 
-  const headerClass = isHomeTop
-    ? "border-transparent bg-transparent text-[var(--color-dark-text)]"
-    : isDark
-      ? "border-[rgba(239,233,222,0.08)] bg-[#12110f]/[0.92] text-[var(--color-dark-text)] backdrop-blur-sm"
-      : "border-[rgba(31,27,22,0.08)] bg-[#f7f4ee]/[0.94] text-[var(--color-light-text)] backdrop-blur-sm";
+  // Transparan penuh ala KVART hanya di area gelap Beranda; area terang pakai krem solid tanpa blur/garis agar tak menabrak judul.
+  const headerClass =
+    pathname === "/" && isDark
+      ? "border-transparent bg-transparent text-[var(--color-dark-text)]"
+      : "border-transparent bg-[var(--color-light-page)] text-[var(--color-light-text)]";
 
   const mutedTextClass = isDark
     ? "text-[var(--color-dark-text-secondary)]"
@@ -77,7 +65,7 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
       data-theme={isDark ? "dark" : undefined}
       className={`${
         pathname === "/" ? "fixed inset-x-0 top-0" : "sticky top-0"
-      } z-50 border-b transition-[background-color,border-color,color] duration-[200ms] ease-[var(--ease-kopilur)] ${headerClass}`}
+      } z-50 transition-colors duration-[200ms] ease-[var(--ease-kopilur)] ${headerClass}`}
     >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
         <Link
@@ -101,9 +89,9 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                   `relative py-1 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
                     isActive
                       ? isDark
-                        ? "text-[var(--color-dark-text)] underline decoration-[var(--color-terracotta-ink-dark)] decoration-1 underline-offset-8"
-                        : "text-[var(--color-light-text)] underline decoration-[var(--color-terracotta)] decoration-1 underline-offset-8"
-                      : `${mutedTextClass} ${
+                        ? "text-[var(--color-dark-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta-ink-dark)]"
+                        : "text-[var(--color-light-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta)]"
+                      : `kopilur-link ${mutedTextClass} ${
                           isDark
                             ? "hover:text-[var(--color-dark-text)]"
                             : "hover:text-[var(--color-light-text)]"
@@ -111,7 +99,15 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                   }`
                 }
               >
-                {item.label}
+                <span className="kopilur-roll">
+                  <span className="kopilur-roll-label">{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className="kopilur-roll-label kopilur-roll-clone"
+                  >
+                    {item.label}
+                  </span>
+                </span>
               </NavLink>
             ))}
           </nav>
@@ -120,13 +116,13 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
             to="/keranjang"
             aria-label={`Keranjang (${count} item)`}
             className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2.5 text-[14px] font-medium transition-colors duration-[160ms] ease-[var(--ease-kopilur)] ${
-              isHomeTop
-                ? "border border-transparent hover:bg-[rgba(239,233,222,0.08)]"
-                : pathname === "/keranjang"
-                  ? isDark
-                    ? "border border-[rgba(239,233,222,0.2)] bg-[var(--color-dark-raised)]"
-                    : "border border-[rgba(31,27,22,0.2)] bg-[var(--color-light-raised)]"
-                  : `border ${borderHairlineClass} ${hoverSurfaceClass}`
+              pathname === "/keranjang"
+                ? isDark
+                  ? "bg-[rgba(239,233,222,0.12)]"
+                  : "bg-[rgba(31,27,22,0.08)]"
+                : isDark
+                  ? "hover:bg-[rgba(239,233,222,0.08)]"
+                  : "hover:bg-[rgba(31,27,22,0.06)]"
             }`}
           >
             <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />

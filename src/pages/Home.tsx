@@ -46,51 +46,87 @@ const SHOWCASE_POSE = {
   rotZ: 0,
   scale: 1,
   lineupMix: 1,
+  explodeMix: 0,
 };
-const CRAFT_POSE_START = {
-  xPercent: 25,
-  yVh: 0,
-  rotX: 0.16,
-  rotY: -0.32,
-  rotZ: -0.05,
-  scale: 0.94,
+const CRAFT_BEAT0_ENTER = {
+  xPercent: 0,
+  yVh: 2,
+  rotX: 0.14,
+  rotY: 0,
+  rotZ: 0,
+  scale: 0.82,
   lineupMix: 0,
+  explodeMix: 0,
+};
+const CRAFT_BEAT0_EXPLODE = {
+  xPercent: 0,
+  yVh: 2,
+  rotX: 0.14,
+  rotY: 0,
+  rotZ: 0,
+  scale: 0.68,
+  lineupMix: 0,
+  explodeMix: 1,
+};
+const CRAFT_BEAT0_HOLD = {
+  xPercent: 0,
+  yVh: 2,
+  rotX: 0.14,
+  rotY: 0.04,
+  rotZ: 0,
+  scale: 0.68,
+  lineupMix: 0,
+  explodeMix: 1,
+};
+const CRAFT_BEAT0_EXIT = {
+  xPercent: 0,
+  yVh: 4,
+  rotX: 0.14,
+  rotY: Math.PI * 2 - 0.12,
+  rotZ: 0,
+  scale: 0.88,
+  lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_STEP_1 = {
   xPercent: 25,
   yVh: 2,
   rotX: 0.22,
-  rotY: 0.85,
+  rotY: Math.PI * 2 + 0.15,
   rotZ: -0.04,
   scale: 0.96,
   lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_ARC_MID = {
   xPercent: 0,
   yVh: 5,
   rotX: 0.24,
-  rotY: 1.75,
+  rotY: Math.PI * 2 + 1.45,
   rotZ: 0.14,
   scale: 0.84,
   lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_STEP_2 = {
   xPercent: -25,
   yVh: 0,
   rotX: 0.14,
-  rotY: 2.65,
+  rotY: Math.PI * 2 + 2.65,
   rotZ: -0.05,
   scale: 0.96,
   lineupMix: 0,
+  explodeMix: 0,
 };
 const CRAFT_POSE_STEP_3 = {
   xPercent: 0,
   yVh: -16,
   rotX: 0.12,
-  rotY: Math.PI * 2 - 0.24,
+  rotY: Math.PI * 4 - 0.24,
   rotZ: 0,
   scale: 0.72,
   lineupMix: 0,
+  explodeMix: 0,
 };
 
 export function Home({ onThemeChange }: HomeProps) {
@@ -116,6 +152,7 @@ export function Home({ onThemeChange }: HomeProps) {
     activeVariantIndex: 0,
     isStopped: false,
     lineupProgress: 0,
+    explodeMix: 0,
   });
 
   useEffect(() => {
@@ -266,50 +303,91 @@ export function Home({ onThemeChange }: HomeProps) {
 
       if (craftRef.current) {
         if (!reduceMotion) {
-          const craftTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: craftRef.current,
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: 0.55,
-              onLeaveBack: () => {
-                lockPose(SHOWCASE_POSE);
-              },
-            },
-          });
+          const beat0El = craftRef.current.querySelector<HTMLElement>("[data-craft-beat='0']");
+          const beat1El = craftRef.current.querySelector<HTMLElement>("[data-craft-beat='1']");
 
-          craftTl
-            .fromTo(
-              cupStateRef.current,
-              { ...SHOWCASE_POSE, yVh: 0 },
-              {
-                ...CRAFT_POSE_START,
-                ease: "power1.out",
-                duration: 0.18,
-                immediateRender: false,
+          if (beat0El) {
+            // Sticky pin Beat 0: cup diam di tengah, meledak kiri/kanan, tahan untuk baca penjelasan, lalu menyatu.
+            const beat0Tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: beat0El,
+                start: "top bottom",
+                end: "bottom bottom",
+                scrub: 0.45,
+                onLeaveBack: () => {
+                  lockPose(SHOWCASE_POSE);
+                },
               },
-              0
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_STEP_1, ease: "none", duration: 0.22 },
-              0.18
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.16 },
-              0.4
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.17 },
-              0.56
-            )
-            .to(
-              cupStateRef.current,
-              { ...CRAFT_POSE_STEP_3, ease: "power1.inOut", duration: 0.27 },
-              0.73
-            );
+            });
+
+            beat0Tl
+              .fromTo(
+                cupStateRef.current,
+                { ...SHOWCASE_POSE, yVh: 0 },
+                {
+                  ...CRAFT_BEAT0_ENTER,
+                  ease: "power1.out",
+                  duration: 0.2,
+                  immediateRender: false,
+                },
+                0
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_EXPLODE, ease: "power2.out", duration: 0.2 },
+                0.2
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_HOLD, ease: "none", duration: 0.34 },
+                0.4
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_EXIT, ease: "power2.inOut", duration: 0.26 },
+                0.74
+              );
+          }
+
+          if (beat1El) {
+            const craftFlowTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: beat1El,
+                start: "top bottom",
+                endTrigger: craftRef.current,
+                end: "bottom bottom",
+                scrub: 0.55,
+              },
+            });
+
+            craftFlowTl
+              .fromTo(
+                cupStateRef.current,
+                { ...CRAFT_BEAT0_EXIT },
+                {
+                  ...CRAFT_POSE_STEP_1,
+                  ease: "power1.inOut",
+                  duration: 0.26,
+                  immediateRender: false,
+                },
+                0
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_POSE_ARC_MID, ease: "power1.in", duration: 0.2 },
+                0.26
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_POSE_STEP_2, ease: "power1.out", duration: 0.22 },
+                0.46
+              )
+              .to(
+                cupStateRef.current,
+                { ...CRAFT_POSE_STEP_3, ease: "power1.inOut", duration: 0.32 },
+                0.68
+              );
+          }
         }
 
         ScrollTrigger.create({
@@ -381,7 +459,8 @@ export function Home({ onThemeChange }: HomeProps) {
       }
     });
 
-    const handleScrollSafety = () => {
+    let safetyRafId = 0;
+    const syncScrollSafety = () => {
       const spaceEl = spaceRef.current;
       if (!spaceEl) return;
       const shouldStop = spaceEl.getBoundingClientRect().top <= window.innerHeight * 0.4;
@@ -390,11 +469,22 @@ export function Home({ onThemeChange }: HomeProps) {
         setIsCupStopped(shouldStop);
       }
     };
+    const handleScrollSafety = () => {
+      if (safetyRafId !== 0) return;
+      safetyRafId = window.requestAnimationFrame(() => {
+        safetyRafId = 0;
+        syncScrollSafety();
+      });
+    };
     window.addEventListener("scroll", handleScrollSafety, { passive: true });
-    handleScrollSafety();
+    syncScrollSafety();
 
     return () => {
       window.removeEventListener("scroll", handleScrollSafety);
+      if (safetyRafId !== 0) {
+        window.cancelAnimationFrame(safetyRafId);
+        safetyRafId = 0;
+      }
       ctx.revert();
       onThemeChangeRef.current?.("dark");
     };

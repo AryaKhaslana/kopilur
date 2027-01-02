@@ -347,7 +347,7 @@ export function About() {
                   href={STORE_CONFIG.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)]"
+                  className="kopilur-btn inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
                 >
                   Buka di Maps
                 </a>
@@ -360,6 +360,9 @@ export function About() {
                   <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>Hubungi lewat WhatsApp</span>
                 </a>
+                <span className="text-[12px] text-[var(--color-light-text-muted)]">
+                  Nomor demo simulasi
+                </span>
               </div>
             </div>
 

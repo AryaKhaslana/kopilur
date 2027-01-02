@@ -178,7 +178,7 @@ describe("HeroCup3D failed GLB handling", () => {
     expect(loadCalls).toHaveLength(1);
   });
 
-  it("preloads variants 1..5 sequentially after variant 0 loads and stops if unmounted", () => {
+  it("preloads variants 1..5 in parallel after variant 0 loads and skips duplicates", () => {
     vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
     vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
 
@@ -208,20 +208,17 @@ describe("HeroCup3D failed GLB handling", () => {
     expect(loadCalls).toHaveLength(1);
     expect(loadCalls[0].url).toBe(SIGNATURE_VARIANTS[0].modelPath);
 
-    // Finish variant 0 -> triggers onReady and starts preloading variant 1
+    // Finish variant 0 -> triggers onReady and queues variants 1..5 in parallel
     loadCalls[0].onLoad?.({ scene: new THREE.Group() });
     expect(onReady).toHaveBeenCalledTimes(1);
-    expect(loadCalls).toHaveLength(2);
-    expect(loadCalls[1].url).toBe(SIGNATURE_VARIANTS[1].modelPath);
+    expect(loadCalls).toHaveLength(SIGNATURE_VARIANTS.length);
+    for (let i = 1; i < SIGNATURE_VARIANTS.length; i += 1) {
+      expect(loadCalls[i].url).toBe(SIGNATURE_VARIANTS[i].modelPath);
+    }
 
-    // Finish variant 1 -> starts preloading variant 2
-    loadCalls[1].onLoad?.({ scene: new THREE.Group() });
-    expect(loadCalls).toHaveLength(3);
-    expect(loadCalls[2].url).toBe(SIGNATURE_VARIANTS[2].modelPath);
-
-    // Unmount before variant 2 resolves -> must not queue variant 3
+    // Unmount before remaining resolve -> must not throw or queue duplicates
     unmount();
-    loadCalls[2].onLoad?.({ scene: new THREE.Group() });
-    expect(loadCalls).toHaveLength(3);
+    loadCalls[1].onLoad?.({ scene: new THREE.Group() });
+    expect(loadCalls).toHaveLength(SIGNATURE_VARIANTS.length);
   });
 });

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 export function NotFound() {
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "404 — Halaman tidak ditemukan | KOPILUR";
+    document.title = "404 · Halaman tidak ditemukan | KOPILUR";
     return () => {
       document.title = prevTitle;
     };

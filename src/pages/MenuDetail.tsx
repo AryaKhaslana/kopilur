@@ -74,7 +74,6 @@ export default function MenuDetail() {
   const [selectedSugar, setSelectedSugar] =
     useState<SugarLevel>("Normal Sugar");
   const [qty, setQty] = useState<number>(1);
-  const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
   useEffect(() => {
     document.title = item
@@ -89,7 +88,6 @@ export default function MenuDetail() {
     setSelectedIce("Normal Ice");
     setSelectedSugar("Normal Sugar");
     setQty(1);
-    setAddedFeedback(false);
   }, [item]);
 
   if (!item) {
@@ -129,7 +127,6 @@ export default function MenuDetail() {
       },
       qty
     );
-    setAddedFeedback(true);
     navigate("/keranjang");
   };
 
@@ -399,22 +396,13 @@ export default function MenuDetail() {
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    className="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-5 py-3 text-sm font-medium text-[#fdfbf7] transition-[background-color,transform] duration-[160ms] hover:bg-[var(--accent-bg-hover)] active:scale-[0.98] active:bg-[var(--accent-bg-active)]"
+                    className="kopilur-btn inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-control)] bg-[var(--accent-bg)] px-5 py-3 text-sm font-medium text-[#fdfbf7]"
                   >
                     <span>Tambah ke keranjang</span>
                     <span className="tabular-nums">{formatRupiah(subtotal)}</span>
                   </button>
                 </div>
               </div>
-
-              {addedFeedback && (
-                <p
-                  role="status"
-                  className="mt-4 text-sm font-medium text-[var(--color-positive-light)]"
-                >
-                  Ditambahkan ke keranjang.
-                </p>
-              )}
             </section>
 
             {pairingItem && (

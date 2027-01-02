@@ -8,6 +8,7 @@ import { SafeImage } from "../ui/SafeImage";
 import { HomeMenuSection } from "./HomeMenuSection";
 import { FlavorPickerSection } from "./FlavorPickerSection";
 import { JournalPreviewSection } from "./JournalPreviewSection";
+import { QuoteBandSection } from "./QuoteBandSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -99,7 +100,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       className="relative overflow-x-clip bg-[var(--color-light-page)] text-[var(--color-light-text)]"
     >
       <div className="relative md:min-h-[280vh]">
-        <div className="relative z-30 flex items-center justify-center px-4 pt-20 pb-8 md:pointer-events-none md:sticky md:top-0 md:h-[100svh] md:py-0">
+        <div className="relative z-30 flex items-center justify-center px-4 pt-14 pb-6 md:pointer-events-none md:sticky md:top-0 md:h-[100svh] md:py-0">
           <div className="pointer-events-auto mx-auto max-w-[460px] px-4 py-3 text-center">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
               Ruang kami
@@ -148,6 +149,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
                     accentColor="#dfd5c7"
                     width={photo.width}
                     height={photo.height}
+                    priority={idx < 4}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -155,8 +157,8 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4">
-            {SPACE_PHOTOS.map((photo) => (
+          <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-12 sm:gap-4">
+            {SPACE_PHOTOS.map((photo, idx) => (
               <div
                 key={photo.id}
                 className={`overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${MOBILE_ASPECT_CLASS[photo.shape]}`}
@@ -168,6 +170,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
                   accentColor="#dfd5c7"
                   width={photo.width}
                   height={photo.height}
+                  priority={idx < 4}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -193,7 +196,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-12 sm:px-6 md:py-24 lg:px-8">
           <div
             data-space-cta
             className="flex flex-col gap-3 border-b border-[rgba(31,27,22,0.12)] pb-8 md:flex-row md:items-end md:justify-between"
@@ -265,13 +268,13 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/menu"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-terracotta-hover)] active:bg-[var(--color-terracotta-active)]"
+                className="kopilur-btn inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-6 text-[14px] font-medium text-[#fdfbf7]"
               >
                 Lihat semua menu
               </Link>
               <Link
                 to="/tentang"
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)] transition-colors duration-[160ms] ease-[var(--ease-kopilur)] hover:bg-[var(--color-light-page)]"
+                className="kopilur-btn kopilur-btn--light inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] border border-[rgba(31,27,22,0.16)] bg-[var(--color-light-card)] px-6 text-[14px] font-medium text-[var(--color-light-text)]"
               >
                 Cerita & lokasi
               </Link>
@@ -287,16 +290,19 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           </div>
         </div>
 
-        {/* Overlap -mb-[2px] mencegah celah sub-pixel di zoom non-100% (mis. 90%) */}
+        {/* Overlap -mb-[2px] mencegah celah sub-pixel menuju pita espresso */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 64"
           preserveAspectRatio="none"
-          className="relative z-10 -mb-[2px] block h-10 w-full fill-[var(--color-dark-deepest)] md:h-16"
+          className="relative z-10 -mb-[2px] block h-10 w-full fill-[#2b1e16] md:h-16"
         >
           <path d="M0,44 Q720,0 1440,44 L1440,66 L0,66 Z" />
         </svg>
       </div>
+
+      {/* Pita espresso di atas Footer agar alur warna satu arah: Gelap -> Krem -> Coklat -> Hitam */}
+      <QuoteBandSection />
     </section>
   );
 }
