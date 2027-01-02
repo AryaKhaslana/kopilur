@@ -11,7 +11,7 @@ const CHAPTERS: readonly ChapterItem[] = [
   { id: "beranda-hero", label: "Beranda", theme: "dark" },
   { id: "beranda-intro", label: "Cerita", theme: "dark" },
   { id: "beranda-signature", label: "Signature", theme: "dark" },
-  { id: "beranda-alur", label: "Alur", theme: "dark" },
+  { id: "beranda-alur", label: "Alur", theme: "light" },
   { id: "ruang-kami", label: "Ruang", theme: "light" },
 ] as const;
 

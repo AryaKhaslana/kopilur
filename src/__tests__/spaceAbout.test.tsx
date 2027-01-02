@@ -32,6 +32,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SPACE_PHOTOS } from "../data/spacePhotos";
 import { SpaceSection } from "../components/home/SpaceSection";
+import { CraftStorySection } from "../components/home/CraftStorySection";
 import { About } from "../pages/About";
 import { Home } from "../pages/Home";
 
@@ -134,6 +135,89 @@ describe("Home assembly", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Menu signature")).toBeInTheDocument();
     expect(container.querySelector("#ruang-kami")).not.toBeNull();
+  });
+
+  it("renders #beranda-alur in Light Warm theme with single top curve SVG", () => {
+    mockMatchMedia(true);
+    const { container } = render(
+      <MemoryRouter>
+        <CraftStorySection />
+      </MemoryRouter>
+    );
+
+    const section = container.querySelector("#beranda-alur");
+    expect(section).not.toBeNull();
+    expect(section).not.toHaveAttribute("data-theme", "dark");
+    expect(section?.className).toContain("bg-[var(--color-light-page)]");
+    expect(section?.className).toContain("text-[var(--color-light-text)]");
+
+    const svgs = section?.querySelectorAll("svg") ?? [];
+    expect(svgs).toHaveLength(1);
+    expect(svgs[0].parentElement?.className).toContain(
+      "bg-[var(--color-dark-deepest)]"
+    );
+    expect(section?.innerHTML).not.toContain("239,233,222");
+    expect(section?.innerHTML).not.toContain("--color-dark-text");
+  });
+
+  it("flips Navbar theme to light at #beranda-alur and back to dark on leaveBack", () => {
+    mockMatchMedia(true);
+    window.sessionStorage.setItem("kopilur_preloader_seen", "1");
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const onThemeChange = vi.fn();
+    const createSpy = vi.spyOn(ScrollTrigger, "create");
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <LenisProvider>
+          <CartProvider>
+            <Home onThemeChange={onThemeChange} />
+          </CartProvider>
+        </LenisProvider>
+      </MemoryRouter>
+    );
+
+    const craftThemeConfig = createSpy.mock.calls
+      .map(([cfg]) => cfg as ScrollTrigger.Vars)
+      .find(
+        (cfg) =>
+          (cfg.trigger as Element | undefined)?.id === "beranda-alur" &&
+          cfg.start === "top 64px" &&
+          cfg.end === "bottom top"
+      );
+    expect(craftThemeConfig).toBeDefined();
+
+    onThemeChange.mockClear();
+    act(() => {
+      craftThemeConfig?.onEnter?.({} as ScrollTrigger);
+    });
+    expect(onThemeChange).toHaveBeenLastCalledWith("light");
+
+    act(() => {
+      craftThemeConfig?.onLeaveBack?.({} as ScrollTrigger);
+    });
+    expect(onThemeChange).toHaveBeenLastCalledWith("dark");
+
+    const spaceThemeConfig = createSpy.mock.calls
+      .map(([cfg]) => cfg as ScrollTrigger.Vars)
+      .find(
+        (cfg) =>
+          (cfg.trigger as Element | undefined)?.id === "ruang-kami" &&
+          cfg.start === "top 64px"
+      );
+    expect(spaceThemeConfig).toBeDefined();
+
+    onThemeChange.mockClear();
+    act(() => {
+      spaceThemeConfig?.onEnter?.({} as ScrollTrigger);
+    });
+    expect(onThemeChange).toHaveBeenLastCalledWith("light");
+
+    onThemeChange.mockClear();
+    act(() => {
+      spaceThemeConfig?.onLeaveBack?.({} as ScrollTrigger);
+    });
+    expect(onThemeChange).not.toHaveBeenCalledWith("dark");
   });
 
   it("configures non-overlapping scrub ScrollTriggers without overwrite:auto and locks SHOWCASE_POSE on reverse", () => {

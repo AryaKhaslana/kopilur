@@ -1,7 +1,8 @@
-import type { RefObject } from "react";
+import type { MouseEvent, RefObject } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { SIGNATURE_VARIANTS } from "../../data/signatureModels";
+import { useSharedTransition } from "../../context/SharedTransitionContext";
 import { formatRupiah } from "../../lib/format";
 import { SafeImage } from "../ui/SafeImage";
 
@@ -25,18 +26,76 @@ export function SignatureShowcase({
   activeIndex,
   onSelectVariant,
 }: SignatureShowcaseProps) {
+  const { startTransition } = useSharedTransition();
   const safeIndex = Math.min(
     Math.max(activeIndex, 0),
     SIGNATURE_VARIANTS.length - 1
   );
   const variant = SIGNATURE_VARIANTS[safeIndex];
-  const shortNote = variant.shortNote.replace(/\.$/, "");
 
   const handleStep = (delta: number) => {
     const next =
       (safeIndex + delta + SIGNATURE_VARIANTS.length) %
       SIGNATURE_VARIANTS.length;
     onSelectVariant(next);
+  };
+
+  const handleRacikClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+
+    const isDesktop = window.innerWidth >= 768;
+    const cardMedia = !isDesktop
+      ? document.querySelector<HTMLElement>(
+          `[data-signature-card-media="${variant.slug}"]`
+        )
+      : null;
+    const rect = cardMedia?.getBoundingClientRect();
+
+    let fromRect: { left: number; top: number; width: number; height: number };
+    let fromRadius = 16;
+
+    if (rect && rect.width > 0 && rect.height > 0) {
+      fromRect = {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      };
+      fromRadius = 8;
+    } else {
+      const width = isDesktop
+        ? Math.min(window.innerWidth * 0.28, 300)
+        : Math.min(window.innerWidth * 0.45, 220);
+      const height = width * 1.25;
+      fromRect = {
+        left: (window.innerWidth - width) / 2,
+        top: (window.innerHeight - height) / 2,
+        width,
+        height,
+      };
+      fromRadius = isDesktop ? 16 : 8;
+    }
+
+    startTransition(
+      {
+        slug: variant.slug,
+        imageSrc: variant.fallbackImage,
+        alt: variant.name,
+        accentColor: variant.accentIndicator,
+        fromRect,
+        fromRadius,
+      },
+      `/menu/${variant.slug}`
+    );
   };
 
   return (
@@ -66,18 +125,6 @@ export function SignatureShowcase({
             >
               {variant.name}
             </p>
-            {variant.tastingNotes.length > 0 && (
-              <p
-                key={`notes-${variant.slug}`}
-                className="kopilur-watermark-enter hidden items-center gap-2 text-[12px] font-medium tracking-[0.02em] text-[rgba(239,233,222,0.62)] md:inline-flex"
-              >
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-[360ms]"
-                  style={{ backgroundColor: variant.accentIndicator }}
-                />
-                <span>{variant.tastingNotes.slice(0, 3).join(" · ")}</span>
-              </p>
-            )}
           </div>
         </div>
 
@@ -105,7 +152,10 @@ export function SignatureShowcase({
                     : "border-[rgba(239,233,222,0.08)] bg-[var(--color-dark-card)]"
                 }`}
               >
-                <div className="w-full overflow-hidden rounded-[8px] aspect-[4/5] bg-[var(--color-light-raised)]">
+                <div
+                  data-signature-card-media={item.slug}
+                  className="w-full overflow-hidden rounded-[8px] aspect-[4/5] bg-[var(--color-light-raised)]"
+                >
                   <SafeImage
                     src={item.fallbackImage}
                     alt={item.name}
@@ -133,9 +183,6 @@ export function SignatureShowcase({
               <h2 className="font-display text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]">
                 {variant.name}
               </h2>
-              <p className="text-[14px] leading-relaxed text-[var(--color-dark-text-secondary)]">
-                {shortNote}
-              </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-3">
@@ -144,6 +191,7 @@ export function SignatureShowcase({
               </p>
               <Link
                 to={`/menu/${variant.slug}`}
+                onClick={handleRacikClick}
                 className="kopilur-btn group inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-terracotta)] px-5 text-[14px] font-medium text-[#fdfbf7]"
               >
                 <span>Racik & pesan</span>

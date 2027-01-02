@@ -117,6 +117,12 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
         mat.depthWrite = false;
         obj.renderOrder = 2;
       }
+      if (mat.name.includes("cup_body") || mat.name.includes("cup_rim")) {
+        if (!mat.userData) mat.userData = {};
+        if (typeof mat.userData.baseOpacity !== "number") {
+          mat.userData.baseOpacity = mat.opacity;
+        }
+      }
     }
   });
 
@@ -281,7 +287,23 @@ export default function HeroCup3D({
 
           if (obj instanceof THREE.Mesh) {
             const base = obj.userData?.baseTransform as BaseTransform | undefined;
-            const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            const mat = mats[0];
+            for (const m of mats) {
+              const baseOpacity = m?.userData?.baseOpacity;
+              if (typeof baseOpacity !== "number") continue;
+              if (m.name.includes("cup_body")) {
+                m.opacity =
+                  amount > 0.01
+                    ? Math.min(0.28, baseOpacity + 0.18 * amount)
+                    : baseOpacity;
+              } else if (m.name.includes("cup_rim")) {
+                m.opacity =
+                  amount > 0.01
+                    ? Math.min(0.52, baseOpacity + 0.22 * amount)
+                    : baseOpacity;
+              }
+            }
             const key = obj.name || mat?.name || "";
             const targetFracX = EXPLODE_SLOT_FRACTION_X[key];
             if (base && targetFracX !== undefined) {

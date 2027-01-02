@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import gsap from "gsap";
 import { STORE_CONFIG } from "../data/storeConfig";
 import { MENU_ITEMS } from "../lib/cart";
 import type {
@@ -8,6 +9,7 @@ import type {
   TemperatureOption,
 } from "../types/menu";
 import { useCart } from "../context/CartContext";
+import { useSharedTransition } from "../context/SharedTransitionContext";
 import { formatRupiah } from "../lib/format";
 import { SafeImage } from "../components/ui/SafeImage";
 
@@ -18,6 +20,9 @@ export default function MenuDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const { completeTransition } = useSharedTransition();
+  const mediaRef = useRef<HTMLDivElement | null>(null);
+  const detailColRef = useRef<HTMLDivElement | null>(null);
 
   const item = useMemo(
     () => MENU_ITEMS.find((entry) => entry.slug === slug),
@@ -90,6 +95,26 @@ export default function MenuDetail() {
     setQty(1);
   }, [item]);
 
+  useLayoutEffect(() => {
+    if (!item) return;
+    const fromShared = completeTransition(item.slug, mediaRef.current);
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fromShared || reduceMotion || !detailColRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        detailColRef.current,
+        { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.36, ease: "power3.out" }
+      );
+    }, detailColRef);
+
+    return () => ctx.revert();
+  }, [item, completeTransition]);
+
   if (!item) {
     return (
       <main className="min-h-[100svh] bg-[var(--bg-page)] pt-28 pb-20 text-[var(--text-primary)]">
@@ -161,7 +186,11 @@ export default function MenuDetail() {
         {/* Layout 2 kolom lebar: foto sticky di kiri + detail & kustomisasi 2x2 di kanan */}
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--bg-raised)]">
+            <div
+              ref={mediaRef}
+              data-shared-media={item.slug}
+              className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--bg-raised)]"
+            >
               <SafeImage
                 src={item.image}
                 alt={item.name}
@@ -175,7 +204,7 @@ export default function MenuDetail() {
             </div>
           </div>
 
-          <div className="space-y-8 lg:col-span-7">
+          <div ref={detailColRef} className="space-y-8 lg:col-span-7">
             <header className="space-y-4">
               <p className="text-[13px] font-medium text-[var(--text-muted)]">
                 {item.category}

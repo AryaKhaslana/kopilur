@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { LenisProvider } from "./context/LenisContext";
+import { SharedTransitionProvider } from "./context/SharedTransitionContext";
 import { Navbar, type NavSurfaceTheme } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { CustomCursor } from "./components/ui/CustomCursor";
@@ -75,7 +76,9 @@ export function App() {
   return (
     <LenisProvider>
       <CartProvider>
-        <AppShell />
+        <SharedTransitionProvider>
+          <AppShell />
+        </SharedTransitionProvider>
       </CartProvider>
     </LenisProvider>
   );

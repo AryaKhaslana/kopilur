@@ -392,6 +392,21 @@ export function Home({ onThemeChange }: HomeProps) {
 
         ScrollTrigger.create({
           trigger: craftRef.current,
+          start: "top 64px",
+          end: "bottom top",
+          onEnter: () => {
+            onThemeChangeRef.current?.("light");
+          },
+          onEnterBack: () => {
+            onThemeChangeRef.current?.("light");
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("dark");
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: craftRef.current,
           start: "top bottom",
           end: "bottom top",
           onEnter: () => {
@@ -432,9 +447,6 @@ export function Home({ onThemeChange }: HomeProps) {
           end: "bottom top",
           onEnter: () => {
             onThemeChangeRef.current?.("light");
-          },
-          onLeaveBack: () => {
-            onThemeChangeRef.current?.("dark");
           },
         });
 
