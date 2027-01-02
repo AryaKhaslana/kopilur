@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { SIGNATURE_VARIANTS } from "../../data/signatureModels";
 import type { CupTransformState } from "./CupStage";
+import { isLowEndDevice } from "../../lib/webgl";
 
 export interface HeroCup3DProps {
   stateRef: MutableRefObject<CupTransformState>;
@@ -167,16 +168,37 @@ export default function HeroCup3D({
     const width = Math.max(container.clientWidth || window.innerWidth, 1);
     const height = Math.max(container.clientHeight || window.innerHeight, 1);
 
+    const lowEnd = isLowEndDevice();
+    const computeBaseDpr = () =>
+      lowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const buildDprLadder = (base: number) => {
+      const raw = [base, Math.min(base, 1), 0.75];
+      return raw.filter((v, idx) => idx === 0 || v < raw[idx - 1]);
+    };
+    let dprLadder = buildDprLadder(computeBaseDpr());
+    let dprIndex = 0;
+    let currentDpr = dprLadder[0];
+    let lastRenderTime: number | null = null;
+    let slowStreak = 0;
+    let fastStreak = 0;
+    let lastDprChangeTime = -Infinity;
+
+    const resetAdaptiveTiming = () => {
+      lastRenderTime = null;
+      slowStreak = 0;
+      fastStreak = 0;
+    };
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
+      antialias: !lowEnd,
+      powerPreference: lowEnd ? "low-power" : "high-performance",
     });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(currentDpr);
     renderer.setSize(width, height, false);
 
     const scene = new THREE.Scene();
@@ -289,11 +311,13 @@ export default function HeroCup3D({
         const activeIdx =
           currentIndex >= 0 ? currentIndex : s.activeVariantIndex;
         for (const [idx, group] of modelCache.entries()) {
-          group.visible = idx === activeIdx;
+          const isVisible = idx === activeIdx;
+          group.visible = isVisible;
+          if (!isVisible) continue;
           group.position.set(0, 0, 0);
           group.rotation.set(0, 0, 0);
           group.scale.setScalar(1);
-          applyExplode(group, idx === activeIdx ? explode : 0);
+          applyExplode(group, explode);
         }
         return;
       }
@@ -301,22 +325,38 @@ export default function HeroCup3D({
       // Tata 6 model 3D berdampingan; drag hanya memutar cup aktif di tengah agar barisan tidak ikut berputar.
       const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
       const centerIdx = Math.round(cursor);
+      const halfVisibleWidth = visibleWidth * 0.5;
       for (const [idx, group] of modelCache.entries()) {
         const offset = idx - cursor;
         const absOffset = Math.abs(offset);
-        group.visible = absOffset < 3.4;
 
         const targetX = offset * spacing;
         const targetY = 0.08 - absOffset * absOffset * 0.13;
         const targetZ = 0.22 - absOffset * 0.55;
+        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+        const posX = targetX * mix;
+        const posZ = targetZ * mix;
+        const groupScale = 1 + (targetScale - 1) * mix;
+
+        const curHalfFrustum =
+          halfVisibleWidth * (Math.max(dist - posZ, 0.5) / dist);
+        const finalHalfFrustum =
+          halfVisibleWidth * (Math.max(dist - targetZ, 0.5) / dist);
+        // Radius gelas ternormalisasi (~0.55 world unit pada skala 1) + buffer rotasi & transisi agar tidak pop-in.
+        const cupHalfExtent = 0.65 * groupScale * s.scale + 0.2;
+        const isVisible =
+          Math.abs(cupPivot.position.x + posX) <= curHalfFrustum + cupHalfExtent &&
+          Math.abs(targetX) <= finalHalfFrustum + cupHalfExtent;
+        group.visible = isVisible;
+        if (!isVisible) continue;
+
         const targetRotZ = -offset * 0.11;
         const targetRotY = -offset * 0.22;
-        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
         const selfSpin = idx === centerIdx ? dragOffsetY + currentTiltY * 0.6 : 0;
 
-        group.position.set(targetX * mix, targetY * mix, targetZ * mix);
+        group.position.set(posX, targetY * mix, posZ);
         group.rotation.set(0, targetRotY * mix + selfSpin, targetRotZ * mix);
-        group.scale.setScalar(1 + (targetScale - 1) * mix);
+        group.scale.setScalar(groupScale);
         applyExplode(group, 0);
       }
     };
@@ -415,7 +455,12 @@ export default function HeroCup3D({
       const nextHeight = Math.max(container.clientHeight || window.innerHeight, 1);
       camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      const nextBaseDpr = computeBaseDpr();
+      dprLadder = buildDprLadder(nextBaseDpr);
+      currentDpr = Math.min(currentDpr, nextBaseDpr);
+      const nextIdx = dprLadder.findIndex((v) => v <= currentDpr + 0.001);
+      dprIndex = nextIdx === -1 ? dprLadder.length - 1 : nextIdx;
+      renderer.setPixelRatio(currentDpr);
       renderer.setSize(nextWidth, nextHeight, false);
       needsRender = true;
     };
@@ -462,13 +507,14 @@ export default function HeroCup3D({
     };
 
     const stopLoop = () => {
+      resetAdaptiveTiming();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
     };
 
-    const renderFrame = () => {
+    const renderFrame = (now: number) => {
       if (disposed) return;
       const s = stateRef.current;
       if (isStoppedRef.current || s.isStopped) {
@@ -506,6 +552,52 @@ export default function HeroCup3D({
         renderer.render(scene, camera);
         lastRenderedSignature = signature;
         needsRender = false;
+
+        if (lastRenderTime !== null) {
+          const dt = now - lastRenderTime;
+          if (dt > 1000 || dt < 0) {
+            slowStreak = 0;
+            fastStreak = 0;
+          } else if (dt > 55) {
+            slowStreak += 1;
+            fastStreak = 0;
+            if (
+              slowStreak >= 6 &&
+              dprIndex < dprLadder.length - 1 &&
+              now - lastDprChangeTime >= 1500
+            ) {
+              dprIndex += 1;
+              currentDpr = dprLadder[dprIndex];
+              renderer.setPixelRatio(currentDpr);
+              lastDprChangeTime = now;
+              slowStreak = 0;
+              fastStreak = 0;
+              needsRender = true;
+            }
+          } else if (dt < 28) {
+            fastStreak += 1;
+            slowStreak = 0;
+            if (
+              fastStreak >= 45 &&
+              dprIndex > 0 &&
+              now - lastDprChangeTime >= 1500
+            ) {
+              dprIndex -= 1;
+              currentDpr = dprLadder[dprIndex];
+              renderer.setPixelRatio(currentDpr);
+              lastDprChangeTime = now;
+              slowStreak = 0;
+              fastStreak = 0;
+              needsRender = true;
+            }
+          } else {
+            slowStreak = 0;
+            fastStreak = 0;
+          }
+        }
+        lastRenderTime = now;
+      } else {
+        resetAdaptiveTiming();
       }
 
       rafId = window.requestAnimationFrame(renderFrame);
@@ -524,6 +616,15 @@ export default function HeroCup3D({
       }
     };
 
+    const handleVisibilityChange = () => {
+      resetAdaptiveTiming();
+      if (document.hidden) {
+        stopLoop();
+      } else if (!isStoppedRef.current && !stateRef.current.isStopped) {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("resize", handleResize);
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -547,6 +648,7 @@ export default function HeroCup3D({
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       for (const group of modelCache.values()) {
         disposeObjectResources(group);

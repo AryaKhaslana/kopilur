@@ -439,7 +439,8 @@ export function Home({ onThemeChange }: HomeProps) {
       }
     });
 
-    const handleScrollSafety = () => {
+    let safetyRafId = 0;
+    const syncScrollSafety = () => {
       const spaceEl = spaceRef.current;
       if (!spaceEl) return;
       const shouldStop = spaceEl.getBoundingClientRect().top <= window.innerHeight * 0.4;
@@ -448,11 +449,22 @@ export function Home({ onThemeChange }: HomeProps) {
         setIsCupStopped(shouldStop);
       }
     };
+    const handleScrollSafety = () => {
+      if (safetyRafId !== 0) return;
+      safetyRafId = window.requestAnimationFrame(() => {
+        safetyRafId = 0;
+        syncScrollSafety();
+      });
+    };
     window.addEventListener("scroll", handleScrollSafety, { passive: true });
-    handleScrollSafety();
+    syncScrollSafety();
 
     return () => {
       window.removeEventListener("scroll", handleScrollSafety);
+      if (safetyRafId !== 0) {
+        window.cancelAnimationFrame(safetyRafId);
+        safetyRafId = 0;
+      }
       ctx.revert();
       onThemeChangeRef.current?.("dark");
     };
