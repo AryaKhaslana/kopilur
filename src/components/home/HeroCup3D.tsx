@@ -16,6 +16,7 @@ export interface HeroCup3DProps {
 }
 
 const MAX_TILT_RAD = (6 * Math.PI) / 180;
+const EXPLODE_GLASS_TINT = new THREE.Color(0x5a534b);
 // Posisi horizontal relatif terhadap visibleWidth (sejajar 5 kolom grid-cols-5 di Beat 0).
 const EXPLODE_SLOT_FRACTION_X: Readonly<Record<string, number>> = {
   cup_rim: -0.37,
@@ -121,6 +122,14 @@ function normalizeCupModel(gltfScene: THREE.Group): THREE.Group {
         if (!mat.userData) mat.userData = {};
         if (typeof mat.userData.baseOpacity !== "number") {
           mat.userData.baseOpacity = mat.opacity;
+        }
+        const coloredMat = mat as THREE.Material & { color?: THREE.Color };
+        if (
+          coloredMat.color &&
+          typeof coloredMat.color.clone === "function" &&
+          !mat.userData.baseColor
+        ) {
+          mat.userData.baseColor = coloredMat.color.clone();
         }
       }
     }
@@ -292,16 +301,30 @@ export default function HeroCup3D({
             for (const m of mats) {
               const baseOpacity = m?.userData?.baseOpacity;
               if (typeof baseOpacity !== "number") continue;
+              const baseColor = m.userData?.baseColor as THREE.Color | undefined;
+              const coloredMat = m as THREE.Material & { color?: THREE.Color };
               if (m.name.includes("cup_body")) {
                 m.opacity =
                   amount > 0.01
-                    ? Math.min(0.28, baseOpacity + 0.18 * amount)
+                    ? Math.min(0.16, baseOpacity + 0.09 * amount)
                     : baseOpacity;
+                if (baseColor && coloredMat.color) {
+                  coloredMat.color.copy(baseColor);
+                  if (amount > 0.01) {
+                    coloredMat.color.lerp(EXPLODE_GLASS_TINT, 0.38 * amount);
+                  }
+                }
               } else if (m.name.includes("cup_rim")) {
                 m.opacity =
                   amount > 0.01
-                    ? Math.min(0.52, baseOpacity + 0.22 * amount)
+                    ? Math.min(0.36, baseOpacity + 0.14 * amount)
                     : baseOpacity;
+                if (baseColor && coloredMat.color) {
+                  coloredMat.color.copy(baseColor);
+                  if (amount > 0.01) {
+                    coloredMat.color.lerp(EXPLODE_GLASS_TINT, 0.28 * amount);
+                  }
+                }
               }
             }
             const key = obj.name || mat?.name || "";

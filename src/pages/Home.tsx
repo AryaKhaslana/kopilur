@@ -395,10 +395,10 @@ export function Home({ onThemeChange }: HomeProps) {
           start: "top 64px",
           end: "bottom top",
           onEnter: () => {
-            onThemeChangeRef.current?.("light");
+            onThemeChangeRef.current?.("stone");
           },
           onEnterBack: () => {
-            onThemeChangeRef.current?.("light");
+            onThemeChangeRef.current?.("stone");
           },
           onLeaveBack: () => {
             onThemeChangeRef.current?.("dark");
@@ -447,6 +447,9 @@ export function Home({ onThemeChange }: HomeProps) {
           end: "bottom top",
           onEnter: () => {
             onThemeChangeRef.current?.("light");
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("stone");
           },
         });
 

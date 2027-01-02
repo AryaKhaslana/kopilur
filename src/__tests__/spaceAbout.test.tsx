@@ -137,7 +137,7 @@ describe("Home assembly", () => {
     expect(container.querySelector("#ruang-kami")).not.toBeNull();
   });
 
-  it("renders #beranda-alur in Light Warm theme with single top curve SVG", () => {
+  it("renders #beranda-alur in Warm Stone theme with dark-to-stone top curve and stone-to-light bottom curve", () => {
     mockMatchMedia(true);
     const { container } = render(
       <MemoryRouter>
@@ -148,19 +148,27 @@ describe("Home assembly", () => {
     const section = container.querySelector("#beranda-alur");
     expect(section).not.toBeNull();
     expect(section).not.toHaveAttribute("data-theme", "dark");
-    expect(section?.className).toContain("bg-[var(--color-light-page)]");
+    expect(section?.className).toContain("bg-[var(--color-stone-page)]");
     expect(section?.className).toContain("text-[var(--color-light-text)]");
 
     const svgs = section?.querySelectorAll("svg") ?? [];
-    expect(svgs).toHaveLength(1);
+    expect(svgs).toHaveLength(2);
     expect(svgs[0].parentElement?.className).toContain(
       "bg-[var(--color-dark-deepest)]"
     );
+    expect(svgs[0].getAttribute("class")).toContain(
+      "fill-[var(--color-stone-page)]"
+    );
+    expect(svgs[1].getAttribute("class")).toContain(
+      "fill-[var(--color-light-page)]"
+    );
     expect(section?.innerHTML).not.toContain("239,233,222");
     expect(section?.innerHTML).not.toContain("--color-dark-text");
+    expect(section?.innerHTML).not.toContain("--color-light-text-secondary");
+    expect(section?.innerHTML).not.toContain("--color-light-text-muted");
   });
 
-  it("flips Navbar theme to light at #beranda-alur and back to dark on leaveBack", () => {
+  it("flips Navbar theme to stone at #beranda-alur, light at #ruang-kami, and back on leaveBack", () => {
     mockMatchMedia(true);
     window.sessionStorage.setItem("kopilur_preloader_seen", "1");
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
@@ -191,7 +199,7 @@ describe("Home assembly", () => {
     act(() => {
       craftThemeConfig?.onEnter?.({} as ScrollTrigger);
     });
-    expect(onThemeChange).toHaveBeenLastCalledWith("light");
+    expect(onThemeChange).toHaveBeenLastCalledWith("stone");
 
     act(() => {
       craftThemeConfig?.onLeaveBack?.({} as ScrollTrigger);
@@ -213,11 +221,10 @@ describe("Home assembly", () => {
     });
     expect(onThemeChange).toHaveBeenLastCalledWith("light");
 
-    onThemeChange.mockClear();
     act(() => {
       spaceThemeConfig?.onLeaveBack?.({} as ScrollTrigger);
     });
-    expect(onThemeChange).not.toHaveBeenCalledWith("dark");
+    expect(onThemeChange).toHaveBeenLastCalledWith("stone");
   });
 
   it("configures non-overlapping scrub ScrollTriggers without overwrite:auto and locks SHOWCASE_POSE on reverse", () => {

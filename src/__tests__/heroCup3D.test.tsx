@@ -80,6 +80,18 @@ vi.mock("three", () => {
   }
   class Mesh {}
   class Texture {}
+  class Color {
+    constructor(_hex?: number) {}
+    clone() {
+      return new Color();
+    }
+    copy() {
+      return this;
+    }
+    lerp() {
+      return this;
+    }
+  }
   return {
     ACESFilmicToneMapping: 1,
     SRGBColorSpace: "srgb",
@@ -94,6 +106,7 @@ vi.mock("three", () => {
     Box3,
     Mesh,
     Texture,
+    Color,
   };
 });
 

@@ -11,6 +11,11 @@
   --color-dark-text-muted: #8a847a;
   --color-dark-text-muted-raised: #999288;
 
+  /* === PRIMITIVE: Warm Neutral Ramp (Stone — #beranda-alur) === */
+  --color-stone-page: #c8bba8;
+  --color-stone-text-secondary: #4a4239;
+  --color-stone-accent: #8e271e;
+
   /* === PRIMITIVE: Warm Neutral Ramp (Light) === */
   --color-light-page: #f7f4ee;
   --color-light-card: #fdfbf7;
