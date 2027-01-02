@@ -232,6 +232,7 @@ describe("Home assembly", () => {
     window.sessionStorage.setItem("kopilur_preloader_seen", "1");
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     const fromToSpy = vi.spyOn(gsap, "fromTo");
+    const tlFromToSpy = vi.spyOn(gsap.core.Timeline.prototype, "fromTo");
     const createSpy = vi.spyOn(ScrollTrigger, "create");
 
     render(
@@ -257,10 +258,29 @@ describe("Home assembly", () => {
       ([, , toVars]) => (toVars as Record<string, unknown>).lineupMix === 1
     );
     expect(showcaseEntrance).toBeDefined();
+    expect(
+      (showcaseEntrance?.[1] as unknown as Record<string, unknown>).othersExit
+    ).toBe(0);
+    expect(
+      (showcaseEntrance?.[2] as unknown as Record<string, unknown>).othersExit
+    ).toBe(0);
     const showcaseSt = (showcaseEntrance?.[2] as { scrollTrigger?: Record<string, unknown> })
       ?.scrollTrigger;
     expect(showcaseSt?.start).toBe("top 75%");
     expect(showcaseSt?.end).toBe("top 15%");
+
+    const beat0EnterCall = tlFromToSpy.mock.calls.find(
+      ([, fromVars, toVars]) =>
+        (fromVars as unknown as Record<string, unknown>)?.lineupMix === 1 &&
+        (toVars as unknown as Record<string, unknown>)?.lineupMix === 0
+    );
+    expect(beat0EnterCall).toBeDefined();
+    expect(
+      (beat0EnterCall?.[1] as unknown as Record<string, unknown>).othersExit
+    ).toBe(0);
+    expect(
+      (beat0EnterCall?.[2] as unknown as Record<string, unknown>).othersExit
+    ).toBe(1);
 
     const spaceDocking = scrubFromToCalls.find(([, , toVars]) => {
       const st = (toVars as { scrollTrigger?: { trigger?: Element } })
@@ -272,12 +292,14 @@ describe("Home assembly", () => {
     expect(spaceToVars.yVh).toBeDefined();
     expect(spaceToVars.xPercent).toBeUndefined();
     expect(spaceToVars.lineupMix).toBeUndefined();
+    expect(spaceToVars.othersExit).toBeUndefined();
 
     // Simulate drifting to craft pose then scrolling back into SignatureShowcase
     const cupState = showcaseEntrance?.[0] as Record<string, number | boolean>;
     cupState.xPercent = 25;
     cupState.yVh = -16;
     cupState.lineupMix = 0;
+    cupState.othersExit = 1;
 
     const showcaseTrackerConfig = createSpy.mock.calls
       .map(([cfg]) => cfg as ScrollTrigger.Vars)
@@ -295,6 +317,7 @@ describe("Home assembly", () => {
     expect(cupState.xPercent).toBe(0);
     expect(cupState.yVh).toBe(0);
     expect(cupState.lineupMix).toBe(1);
+    expect(cupState.othersExit).toBe(0);
     expect(cupState.scale).toBe(1);
   });
 });

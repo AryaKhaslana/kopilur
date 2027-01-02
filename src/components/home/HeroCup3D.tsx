@@ -7,6 +7,87 @@ import { SIGNATURE_VARIANTS } from "../../data/signatureModels";
 import type { CupTransformState } from "./CupStage";
 import { isLowEndDevice } from "../../lib/webgl";
 
+export interface LineupCupTransformInput {
+  idx: number;
+  cursor: number;
+  mix: number;
+  othersExit: number;
+  dist: number;
+  visibleWidth: number;
+  visibleHeight: number;
+  pivotX: number;
+  pivotScale: number;
+  dragOffsetY: number;
+  currentTiltY: number;
+}
+
+export interface LineupCupTransformResult {
+  visible: boolean;
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  rotZ: number;
+  scale: number;
+}
+
+export function computeLineupCupTransform(
+  input: LineupCupTransformInput
+): LineupCupTransformResult {
+  const {
+    idx,
+    cursor,
+    mix,
+    othersExit,
+    dist,
+    visibleWidth,
+    visibleHeight,
+    pivotX,
+    pivotScale,
+    dragOffsetY,
+    currentTiltY,
+  } = input;
+  const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
+  const centerIdx = Math.round(cursor);
+  const halfVisibleWidth = visibleWidth * 0.5;
+  const offset = idx - cursor;
+  const absOffset = Math.abs(offset);
+
+  const targetX = offset * spacing;
+  const targetY = 0.08 - absOffset * absOffset * 0.13;
+  const targetZ = 0.22 - absOffset * 0.55;
+  const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
+  const targetRotZ = -offset * 0.11;
+  const targetRotY = -offset * 0.22;
+
+  // Saat keluar menuju Beat 0, cup non-aktif tetap di lajur horizontalnya lalu naik keluar viewport.
+  const isOtherExiting = idx !== centerIdx && othersExit > 0.001;
+  const posX = isOtherExiting ? targetX : targetX * mix;
+  const posY = isOtherExiting
+    ? targetY + othersExit * visibleHeight * 1.15
+    : targetY * mix;
+  const posZ = isOtherExiting ? targetZ : targetZ * mix;
+  const groupScale = isOtherExiting ? targetScale : 1 + (targetScale - 1) * mix;
+  const rotY = isOtherExiting
+    ? targetRotY
+    : targetRotY * mix +
+      (idx === centerIdx ? dragOffsetY + currentTiltY * 0.6 : 0);
+  const rotZ = isOtherExiting ? targetRotZ : targetRotZ * mix;
+
+  const curHalfFrustum =
+    halfVisibleWidth * (Math.max(dist - posZ, 0.5) / dist);
+  const finalHalfFrustum =
+    halfVisibleWidth * (Math.max(dist - targetZ, 0.5) / dist);
+  // Radius gelas ternormalisasi (~0.55 world unit pada skala 1) + buffer rotasi & transisi agar tidak pop-in.
+  const cupHalfExtent = 0.65 * groupScale * pivotScale + 0.2;
+  const visible =
+    !(isOtherExiting && othersExit >= 0.99) &&
+    Math.abs(pivotX + posX) <= curHalfFrustum + cupHalfExtent &&
+    Math.abs(targetX) <= finalHalfFrustum + cupHalfExtent;
+
+  return { visible, x: posX, y: posY, z: posZ, rotY, rotZ, scale: groupScale };
+}
+
 export interface HeroCup3DProps {
   stateRef: MutableRefObject<CupTransformState>;
   activeVariantIndex: number;
@@ -267,13 +348,20 @@ export default function HeroCup3D({
       const mix = Math.min(1, Math.max(0, s.lineupMix ?? 0));
       const cursor = s.lineupProgress ?? s.activeVariantIndex;
       const explode = Math.min(1, Math.max(0, s.explodeMix ?? 0));
+      const othersExit = Math.min(1, Math.max(0, s.othersExit ?? 0));
+      const exitingOthers = othersExit > 0.001 && othersExit < 0.99;
       const lockSingleRotation = explode > 0.05;
 
       // Positif yVh menggeser cangkir ke bawah agar selaras dengan koordinat scroll viewport.
       cupPivot.position.x = (s.xPercent / 100) * visibleWidth;
       cupPivot.position.y = (-s.yVh / 100) * visibleHeight;
-      cupPivot.rotation.x = s.rotX + (mix > 0.01 || lockSingleRotation ? 0 : currentTiltX);
-      cupPivot.rotation.y = s.rotY + (mix > 0.01 || lockSingleRotation ? 0 : currentTiltY + dragOffsetY);
+      cupPivot.rotation.x =
+        s.rotX + (mix > 0.01 || exitingOthers || lockSingleRotation ? 0 : currentTiltX);
+      cupPivot.rotation.y =
+        s.rotY +
+        (mix > 0.01 || exitingOthers || lockSingleRotation
+          ? 0
+          : currentTiltY + dragOffsetY);
       cupPivot.rotation.z = s.rotZ ?? 0;
       cupPivot.scale.setScalar(s.scale);
 
@@ -352,7 +440,7 @@ export default function HeroCup3D({
         visit(group, 0, 0);
       };
 
-      if (mix <= 0.01) {
+      if (mix <= 0.01 && !exitingOthers) {
         const activeIdx =
           currentIndex >= 0 ? currentIndex : s.activeVariantIndex;
         for (const [idx, group] of modelCache.entries()) {
@@ -368,41 +456,28 @@ export default function HeroCup3D({
       }
 
       // Tata 6 model 3D berdampingan; drag hanya memutar cup aktif di tengah agar barisan tidak ikut berputar.
-      const spacing = Math.min(1.85, Math.max(1.35, visibleWidth * 0.3));
       const centerIdx = Math.round(cursor);
-      const halfVisibleWidth = visibleWidth * 0.5;
       for (const [idx, group] of modelCache.entries()) {
-        const offset = idx - cursor;
-        const absOffset = Math.abs(offset);
+        const t = computeLineupCupTransform({
+          idx,
+          cursor,
+          mix,
+          othersExit,
+          dist,
+          visibleWidth,
+          visibleHeight,
+          pivotX: cupPivot.position.x,
+          pivotScale: s.scale,
+          dragOffsetY,
+          currentTiltY,
+        });
+        group.visible = t.visible;
+        if (!t.visible) continue;
 
-        const targetX = offset * spacing;
-        const targetY = 0.08 - absOffset * absOffset * 0.13;
-        const targetZ = 0.22 - absOffset * 0.55;
-        const targetScale = Math.max(0.62, 0.94 - absOffset * 0.14);
-        const posX = targetX * mix;
-        const posZ = targetZ * mix;
-        const groupScale = 1 + (targetScale - 1) * mix;
-
-        const curHalfFrustum =
-          halfVisibleWidth * (Math.max(dist - posZ, 0.5) / dist);
-        const finalHalfFrustum =
-          halfVisibleWidth * (Math.max(dist - targetZ, 0.5) / dist);
-        // Radius gelas ternormalisasi (~0.55 world unit pada skala 1) + buffer rotasi & transisi agar tidak pop-in.
-        const cupHalfExtent = 0.65 * groupScale * s.scale + 0.2;
-        const isVisible =
-          Math.abs(cupPivot.position.x + posX) <= curHalfFrustum + cupHalfExtent &&
-          Math.abs(targetX) <= finalHalfFrustum + cupHalfExtent;
-        group.visible = isVisible;
-        if (!isVisible) continue;
-
-        const targetRotZ = -offset * 0.11;
-        const targetRotY = -offset * 0.22;
-        const selfSpin = idx === centerIdx ? dragOffsetY + currentTiltY * 0.6 : 0;
-
-        group.position.set(posX, targetY * mix, posZ);
-        group.rotation.set(0, targetRotY * mix + selfSpin, targetRotZ * mix);
-        group.scale.setScalar(groupScale);
-        applyExplode(group, 0);
+        group.position.set(t.x, t.y, t.z);
+        group.rotation.set(0, t.rotY, t.rotZ);
+        group.scale.setScalar(t.scale);
+        applyExplode(group, idx === centerIdx ? explode : 0);
       }
     };
 
@@ -590,7 +665,7 @@ export default function HeroCup3D({
         Math.abs(dragVelocityY) > 0 ||
         Math.abs(dragOffsetY) > 0;
 
-      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${(s.explodeMix ?? 0).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
+      const signature = `${s.xPercent.toFixed(2)}|${s.yVh.toFixed(2)}|${s.rotX.toFixed(3)}|${s.rotY.toFixed(3)}|${(s.rotZ ?? 0).toFixed(3)}|${s.scale.toFixed(3)}|${(s.lineupMix ?? 0).toFixed(3)}|${(s.lineupProgress ?? s.activeVariantIndex).toFixed(3)}|${(s.explodeMix ?? 0).toFixed(3)}|${(s.othersExit ?? 0).toFixed(3)}|${currentTiltX.toFixed(3)}|${currentTiltY.toFixed(3)}|${dragOffsetY.toFixed(3)}|${currentIndex}`;
 
       if (needsRender || tiltMoving || signature !== lastRenderedSignature) {
         applyPose();
