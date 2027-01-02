@@ -100,7 +100,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
       className="relative overflow-x-clip bg-[var(--color-light-page)] text-[var(--color-light-text)]"
     >
       <div className="relative md:min-h-[280vh]">
-        <div className="relative z-30 flex items-center justify-center px-4 pt-20 pb-8 md:pointer-events-none md:sticky md:top-0 md:h-[100svh] md:py-0">
+        <div className="relative z-30 flex items-center justify-center px-4 pt-14 pb-6 md:pointer-events-none md:sticky md:top-0 md:h-[100svh] md:py-0">
           <div className="pointer-events-auto mx-auto max-w-[460px] px-4 py-3 text-center">
             <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-light-text-muted)]">
               Ruang kami
@@ -149,6 +149,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
                     accentColor="#dfd5c7"
                     width={photo.width}
                     height={photo.height}
+                    priority={idx < 4}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -156,8 +157,8 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-16 sm:gap-4">
-            {SPACE_PHOTOS.map((photo) => (
+          <div className="grid grid-cols-2 gap-3 px-4 pt-4 pb-12 sm:gap-4">
+            {SPACE_PHOTOS.map((photo, idx) => (
               <div
                 key={photo.id}
                 className={`overflow-hidden bg-[var(--color-light-raised)] ${SHAPE_RADIUS_CLASS[photo.shape]} ${MOBILE_ASPECT_CLASS[photo.shape]}`}
@@ -169,6 +170,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
                   accentColor="#dfd5c7"
                   width={photo.width}
                   height={photo.height}
+                  priority={idx < 4}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -194,7 +196,7 @@ export function SpaceSection({ sectionRef }: SpaceSectionProps) {
           <path d="M0,0 L1440,0 L1440,20 Q720,64 0,20 Z" />
         </svg>
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-12 sm:px-6 md:py-24 lg:px-8">
           <div
             data-space-cta
             className="flex flex-col gap-3 border-b border-[rgba(31,27,22,0.12)] pb-8 md:flex-row md:items-end md:justify-between"

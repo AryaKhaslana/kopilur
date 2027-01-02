@@ -136,7 +136,7 @@ export function QuoteBandSection() {
       aria-label="Cerita suasana KOPILUR"
       className="bg-[#2b1e16] text-[#f0e4c8]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 md:py-28 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 md:py-28 lg:px-8">
         <blockquote className="font-display mx-auto max-w-[20ch] text-center text-[clamp(2rem,5.2vw,4.5rem)] leading-[1.12] font-normal tracking-[-0.025em] text-[#f0e4c8]">
           &ldquo;{renderScrubWords("Kami ingin sudut kecil yang hangat")}
           <span data-inline-photo className={inlineFrameClass}>
@@ -181,7 +181,7 @@ export function QuoteBandSection() {
           Kedai sudut jalan · Sidoarjo
         </p>
 
-        <dl className="mt-16 grid gap-8 border-t border-[rgba(240,228,200,0.16)] pt-10 text-center sm:grid-cols-3 md:mt-20">
+        <dl className="mt-10 grid gap-6 border-t border-[rgba(240,228,200,0.16)] pt-8 text-center sm:grid-cols-3 sm:gap-8 sm:pt-10 md:mt-20">
           {QUOTE_STATS.map((stat) => (
             <div key={stat.label} data-quote-stat className="space-y-2">
               <dd className="font-display tabular-nums text-[clamp(2.5rem,4.4vw,3.75rem)] leading-none font-normal text-[#f0e4c8]">

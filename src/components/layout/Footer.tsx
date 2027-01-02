@@ -21,10 +21,10 @@ export function Footer() {
   return (
     <footer
       data-theme="dark"
-      className="relative z-10 overflow-hidden bg-[var(--color-dark-deepest)] pt-16 text-[var(--color-dark-text)] md:pt-20"
+      className="relative z-10 overflow-hidden bg-[var(--color-dark-deepest)] pt-12 text-[var(--color-dark-text)] md:pt-20"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 border-b border-[rgba(239,233,222,0.08)] pb-12 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 border-b border-[rgba(239,233,222,0.08)] pb-8 md:flex-row md:items-end md:justify-between md:pb-12">
           <div className="max-w-[44ch]">
             <p className="font-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]">
               Mau ambil kopi tanpa antre?
@@ -51,7 +51,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-14">
+        <div className="grid gap-8 py-10 md:grid-cols-12 md:gap-8 md:py-14">
           <div className="space-y-3 md:col-span-5">
             <p className="font-display text-[22px] leading-tight font-medium tracking-[-0.02em] text-[var(--color-dark-text)]">
               {STORE_CONFIG.brandName}

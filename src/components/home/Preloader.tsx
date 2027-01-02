@@ -74,6 +74,7 @@ export function Preloader({
     let exitTimerId: number | null = null;
     let finishingStart: number | null = null;
     let finishFrom = 92;
+    let lastProgress = 1;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -83,7 +84,10 @@ export function Preloader({
         const ratio = Math.min(elapsed / FILL_DURATION_MS, 1);
         const eased = 1 - Math.pow(1 - ratio, 3);
         const nextValue = Math.max(1, Math.min(92, Math.round(1 + eased * 91)));
-        setProgress(nextValue);
+        if (nextValue !== lastProgress) {
+          lastProgress = nextValue;
+          setProgress(nextValue);
+        }
 
         // Tahan di ~92% sampai aset 3D siap atau batas waktu aman 1.8 detik tercapai.
         if (ratio >= 1 && (readyRef.current || elapsed >= MAX_WAIT_MS)) {
@@ -96,7 +100,10 @@ export function Preloader({
 
       const finishRatio = Math.min((now - finishingStart) / FINISH_DURATION_MS, 1);
       const nextValue = Math.round(finishFrom + finishRatio * (100 - finishFrom));
-      setProgress(nextValue);
+      if (nextValue !== lastProgress) {
+        lastProgress = nextValue;
+        setProgress(nextValue);
+      }
 
       if (finishRatio < 1) {
         rafId = window.requestAnimationFrame(tick);

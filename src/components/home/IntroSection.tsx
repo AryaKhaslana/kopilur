@@ -177,8 +177,8 @@ export function IntroSection({ sectionRef }: IntroSectionProps) {
       data-theme="dark"
       className="relative overflow-x-clip bg-[var(--color-dark-page)] text-[var(--color-dark-text)] md:min-h-[165svh]"
     >
-      <div className="flex min-h-[100svh] items-center md:sticky md:top-0">
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-24 sm:px-6 lg:px-8">
+      <div className="flex items-center md:sticky md:top-0 md:min-h-[100svh]">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-14 sm:px-6 md:py-24 lg:px-8">
           <div className="grid gap-12 md:grid-cols-12 md:items-stretch">
           <div className="relative z-30 max-w-[540px] md:col-span-6">
             <div className="overflow-hidden">

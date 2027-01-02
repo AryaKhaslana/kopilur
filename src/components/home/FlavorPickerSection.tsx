@@ -136,7 +136,7 @@ export function FlavorPickerSection() {
       aria-labelledby="flavor-picker-heading"
       className="bg-[var(--color-light-page)] text-[var(--color-light-text)]"
     >
-      <div className="mx-auto max-w-[1440px] border-t border-[rgba(31,27,22,0.08)] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <div className="mx-auto max-w-[1440px] border-t border-[rgba(31,27,22,0.08)] px-4 py-12 sm:px-6 md:py-24 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           <div className="space-y-6 lg:col-span-5">
             <div>

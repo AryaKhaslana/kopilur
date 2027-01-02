@@ -258,7 +258,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         data-craft-beat="0"
         className="relative md:min-h-[260vh]"
       >
-        <div className="relative mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-start px-4 pt-20 pb-16 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:pb-12 lg:px-8">
+        <div className="relative mx-auto flex max-w-[1440px] flex-col justify-start px-4 py-14 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:min-h-[100svh] md:pt-20 md:pb-12 lg:px-8">
         <span
           aria-hidden="true"
           data-beat-ghost
@@ -332,7 +332,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Beat 1: Langkah 01 (teks KIRI, angka ghost + gelas KANAN) */}
       <div
         data-craft-beat="1"
-        className="relative mx-auto flex min-h-[102svh] max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-24 sm:px-6 lg:px-8"
+        className="relative mx-auto flex max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-14 sm:px-6 md:min-h-[102svh] md:py-24 lg:px-8"
       >
         <span
           aria-hidden="true"
@@ -385,7 +385,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Beat 2: Langkah 02 (gelas + angka ghost menyeberang KIRI, teks KANAN) */}
       <div
         data-craft-beat="2"
-        className="relative mx-auto flex min-h-[104svh] max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-24 sm:px-6 lg:px-8"
+        className="relative mx-auto flex max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-14 sm:px-6 md:min-h-[104svh] md:py-24 lg:px-8"
       >
         <span
           aria-hidden="true"
@@ -438,7 +438,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Beat 3: Langkah 03 (gelas di TENGAH-ATAS, angka ghost di tengah, teks & CTA di TENGAH-BAWAH) */}
       <div
         data-craft-beat="3"
-        className="relative mx-auto flex min-h-[112svh] max-w-[1440px] flex-col items-center justify-end border-t border-[rgba(239,233,222,0.06)] px-4 pt-24 pb-20 text-center sm:px-6 md:pb-24 lg:px-8"
+        className="relative mx-auto flex max-w-[1440px] flex-col items-center justify-center border-t border-[rgba(239,233,222,0.06)] px-4 py-16 text-center sm:px-6 md:min-h-[112svh] md:justify-end md:pt-24 md:pb-24 lg:px-8"
       >
         <span
           aria-hidden="true"
@@ -496,11 +496,11 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Baris teks kinetik + lengkung krem menuju #ruang-kami (overflow-x-clip agar tak bisa ter-scroll horizontal) */}
       <div
         aria-hidden="true"
-        className="relative overflow-x-clip border-t border-[rgba(239,233,222,0.08)] pt-10 md:pt-14"
+        className="relative overflow-x-clip border-t border-[rgba(239,233,222,0.08)] pt-8 md:pt-14"
       >
         <p
           data-kinetic-strip
-          className="font-display select-none whitespace-nowrap pb-10 text-[clamp(2rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.24)] will-change-transform md:pb-14"
+          className="font-display select-none whitespace-nowrap pb-6 text-[clamp(1.75rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.24)] will-change-transform md:pb-14"
         >
           Seduh hangat · Teras sore · Kopi sedulur · Ambil tanpa antre · Seduh hangat · Teras sore
         </p>

@@ -73,6 +73,7 @@ export function CustomCursor() {
     document.documentElement.classList.add("has-custom-cursor");
 
     let rafId = 0;
+    let scrollRafId = 0;
     let pointerX = -100;
     let pointerY = -100;
     let ringX = -100;
@@ -148,6 +149,53 @@ export function CustomCursor() {
         : "0 0 0 1px rgba(247, 244, 238, 0.7)";
     };
 
+    const stopTick = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const cancelScrollCheck = () => {
+      if (scrollRafId !== 0) {
+        window.cancelAnimationFrame(scrollRafId);
+        scrollRafId = 0;
+      }
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (!isVisible || document.hidden) return;
+
+      ringX += (pointerX - ringX) * RING_LERP;
+      ringY += (pointerY - ringY) * RING_LERP;
+
+      const converged =
+        Math.abs(pointerX - ringX) <= 0.1 && Math.abs(pointerY - ringY) <= 0.1;
+      if (converged) {
+        ringX = pointerX;
+        ringY = pointerY;
+      }
+
+      const dotScale = isPressed ? 0.85 : 1;
+      const ringBaseScale = isHovering ? 1.5 : 1;
+      const ringScale = isPressed ? ringBaseScale * 0.85 : ringBaseScale;
+      const labelScale = cursorLabel ? (isPressed ? 0.94 : 1) : 0.85;
+
+      dot.style.transform = `translate3d(${pointerX - 4}px, ${pointerY - 4}px, 0) scale(${dotScale})`;
+      ring.style.transform = `translate3d(${ringX - 14}px, ${ringY - 14}px, 0) scale(${ringScale})`;
+      labelEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${labelScale})`;
+
+      if (!converged) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const startTick = () => {
+      if (rafId !== 0 || !isVisible || document.hidden) return;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
     const inspectTarget = (target: EventTarget | null) => {
       if (target === lastTarget) return;
       lastTarget = target;
@@ -164,6 +212,7 @@ export function CustomCursor() {
         "";
       cursorLabel = isTextInput ? "" : rawLabel.trim();
       applyVisualState();
+      startTick();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -180,46 +229,47 @@ export function CustomCursor() {
       if (wasHidden) {
         applyVisualState();
       }
+      startTick();
     };
 
     const handlePointerDown = () => {
       isPressed = true;
+      startTick();
     };
 
     const handlePointerUp = () => {
       isPressed = false;
+      startTick();
     };
 
     const handleMouseLeave = () => {
       isVisible = false;
       isPressed = false;
+      stopTick();
+      cancelScrollCheck();
       applyVisualState();
     };
 
     const handleScroll = () => {
-      if (!isVisible) return;
-      const el = document.elementFromPoint(pointerX, pointerY);
-      inspectTarget(el);
+      if (!isVisible || document.hidden || scrollRafId !== 0) return;
+      scrollRafId = window.requestAnimationFrame(() => {
+        scrollRafId = 0;
+        if (!isVisible || document.hidden) return;
+        const el = document.elementFromPoint(pointerX, pointerY);
+        inspectTarget(el);
+      });
     };
 
-    const tick = () => {
-      ringX += (pointerX - ringX) * RING_LERP;
-      ringY += (pointerY - ringY) * RING_LERP;
-
-      const dotScale = isPressed ? 0.85 : 1;
-      const ringBaseScale = isHovering ? 1.5 : 1;
-      const ringScale = isPressed ? ringBaseScale * 0.85 : ringBaseScale;
-      const labelScale = cursorLabel ? (isPressed ? 0.94 : 1) : 0.85;
-
-      dot.style.transform = `translate3d(${pointerX - 4}px, ${pointerY - 4}px, 0) scale(${dotScale})`;
-      ring.style.transform = `translate3d(${ringX - 14}px, ${ringY - 14}px, 0) scale(${ringScale})`;
-      labelEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${labelScale})`;
-
-      rafId = window.requestAnimationFrame(tick);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopTick();
+        cancelScrollCheck();
+      } else if (isVisible) {
+        startTick();
+      }
     };
 
     applyVisualState();
-    rafId = window.requestAnimationFrame(tick);
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
@@ -227,15 +277,18 @@ export function CustomCursor() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("blur", handleMouseLeave);
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopTick();
+      cancelScrollCheck();
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("blur", handleMouseLeave);
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.documentElement.classList.remove("has-custom-cursor");
     };
   }, [enabled]);
