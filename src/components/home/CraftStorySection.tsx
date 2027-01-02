@@ -79,10 +79,10 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       if (kinetic) {
         gsap.fromTo(
           kinetic,
-          { xPercent: 4, color: "rgba(239, 233, 222, 0.24)" },
+          { xPercent: 4, color: "rgba(31, 27, 22, 0.24)" },
           {
             xPercent: -18,
-            color: "#e06d60",
+            color: "#8e271e",
             ease: "none",
             scrollTrigger: {
               trigger: kinetic,
@@ -237,23 +237,34 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
     <section
       id="beranda-alur"
       ref={targetRef}
-      data-theme="dark"
       aria-label="Cerita racikan dan alur pemesanan KOPILUR"
-      className="relative overflow-x-clip bg-[var(--color-dark-deepest)] text-[var(--color-dark-text)]"
+      className="relative overflow-x-clip bg-[var(--color-stone-page)] text-[var(--color-light-text)]"
     >
+      {/* Transisi tunggal gelap ke Warm Stone di atas Beat 0 agar part bening & putih terbaca */}
+      <div aria-hidden="true" className="relative bg-[var(--color-dark-deepest)]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 96"
+          preserveAspectRatio="none"
+          className="relative z-10 -mb-[2px] block h-14 w-full fill-[var(--color-stone-page)] md:h-24"
+        >
+          <path d="M0,78 Q720,0 1440,78 L1440,98 L0,98 Z" />
+        </svg>
+      </div>
+
       {/* Spine progres vertikal tipis di sisi kanan (tersembunyi di xl agar tak bertabrakan dengan ChapterNav) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-24 right-6 z-30 hidden w-px bg-[rgba(239,233,222,0.08)] lg:block xl:hidden"
+        className="pointer-events-none absolute inset-y-24 right-6 z-30 hidden w-px bg-[rgba(31,27,22,0.12)] lg:block xl:hidden"
       >
         <div
           data-craft-spine
-          className="h-full w-full origin-top bg-[var(--color-terracotta-ink-dark)]"
+          className="h-full w-full origin-top bg-[var(--color-stone-accent)]"
           style={{ transform: "scaleY(0)" }}
         />
       </div>
 
-      {/* Beat 0: Sticky/pinned agar pengguna berhenti melihat cup meledak kiri/kanan + baca 6 komponen, lalu menyatu */}
+      {/* Beat 0: Sticky/pinned agar pengguna berhenti melihat cup meledak kiri/kanan + baca 5 komponen, lalu menyatu */}
       <div
         data-craft-beat="0"
         className="relative md:min-h-[260vh]"
@@ -262,13 +273,13 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display pointer-events-none absolute top-[62%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(8rem,18vw,16rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.03)] md:block"
+          className="font-display pointer-events-none absolute top-[62%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(8rem,18vw,16rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(31,27,22,0.08)] md:block"
         >
           Seduh
         </span>
 
         <div className="relative z-30 mx-auto max-w-[58ch] text-center">
-          <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-terracotta-ink-dark)]">
+          <p className="text-[13px] font-medium tracking-[0.01em] text-[var(--color-stone-accent)]">
             Karakter seduhan
           </p>
           <h2 className="font-display mt-3 text-[clamp(1.35rem,2.1vw,1.9rem)] leading-[1.3] font-normal tracking-[-0.02em]">
@@ -276,7 +287,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
               <span
                 key={`${word}-${idx}`}
                 data-craft-word
-                className="inline-block pr-[0.24em] text-[var(--color-dark-text)]"
+                className="inline-block pr-[0.24em] text-[var(--color-light-text)]"
                 style={{ opacity: 0.2 }}
               >
                 {word}
@@ -297,16 +308,16 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
                 aria-hidden="true"
                 className="mb-3 flex flex-col items-center"
               >
-                <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-terracotta-ink-dark)]" />
+                <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-stone-accent)]" />
                 <span
                   data-anatomy-line
-                  className="block h-7 w-px origin-top bg-[rgba(239,233,222,0.28)]"
+                  className="block h-7 w-px origin-top bg-[rgba(31,27,22,0.28)]"
                 />
               </span>
-              <p className="font-display text-[17px] leading-snug font-normal text-[var(--color-dark-text)] lg:text-[18px]">
+              <p className="font-display text-[17px] leading-snug font-normal text-[var(--color-light-text)] lg:text-[18px]">
                 {part.title}
               </p>
-              <p className="mt-1.5 max-w-[22ch] text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)] lg:text-[13px]">
+              <p className="mt-1.5 max-w-[22ch] text-[12px] leading-relaxed text-[var(--color-stone-text-secondary)] lg:text-[13px]">
                 {part.desc}
               </p>
             </li>
@@ -314,13 +325,13 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </ul>
 
         {/* Mobile: grid 2 kolom bersih tanpa garis penunjuk */}
-        <ul className="relative z-30 mt-10 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[rgba(239,233,222,0.1)] pt-8 md:hidden">
+        <ul className="relative z-30 mt-10 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[rgba(31,27,22,0.12)] pt-8 md:hidden">
           {CUP_PARTS.map((part) => (
             <li key={part.title} className="space-y-1">
-              <p className="font-display text-[16px] leading-snug font-normal text-[var(--color-dark-text)]">
+              <p className="font-display text-[16px] leading-snug font-normal text-[var(--color-light-text)]">
                 {part.title}
               </p>
-              <p className="text-[12px] leading-relaxed text-[var(--color-dark-text-secondary)]">
+              <p className="text-[12px] leading-relaxed text-[var(--color-stone-text-secondary)]">
                 {part.desc}
               </p>
             </li>
@@ -332,12 +343,12 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Beat 1: Langkah 01 (teks KIRI, angka ghost + gelas KANAN) */}
       <div
         data-craft-beat="1"
-        className="relative mx-auto flex max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-14 sm:px-6 md:min-h-[102svh] md:py-24 lg:px-8"
+        className="relative mx-auto flex max-w-[1440px] items-center border-t border-[rgba(31,27,22,0.12)] px-4 py-14 sm:px-6 md:min-h-[102svh] md:py-24 lg:px-8"
       >
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display pointer-events-none absolute top-1/2 right-[10%] z-10 hidden -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
+          className="font-display pointer-events-none absolute top-1/2 right-[10%] z-10 hidden -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(31,27,22,0.08)] md:block"
         >
           Pilih
         </span>
@@ -345,35 +356,35 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         <div className="grid w-full items-center gap-10 md:grid-cols-12">
           <div className="relative z-30 space-y-5 md:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+              <span className="text-[13px] font-medium text-[var(--color-stone-accent)]">
                 Pertama
               </span>
               <span
                 aria-hidden="true"
                 data-beat-line
-                className="h-px flex-1 origin-left bg-[var(--color-terracotta-ink-dark)]"
+                className="h-px flex-1 origin-left bg-[var(--color-stone-accent)]"
                 style={{ transform: "scaleX(0)" }}
               />
-              <span className="tabular-nums text-[12px] text-[var(--color-dark-text-muted)]">
+              <span className="tabular-nums text-[12px] text-[var(--color-stone-text-secondary)]">
                 Alur pemesanan
               </span>
             </div>
             <h3
               data-beat-reveal
-              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
             >
               Pilih minuman dan camilan
             </h3>
             <p
               data-beat-reveal
-              className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+              className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-stone-text-secondary)] sm:text-[16px]"
             >
               Mulai dari kopi susu harian, espresso, pilihan non-kopi seperti matcha dan
               taro, sampai camilan hangat buat menemani obrolan sore.
             </p>
             <p
               data-beat-reveal
-              className="border-t border-[rgba(239,233,222,0.08)] pt-4 text-[13px] text-[var(--color-dark-text-muted)]"
+              className="border-t border-[rgba(31,27,22,0.12)] pt-4 text-[13px] text-[var(--color-stone-text-secondary)]"
             >
               Kopi susu · Espresso · Non-kopi · Camilan
             </p>
@@ -385,12 +396,12 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Beat 2: Langkah 02 (gelas + angka ghost menyeberang KIRI, teks KANAN) */}
       <div
         data-craft-beat="2"
-        className="relative mx-auto flex max-w-[1440px] items-center border-t border-[rgba(239,233,222,0.06)] px-4 py-14 sm:px-6 md:min-h-[104svh] md:py-24 lg:px-8"
+        className="relative mx-auto flex max-w-[1440px] items-center border-t border-[rgba(31,27,22,0.12)] px-4 py-14 sm:px-6 md:min-h-[104svh] md:py-24 lg:px-8"
       >
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display pointer-events-none absolute top-1/2 left-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.045)] md:block"
+          className="font-display pointer-events-none absolute top-1/2 left-[8%] z-10 hidden -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(31,27,22,0.08)] md:block"
         >
           Atur
         </span>
@@ -399,35 +410,35 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
           <div className="hidden md:col-span-7 md:block" aria-hidden="true" />
           <div className="relative z-30 space-y-5 md:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+              <span className="text-[13px] font-medium text-[var(--color-stone-accent)]">
                 Kedua
               </span>
               <span
                 aria-hidden="true"
                 data-beat-line
-                className="h-px flex-1 origin-left bg-[var(--color-terracotta-ink-dark)]"
+                className="h-px flex-1 origin-left bg-[var(--color-stone-accent)]"
                 style={{ transform: "scaleX(0)" }}
               />
-              <span className="tabular-nums text-[12px] text-[var(--color-dark-text-muted)]">
+              <span className="tabular-nums text-[12px] text-[var(--color-stone-text-secondary)]">
                 Alur pemesanan
               </span>
             </div>
             <h3
               data-beat-reveal
-              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
             >
               Atur ukuran, es, dan gula
             </h3>
             <p
               data-beat-reveal
-              className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+              className="max-w-[42ch] text-[15px] leading-relaxed text-[var(--color-stone-text-secondary)] sm:text-[16px]"
             >
               Sesuaikan ukuran Regular atau Large, penyajian Dingin atau Panas, takaran
               es, dan tingkat manis sesuai seleramu langsung dari detail menu.
             </p>
             <p
               data-beat-reveal
-              className="border-t border-[rgba(239,233,222,0.08)] pt-4 text-[13px] text-[var(--color-dark-text-muted)]"
+              className="border-t border-[rgba(31,27,22,0.12)] pt-4 text-[13px] text-[var(--color-stone-text-secondary)]"
             >
               Regular · Large · Es · Tingkat manis
             </p>
@@ -438,47 +449,47 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
       {/* Beat 3: Langkah 03 (gelas di TENGAH-ATAS, angka ghost di tengah, teks & CTA di TENGAH-BAWAH) */}
       <div
         data-craft-beat="3"
-        className="relative mx-auto flex max-w-[1440px] flex-col items-center justify-center border-t border-[rgba(239,233,222,0.06)] px-4 py-16 text-center sm:px-6 md:min-h-[112svh] md:justify-end md:pt-24 md:pb-24 lg:px-8"
+        className="relative mx-auto flex max-w-[1440px] flex-col items-center justify-center border-t border-[rgba(31,27,22,0.12)] px-4 py-16 text-center sm:px-6 md:min-h-[112svh] md:justify-end md:pt-24 md:pb-24 lg:px-8"
       >
         <span
           aria-hidden="true"
           data-beat-ghost
-          className="font-display pointer-events-none absolute top-[26%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(239,233,222,0.04)] md:block"
+          className="font-display pointer-events-none absolute top-[26%] left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 select-none text-[clamp(7rem,16vw,14rem)] leading-none font-normal tracking-[-0.04em] text-[rgba(31,27,22,0.08)] md:block"
         >
           Kirim
         </span>
 
         <div className="relative z-30 mx-auto max-w-[560px] space-y-5">
           <div className="mx-auto flex max-w-[260px] items-center gap-3">
-            <span className="text-[13px] font-medium text-[var(--color-terracotta-ink-dark)]">
+            <span className="text-[13px] font-medium text-[var(--color-stone-accent)]">
               Ketiga
             </span>
             <span
               aria-hidden="true"
               data-beat-line
-              className="h-px flex-1 origin-left bg-[var(--color-terracotta-ink-dark)]"
+              className="h-px flex-1 origin-left bg-[var(--color-stone-accent)]"
               style={{ transform: "scaleX(0)" }}
             />
-            <span className="tabular-nums text-[12px] text-[var(--color-dark-text-muted)]">
+            <span className="tabular-nums text-[12px] text-[var(--color-stone-text-secondary)]">
               Pick-up cepat
             </span>
           </div>
           <h3
             data-beat-reveal
-            className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-dark-text)]"
+            className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] font-normal tracking-[-0.02em] text-[var(--color-light-text)]"
           >
             Kirim ringkasan lewat WhatsApp
           </h3>
           <p
             data-beat-reveal
-            className="mx-auto max-w-[46ch] text-[15px] leading-relaxed text-[var(--color-dark-text-secondary)] sm:text-[16px]"
+            className="mx-auto max-w-[46ch] text-[15px] leading-relaxed text-[var(--color-stone-text-secondary)] sm:text-[16px]"
           >
             Keranjang menyusun format pesanan otomatis lengkap dengan total harga.
             Tinggal kirim, lalu ambil di sudut jalan tanpa antre.
           </p>
           <p
             data-beat-reveal
-            className="text-[13px] text-[var(--color-dark-text-muted)]"
+            className="text-[13px] text-[var(--color-stone-text-secondary)]"
           >
             Format pesanan otomatis · Ambil tanpa antre
           </p>
@@ -493,14 +504,14 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         </div>
       </div>
 
-      {/* Baris teks kinetik + lengkung krem menuju #ruang-kami (overflow-x-clip agar tak bisa ter-scroll horizontal) */}
+      {/* Baris teks kinetik + lengkung stone ke krem menuju #ruang-kami (overflow-x-clip agar tak bisa ter-scroll horizontal) */}
       <div
         aria-hidden="true"
-        className="relative overflow-x-clip border-t border-[rgba(239,233,222,0.08)] pt-8 md:pt-14"
+        className="relative overflow-x-clip border-t border-[rgba(31,27,22,0.12)] pt-8 md:pt-14"
       >
         <p
           data-kinetic-strip
-          className="font-display select-none whitespace-nowrap pb-6 text-[clamp(1.75rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(239,233,222,0.24)] will-change-transform md:pb-14"
+          className="font-display select-none whitespace-nowrap pb-6 text-[clamp(1.75rem,4.8vw,3.75rem)] leading-none font-normal tracking-[-0.02em] text-[rgba(31,27,22,0.24)] will-change-transform md:pb-14"
         >
           Seduh hangat · Teras sore · Kopi sedulur · Ambil tanpa antre · Seduh hangat · Teras sore
         </p>
@@ -509,7 +520,7 @@ export function CraftStorySection({ sectionRef }: CraftStorySectionProps) {
         aria-hidden="true"
         viewBox="0 0 1440 96"
         preserveAspectRatio="none"
-        className="relative -mb-[2px] block h-14 w-full fill-[var(--color-light-page)] md:h-24"
+        className="relative z-10 -mb-[2px] block h-14 w-full fill-[var(--color-light-page)] md:h-24"
       >
         <path d="M0,78 Q720,0 1440,78 L1440,98 L0,98 Z" />
       </svg>

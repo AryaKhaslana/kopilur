@@ -30,6 +30,7 @@ const HERO_POSE = {
   rotZ: -0.09,
   scale: 1,
   lineupMix: 0,
+  othersExit: 0,
 };
 const INTRO_POSE = {
   xPercent: 25,
@@ -38,6 +39,7 @@ const INTRO_POSE = {
   rotZ: 0.06,
   scale: 0.78,
   lineupMix: 0,
+  othersExit: 0,
 };
 const SHOWCASE_POSE = {
   xPercent: 0,
@@ -47,6 +49,7 @@ const SHOWCASE_POSE = {
   scale: 1,
   lineupMix: 1,
   explodeMix: 0,
+  othersExit: 0,
 };
 const CRAFT_BEAT0_ENTER = {
   xPercent: 0,
@@ -57,6 +60,7 @@ const CRAFT_BEAT0_ENTER = {
   scale: 0.82,
   lineupMix: 0,
   explodeMix: 0,
+  othersExit: 1,
 };
 const CRAFT_BEAT0_EXPLODE = {
   xPercent: 0,
@@ -67,6 +71,7 @@ const CRAFT_BEAT0_EXPLODE = {
   scale: 0.68,
   lineupMix: 0,
   explodeMix: 1,
+  othersExit: 1,
 };
 const CRAFT_BEAT0_HOLD = {
   xPercent: 0,
@@ -77,6 +82,7 @@ const CRAFT_BEAT0_HOLD = {
   scale: 0.68,
   lineupMix: 0,
   explodeMix: 1,
+  othersExit: 1,
 };
 const CRAFT_BEAT0_EXIT = {
   xPercent: 0,
@@ -87,6 +93,7 @@ const CRAFT_BEAT0_EXIT = {
   scale: 0.88,
   lineupMix: 0,
   explodeMix: 0,
+  othersExit: 1,
 };
 const CRAFT_POSE_STEP_1 = {
   xPercent: 25,
@@ -97,6 +104,7 @@ const CRAFT_POSE_STEP_1 = {
   scale: 0.96,
   lineupMix: 0,
   explodeMix: 0,
+  othersExit: 1,
 };
 const CRAFT_POSE_ARC_MID = {
   xPercent: 0,
@@ -107,6 +115,7 @@ const CRAFT_POSE_ARC_MID = {
   scale: 0.84,
   lineupMix: 0,
   explodeMix: 0,
+  othersExit: 1,
 };
 const CRAFT_POSE_STEP_2 = {
   xPercent: -25,
@@ -117,6 +126,7 @@ const CRAFT_POSE_STEP_2 = {
   scale: 0.96,
   lineupMix: 0,
   explodeMix: 0,
+  othersExit: 1,
 };
 const CRAFT_POSE_STEP_3 = {
   xPercent: 0,
@@ -127,6 +137,7 @@ const CRAFT_POSE_STEP_3 = {
   scale: 0.72,
   lineupMix: 0,
   explodeMix: 0,
+  othersExit: 1,
 };
 
 export function Home({ onThemeChange }: HomeProps) {
@@ -153,6 +164,7 @@ export function Home({ onThemeChange }: HomeProps) {
     isStopped: false,
     lineupProgress: 0,
     explodeMix: 0,
+    othersExit: 0,
   });
 
   useEffect(() => {
@@ -214,6 +226,14 @@ export function Home({ onThemeChange }: HomeProps) {
         }
       }
 
+      const lockPose = (
+        pose:
+          | typeof INTRO_POSE
+          | typeof SHOWCASE_POSE
+      ) => {
+        Object.assign(cupStateRef.current, pose, { yVh: 0 });
+      };
+
       if (introRef.current && !reduceMotion) {
         gsap.fromTo(
           cupStateRef.current,
@@ -221,12 +241,14 @@ export function Home({ onThemeChange }: HomeProps) {
           {
             ...INTRO_POSE,
             ease: "none",
-            overwrite: "auto",
             scrollTrigger: {
               trigger: introRef.current,
               start: "top bottom",
               end: "top 10%",
               scrub: 0.5,
+              onEnterBack: () => {
+                lockPose(INTRO_POSE);
+              },
             },
           }
         );
@@ -241,12 +263,14 @@ export function Home({ onThemeChange }: HomeProps) {
               ...SHOWCASE_POSE,
               ease: "none",
               immediateRender: false,
-              overwrite: "auto",
               scrollTrigger: {
                 trigger: showcaseRef.current,
-                start: "top bottom",
-                end: "top 25%",
+                start: "top 75%",
+                end: "top 15%",
                 scrub: 0.5,
+                onLeaveBack: () => {
+                  lockPose(INTRO_POSE);
+                },
               },
             }
           );
@@ -256,7 +280,13 @@ export function Home({ onThemeChange }: HomeProps) {
           trigger: showcaseRef.current,
           start: "top top",
           end: "bottom bottom",
+          onEnter: () => {
+            lockPose(SHOWCASE_POSE);
+          },
           onUpdate: (self) => {
+            if (self.isActive) {
+              lockPose(SHOWCASE_POSE);
+            }
             cupStateRef.current.lineupProgress =
               self.progress * (SIGNATURE_VARIANTS.length - 1);
             const nextIndex = resolveVariantIndexFromProgress(
@@ -278,6 +308,7 @@ export function Home({ onThemeChange }: HomeProps) {
           onEnterBack: () => {
             cupStateRef.current.isStopped = false;
             setIsCupStopped(false);
+            lockPose(SHOWCASE_POSE);
           },
         });
       }
@@ -295,6 +326,9 @@ export function Home({ onThemeChange }: HomeProps) {
                 start: "top bottom",
                 end: "bottom bottom",
                 scrub: 0.45,
+                onLeaveBack: () => {
+                  lockPose(SHOWCASE_POSE);
+                },
               },
             });
 
@@ -370,6 +404,21 @@ export function Home({ onThemeChange }: HomeProps) {
 
         ScrollTrigger.create({
           trigger: craftRef.current,
+          start: "top 64px",
+          end: "bottom top",
+          onEnter: () => {
+            onThemeChangeRef.current?.("stone");
+          },
+          onEnterBack: () => {
+            onThemeChangeRef.current?.("stone");
+          },
+          onLeaveBack: () => {
+            onThemeChangeRef.current?.("dark");
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: craftRef.current,
           start: "top bottom",
           end: "bottom top",
           onEnter: () => {
@@ -389,13 +438,11 @@ export function Home({ onThemeChange }: HomeProps) {
           // agar gelas menempel tepat di atas teks "Kirim ringkasan lewat WhatsApp".
           gsap.fromTo(
             cupStateRef.current,
-            { ...CRAFT_POSE_STEP_3 },
+            { yVh: CRAFT_POSE_STEP_3.yVh },
             {
-              ...CRAFT_POSE_STEP_3,
               yVh: CRAFT_POSE_STEP_3.yVh - 100,
               ease: "none",
               immediateRender: false,
-              overwrite: "auto",
               scrollTrigger: {
                 trigger: spaceRef.current,
                 start: "top bottom",
@@ -414,7 +461,7 @@ export function Home({ onThemeChange }: HomeProps) {
             onThemeChangeRef.current?.("light");
           },
           onLeaveBack: () => {
-            onThemeChangeRef.current?.("dark");
+            onThemeChangeRef.current?.("stone");
           },
         });
 

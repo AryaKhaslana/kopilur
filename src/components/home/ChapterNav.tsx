@@ -4,14 +4,14 @@ import { useLenisControl } from "../../context/LenisContext";
 export interface ChapterItem {
   id: string;
   label: string;
-  theme: "dark" | "light";
+  theme: "dark" | "stone" | "light";
 }
 
 const CHAPTERS: readonly ChapterItem[] = [
   { id: "beranda-hero", label: "Beranda", theme: "dark" },
   { id: "beranda-intro", label: "Cerita", theme: "dark" },
   { id: "beranda-signature", label: "Signature", theme: "dark" },
-  { id: "beranda-alur", label: "Alur", theme: "dark" },
+  { id: "beranda-alur", label: "Alur", theme: "stone" },
   { id: "ruang-kami", label: "Ruang", theme: "light" },
 ] as const;
 
@@ -64,6 +64,7 @@ export function ChapterNav() {
 
   const currentChapter =
     CHAPTERS.find((ch) => ch.id === activeId) ?? CHAPTERS[0];
+  const isStone = currentChapter.theme === "stone";
   const isLight = currentChapter.theme === "light";
 
   return (
@@ -86,12 +87,16 @@ export function ChapterNav() {
             <span
               className={`rounded-[6px] px-2 py-0.5 text-[12px] font-medium transition-[opacity,color,background-color] duration-[180ms] ${
                 isActive
-                  ? isLight
-                    ? "bg-[#f7f4ee]/90 text-[var(--color-light-text)] opacity-100"
-                    : "bg-[#12110f]/85 text-[var(--color-dark-text)] opacity-100"
-                  : isLight
-                    ? "bg-[#f7f4ee]/90 text-[var(--color-light-text-secondary)] opacity-0 group-hover:opacity-100"
-                    : "bg-[#12110f]/85 text-[var(--color-dark-text-secondary)] opacity-0 group-hover:opacity-100"
+                  ? isStone
+                    ? "bg-[#c8bba8]/90 text-[var(--color-light-text)] opacity-100"
+                    : isLight
+                      ? "bg-[#f7f4ee]/90 text-[var(--color-light-text)] opacity-100"
+                      : "bg-[#12110f]/85 text-[var(--color-dark-text)] opacity-100"
+                  : isStone
+                    ? "bg-[#c8bba8]/90 text-[var(--color-stone-text-secondary)] opacity-0 group-hover:opacity-100"
+                    : isLight
+                      ? "bg-[#f7f4ee]/90 text-[var(--color-light-text-secondary)] opacity-0 group-hover:opacity-100"
+                      : "bg-[#12110f]/85 text-[var(--color-dark-text-secondary)] opacity-0 group-hover:opacity-100"
               }`}
             >
               {chapter.label}
@@ -100,10 +105,12 @@ export function ChapterNav() {
               aria-hidden="true"
               className={`block h-[2px] rounded-full transition-[width,background-color] duration-[200ms] ${
                 isActive
-                  ? isLight
-                    ? "w-6 bg-[var(--color-terracotta)]"
-                    : "w-6 bg-[var(--color-terracotta-ink-dark)]"
-                  : isLight
+                  ? isStone
+                    ? "w-6 bg-[var(--color-stone-accent)]"
+                    : isLight
+                      ? "w-6 bg-[var(--color-terracotta)]"
+                      : "w-6 bg-[var(--color-terracotta-ink-dark)]"
+                  : isStone || isLight
                     ? "w-2.5 bg-[rgba(31,27,22,0.3)] group-hover:w-4"
                     : "w-2.5 bg-[rgba(239,233,222,0.3)] group-hover:w-4"
               }`}

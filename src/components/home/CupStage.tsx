@@ -25,6 +25,7 @@ export interface CupTransformState {
   lineupMix?: number;
   lineupProgress?: number;
   explodeMix?: number;
+  othersExit?: number;
 }
 
 export interface CupStageProps {

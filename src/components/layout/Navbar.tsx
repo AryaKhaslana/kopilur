@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 
-export type NavSurfaceTheme = "dark" | "light";
+export type NavSurfaceTheme = "dark" | "stone" | "light";
 
 export function resolveNavbarTheme(
   pathname: string,
@@ -26,6 +26,7 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
 
   const surfaceTheme = resolveNavbarTheme(pathname, homeTheme);
   const isDark = surfaceTheme === "dark";
+  const isStone = surfaceTheme === "stone";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -42,23 +43,31 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
 
-  // Transparan penuh ala KVART hanya di area gelap Beranda; area terang pakai krem solid tanpa blur/garis agar tak menabrak judul.
+  // Transparan penuh ala KVART hanya di area gelap Beranda; area Warm Stone/terang pakai warna solid tanpa blur/garis agar tak menabrak judul.
   const headerClass =
     pathname === "/" && isDark
       ? "border-transparent bg-transparent text-[var(--color-dark-text)]"
-      : "border-transparent bg-[var(--color-light-page)] text-[var(--color-light-text)]";
+      : pathname === "/" && isStone
+        ? "border-transparent bg-[var(--color-stone-page)] text-[var(--color-light-text)]"
+        : "border-transparent bg-[var(--color-light-page)] text-[var(--color-light-text)]";
 
   const mutedTextClass = isDark
     ? "text-[var(--color-dark-text-secondary)]"
-    : "text-[var(--color-light-text-secondary)]";
+    : isStone
+      ? "text-[var(--color-stone-text-secondary)]"
+      : "text-[var(--color-light-text-secondary)]";
 
   const hoverSurfaceClass = isDark
     ? "hover:bg-[var(--color-dark-raised)]"
-    : "hover:bg-[var(--color-light-raised)]";
+    : isStone
+      ? "hover:bg-[rgba(31,27,22,0.08)]"
+      : "hover:bg-[var(--color-light-raised)]";
 
   const borderHairlineClass = isDark
     ? "border-[rgba(239,233,222,0.08)]"
-    : "border-[rgba(31,27,22,0.08)]";
+    : isStone
+      ? "border-[rgba(31,27,22,0.12)]"
+      : "border-[rgba(31,27,22,0.08)]";
 
   return (
     <header
@@ -90,7 +99,9 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                     isActive
                       ? isDark
                         ? "text-[var(--color-dark-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta-ink-dark)]"
-                        : "text-[var(--color-light-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta)]"
+                        : isStone
+                          ? "text-[var(--color-light-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-stone-accent)]"
+                          : "text-[var(--color-light-text)] after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[1.5px] after:bg-[var(--color-terracotta)]"
                       : `kopilur-link ${mutedTextClass} ${
                           isDark
                             ? "hover:text-[var(--color-dark-text)]"
@@ -152,7 +163,11 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
         <nav
           aria-label="Navigasi mobile"
           className={`border-t px-4 py-4 md:hidden ${borderHairlineClass} ${
-            isDark ? "bg-[var(--color-dark-deepest)]" : "bg-[var(--color-light-page)]"
+            isDark
+              ? "bg-[var(--color-dark-deepest)]"
+              : isStone
+                ? "bg-[var(--color-stone-page)]"
+                : "bg-[var(--color-light-page)]"
           }`}
         >
           <div className="flex flex-col gap-1">
@@ -166,7 +181,9 @@ export function Navbar({ homeTheme = "dark" }: { homeTheme?: NavSurfaceTheme }) 
                     isActive
                       ? isDark
                         ? "bg-[var(--color-dark-raised)] text-[var(--color-dark-text)]"
-                        : "bg-[var(--color-light-raised)] text-[var(--color-light-text)]"
+                        : isStone
+                          ? "bg-[rgba(31,27,22,0.08)] text-[var(--color-light-text)]"
+                          : "bg-[var(--color-light-raised)] text-[var(--color-light-text)]"
                       : `${mutedTextClass} ${hoverSurfaceClass}`
                   }`
                 }

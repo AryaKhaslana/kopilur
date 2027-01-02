@@ -31,9 +31,11 @@ function CartTrigger() {
 describe("resolveNavbarTheme", () => {
   it("resolves navbar surface theme based on pathname and homeTheme", () => {
     expect(resolveNavbarTheme("/menu", "dark")).toBe("light");
+    expect(resolveNavbarTheme("/menu", "stone")).toBe("light");
     expect(resolveNavbarTheme("/tentang", "dark")).toBe("light");
     expect(resolveNavbarTheme("/tidak-ada", "dark")).toBe("light");
     expect(resolveNavbarTheme("/", "dark")).toBe("dark");
+    expect(resolveNavbarTheme("/", "stone")).toBe("stone");
     expect(resolveNavbarTheme("/", "light")).toBe("light");
   });
 });

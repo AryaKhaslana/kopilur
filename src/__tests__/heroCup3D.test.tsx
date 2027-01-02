@@ -80,6 +80,18 @@ vi.mock("three", () => {
   }
   class Mesh {}
   class Texture {}
+  class Color {
+    constructor(_hex?: number) {}
+    clone() {
+      return new Color();
+    }
+    copy() {
+      return this;
+    }
+    lerp() {
+      return this;
+    }
+  }
   return {
     ACESFilmicToneMapping: 1,
     SRGBColorSpace: "srgb",
@@ -94,6 +106,7 @@ vi.mock("three", () => {
     Box3,
     Mesh,
     Texture,
+    Color,
   };
 });
 
@@ -125,7 +138,9 @@ vi.mock("three/examples/jsm/loaders/GLTFLoader.js", () => ({
 
 import * as THREE from "three";
 import { SIGNATURE_VARIANTS } from "../data/signatureModels";
-import HeroCup3D from "../components/home/HeroCup3D";
+import HeroCup3D, {
+  computeLineupCupTransform,
+} from "../components/home/HeroCup3D";
 
 describe("HeroCup3D failed GLB handling", () => {
   afterEach(() => {
@@ -220,5 +235,68 @@ describe("HeroCup3D failed GLB handling", () => {
     unmount();
     loadCalls[1].onLoad?.({ scene: new THREE.Group() });
     expect(loadCalls).toHaveLength(SIGNATURE_VARIANTS.length);
+  });
+});
+
+describe("computeLineupCupTransform othersExit", () => {
+  const base = {
+    cursor: 2,
+    dist: 5.37,
+    visibleWidth: 5.8,
+    visibleHeight: 3.3,
+    pivotX: 0,
+    pivotScale: 1,
+    dragOffsetY: 0,
+    currentTiltY: 0,
+  };
+
+  it("keeps non-active cups at full horizontal position and lifts them upward while active cup settles", () => {
+    const restingOther = computeLineupCupTransform({
+      ...base,
+      idx: 1,
+      mix: 1,
+      othersExit: 0,
+    });
+    const exitingOther = computeLineupCupTransform({
+      ...base,
+      idx: 1,
+      mix: 0.5,
+      othersExit: 0.5,
+    });
+    const hiddenOther = computeLineupCupTransform({
+      ...base,
+      idx: 1,
+      mix: 0.5,
+      othersExit: 1,
+    });
+    const normalFanOther = computeLineupCupTransform({
+      ...base,
+      idx: 1,
+      mix: 0.5,
+      othersExit: 0,
+    });
+    const settlingActive = computeLineupCupTransform({
+      ...base,
+      idx: 2,
+      mix: 0.5,
+      othersExit: 0.5,
+    });
+
+    expect(exitingOther.visible).toBe(true);
+    expect(exitingOther.x).toBeCloseTo(restingOther.x);
+    expect(exitingOther.z).toBeCloseTo(restingOther.z);
+    expect(exitingOther.scale).toBeCloseTo(restingOther.scale);
+    expect(exitingOther.rotY).toBeCloseTo(restingOther.rotY);
+    expect(exitingOther.rotZ).toBeCloseTo(restingOther.rotZ);
+    expect(exitingOther.y).toBeCloseTo(
+      restingOther.y + 0.5 * base.visibleHeight * 1.15
+    );
+
+    expect(hiddenOther.visible).toBe(false);
+    expect(normalFanOther.x).toBeCloseTo(restingOther.x * 0.5);
+
+    expect(settlingActive.x).toBeCloseTo(0);
+    expect(settlingActive.y).toBeCloseTo(0.08 * 0.5);
+    expect(settlingActive.scale).toBeCloseTo(1 + (0.94 - 1) * 0.5);
   });
 });

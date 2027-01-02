@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatRupiah } from "../lib/format";
+import { SIGNATURE_VARIANTS } from "../data/signatureModels";
 import {
   SignatureShowcase,
   resolveVariantIndexFromProgress,
@@ -59,5 +60,20 @@ describe("SignatureShowcase", () => {
     fireEvent.click(within(switcher).getByRole("button", { name: "Americano" }));
     expect(onSelectVariant).toHaveBeenCalledTimes(1);
     expect(onSelectVariant).toHaveBeenCalledWith(1);
+  });
+
+  it("does not render tasting notes behind the cup or shortNote under the heading", () => {
+    const activeVariant = SIGNATURE_VARIANTS[4];
+    const joinedNotes = activeVariant.tastingNotes.slice(0, 3).join(" · ");
+    const shortNote = activeVariant.shortNote.replace(/\.$/, "");
+
+    render(
+      <MemoryRouter>
+        <SignatureShowcase activeIndex={4} onSelectVariant={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByText(joinedNotes)).not.toBeInTheDocument();
+    expect(screen.queryByText(shortNote)).not.toBeInTheDocument();
   });
 });
